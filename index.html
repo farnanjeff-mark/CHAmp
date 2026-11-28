@@ -7954,6 +7954,17 @@
       return out;
     };
   }
+  // computer only: clicking any button in the left menu (except the number pad) closes the report that is open on the right
+  document.addEventListener('click', (e)=>{
+    if(typeof menuIsComputer !== 'function' || !menuIsComputer()) return;
+    const open = document.querySelectorAll('.modal-backdrop.modal-right');
+    if(!open.length) return;
+    const home = document.getElementById('homeView');
+    if(!home || !home.contains(e.target)) return;
+    if(!e.target.closest('button, [role="button"], .home-btn-row')) return;
+    if(e.target.closest('.home-keypad')) return;
+    open.forEach(m=> m.remove());
+  }, true);
   function closeModal(){
     const stack = document.querySelectorAll('.modal-stack-item');
     if(stack.length > 0) stack[stack.length - 1].remove();

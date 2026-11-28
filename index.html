@@ -474,6 +474,9 @@
     .app:not(:has(> .view:not(#homeView):not(.hidden))) #desktopWelcome{display:block;}
     .modal-backdrop{align-items:center;}
     .modal{border-radius:12px;border:3px solid var(--ink);max-height:90vh;}
+    /* report pop-ups opened from the home count buttons fill the right-hand window and leave the left menu alone */
+    .modal-backdrop.modal-right{left:388px;align-items:flex-start;background:rgba(43,38,32,.18);}
+    .modal-backdrop.modal-right .modal{max-width:none;width:calc(100% - 24px);margin:12px;max-height:calc(100vh - 24px);}
     .modal:has(table){max-width:min(1300px,92vw);}
     .fab{left:auto;right:32px;transform:none;}
     .fab:active{transform:scale(.95);}
@@ -7935,8 +7938,21 @@
         }
       }
     });
+    if(typeof menuIsComputer === 'function' && menuIsComputer() && document.querySelector('.modal-backdrop.modal-right')) backdrop.classList.add('modal-right');
     document.body.appendChild(backdrop);
     return backdrop;
+  }
+  // computer only: run a report pop-up so it appears in the right-hand window instead of covering the whole page
+  function rightPane(fn){
+    return function(){
+      const before = document.querySelectorAll('.modal-backdrop').length;
+      const out = fn.apply(this, arguments);
+      if(typeof menuIsComputer === 'function' && menuIsComputer()){
+        const all = document.querySelectorAll('.modal-backdrop');
+        for(let i = before; i < all.length; i++) all[i].classList.add('modal-right');
+      }
+      return out;
+    };
   }
   function closeModal(){
     const stack = document.querySelectorAll('.modal-stack-item');
@@ -10387,10 +10403,10 @@
     e.currentTarget.blur();
     runHomeQuickSearch();
   });
-  document.getElementById('homeTodaysActivityWrap').addEventListener('click', todaysActivityModal);
-  document.getElementById('homeDueSoonWrap').addEventListener('click', dueSoonModal);
-  document.getElementById('homeCalvedSinceWrap').addEventListener('click', calvedSinceModal);
-  document.getElementById('homeTodoWrap').addEventListener('click', todoListModal);
+  document.getElementById('homeTodaysActivityWrap').addEventListener('click', rightPane(todaysActivityModal));
+  document.getElementById('homeDueSoonWrap').addEventListener('click', rightPane(dueSoonModal));
+  document.getElementById('homeCalvedSinceWrap').addEventListener('click', rightPane(calvedSinceModal));
+  document.getElementById('homeTodoWrap').addEventListener('click', rightPane(todoListModal));
   document.getElementById('quickActionHomeBtn').addEventListener('click', showHome);
   document.getElementById('homeQuickSearchBackBtn').addEventListener('click', (e)=>{
     e.currentTarget.blur();
@@ -10492,11 +10508,11 @@
   });
   document.getElementById('homeCalvedWrap').addEventListener('click', (e)=>{
     e.stopPropagation();
-    calvedReportModal();
+    rightPane(calvedReportModal)();
   });
   document.getElementById('homeOpenWrap').addEventListener('click', (e)=>{
     e.stopPropagation();
-    openCowsReportModal();
+    rightPane(openCowsReportModal)();
   });
   document.getElementById('homePregBtWrap').addEventListener('click', (e)=>{
     e.stopPropagation();
@@ -10504,7 +10520,7 @@
   });
   document.getElementById('homeInHeatWrap').addEventListener('click', (e)=>{
     e.stopPropagation();
-    heatReportModal();
+    rightPane(heatReportModal)();
   });
   document.getElementById('homeSellWrap').addEventListener('click', (e)=>{
     e.stopPropagation();

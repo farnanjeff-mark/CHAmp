@@ -21841,6 +21841,11 @@ $("impGo").onclick = () => {
     openCB();
   }
   if(openBtn) openBtn.addEventListener('click', onOpenClick);
+  // Opened from the "CHAmp Register" desktop icon (index.html?open=register): go straight to the Register's password screen.
+  if(/[?&]open=register(&|$)/.test(window.location.search)){
+    try{ window.history.replaceState(null, '', window.location.pathname); }catch(e){}
+    setTimeout(onOpenClick, 700);
+  }
   $('cbCloseLockBtn').addEventListener('click', closeCB);
   $('cbCloseBtn').addEventListener('click', closeCB);
   $('cbLockNowBtn').addEventListener('click', lockNow);

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHAmp Register</title>
+<link rel="manifest" href="register-manifest.json">
+<link rel="icon" href="register-icon-192.png">
+<link rel="apple-touch-icon" href="register-icon-180.png">
+<meta name="theme-color" content="#0274BA">
+<style>
+  body{font-family:Arial,sans-serif;background:#EFE8D8;margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;color:#0C447C;}
+  .card{background:#fff;border:2px solid #2E88C4;border-radius:12px;padding:28px 32px;max-width:460px;text-align:center;}
+  img{width:96px;height:96px;border-radius:20px;}
+  h1{font-size:22px;margin:12px 0 6px;}
+  p{font-size:15px;line-height:1.5;margin:8px 0;}
+  a.go{display:inline-block;margin-top:12px;background:#3C9142;color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:8px;}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="register-icon-192.png" alt="">
+  <h1>CHAmp Register</h1>
+  <p>To get a desktop icon: click the small install icon at the right end of the address bar, then click <b>Install</b>.</p>
+  <p>Or open the Register now:</p>
+  <a class="go" href="index.html?open=register">Open Register</a>
+</div>
+<script>
+  // When opened from the installed icon (its own window), go straight to the Register's password screen.
+  if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) {
+    location.replace('index.html?open=register');
+  }
+</script>
+</body>
+</html>

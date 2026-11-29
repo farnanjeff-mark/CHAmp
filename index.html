@@ -370,6 +370,16 @@
      TO SWITCH BACK: delete everything from this comment through the line "END DESKTOP LAYOUT",
      and delete the one <div id="desktopWelcome"> line near the top of the page body. */
   .menu-off{display:none !important;}
+  #homeView .home-btn-row.menu-partial4 > *{flex:0 0 calc((100% - 18px)/4) !important;}
+  #homeView .home-btn-row.menu-partial2 > *{flex:0 0 calc((100% - 6px)/2) !important;}
+  @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine){
+    #homeView .home-btn-row.menu-partial4 > *{flex:0 0 calc((100% - 24px)/4) !important;}
+    #homeView .home-btn-row.menu-partial2 > *{flex:0 0 calc((100% - 8px)/2) !important;}
+  }
+  /* More screen: big icons (two per row), under the fixed top row */
+  #homeView.menu-sub .home-btn-row:not(.home-top-row) > *{height:104px !important;min-height:104px !important;}
+  #homeView.menu-sub .home-btn-row:not(.home-top-row) > * > span:first-child{font-size:42px !important;line-height:1 !important;}
+  #homeView.menu-sub .home-btn-row:not(.home-top-row) > * > span:last-child{font-size:16px !important;}
   /* Number pad: bigger tappable area (reaches into the gaps) and no double-tap zoom, so fast taps always register. */
   .home-keypad button{position:relative;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
   .home-keypad button::after{content:'';position:absolute;top:-3.5px;right:-3.5px;bottom:-3.5px;left:-3.5px;}
@@ -608,11 +618,11 @@
   <div class="view" id="homeView">
     <div style="text-align:center;padding:4px 10px;">
       <div class="dsk-only dsk-name">Farnan Cattle Company</div>
-      <div class="home-btn-row home-top-row" style="display:flex;gap:6px;margin:-15px 0 25px;">
+      <div class="home-btn-row home-top-row" style="display:flex;gap:6px;margin:-15px 0 12px;">
         <button class="btn" id="homeProfileBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">🐮</span>Profile</button>
-        <button class="btn" id="homeUtilitiesBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">🛠️</span>Utilities</button>
-        <button class="btn" id="homeReportsBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">📊</span>Reports</button>
-        <button class="btn" id="homeFarmOperationsBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">🚜</span>Farm Ops</button>
+        <button class="btn" id="homeUtilitiesBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">🛠️</span><span>Utilities</span></button>
+        <button class="btn" id="homeReportsBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">📊</span><span>Reports</span></button>
+        <button class="btn" id="homeFarmOperationsBtn" style="min-height:62px;box-sizing:border-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);color:#fff;border-color:#fff;border-width:2px;flex:1 1 0;min-width:0;padding:8px 2px;font-size:14px;letter-spacing:.02em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;"><span style="font-size:24px;line-height:1;">🚜</span><span>Farm Ops</span></button>
       </div>
       <div class="dsk-only dsk-label">COW NUMBER</div>
       <div class="home-keypad" style="max-width:280px;margin:0 auto 10px;padding:16px 16px 8px;box-sizing:content-box;background:linear-gradient(135deg, #2E88C4, #0C5A8E);border:2px solid #fff;border-radius:20px;">
@@ -2585,9 +2595,13 @@
         const map = {};
         rows.forEach(r=>{ map[r.key] = r.value; });
         hideLaBreeding = (map.hide_la_breeding_activity !== 'false');
-        if(map.home_menu_sub != null && typeof menuApplySaved === 'function') menuApplySaved(map.home_menu_sub);
-        if(map.home_menu_order != null && typeof menuApplyOrder === 'function') menuApplyOrder(map.home_menu_order);
-        if(typeof menuPinnedMigrate === 'function' && menuPinnedMigrate()){ renderHomeMenu(); menuSave(); }
+        // Only a saved layout in the new format (it lists Utilities) is used. An older saved layout is ignored so it cannot undo the new one.
+        const menuNewFormat = map.home_menu_order != null && String(map.home_menu_order).indexOf('homeUtilitiesBtn') >= 0;
+        if(menuNewFormat){
+          if(map.home_menu_sub != null && typeof menuApplySaved === 'function') menuApplySaved(map.home_menu_sub);
+          if(typeof menuApplyOrder === 'function') menuApplyOrder(map.home_menu_order);
+          menuV3Pending = false;
+        } else if(menuV3Pending){ menuV3Pending = false; menuSave(); }
         try{ localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(map)); }catch(e){}
         syncLaToggle();
         if(typeof updateTodaysActivityBadge === 'function') updateTodaysActivityBadge();
@@ -2628,19 +2642,19 @@
     return res.status === 429 ? 'toomany' : 'wrong';
   }
   // ===== MAIN / MORE MENU (phone home screen) =====
-  // The 16 buttons below the number pad can each live on the Main screen or the More screen.
+  // The buttons below the number pad can each live on the Main screen or the More screen.
   // Main holds up to 11 of them plus the brown More button (12 boxes = 3 rows of 4).
-  // The choice is saved on this device (localStorage). The top row (Profile, Utilities, Reports, Farm Ops) never moves.
+  // The choice is saved on this device (localStorage). The fixed top row (Profile, Herd Tally, To Do, Activity) never moves.
   const MENU_ITEMS = [
     ['homeSyncHoldWrap','Sync'],['homeCalvedWrap','Calved'],['homeDueSoonWrap','Due Soon'],['homeCalvedSinceWrap','Calved Since'],['homeTodaysActivityWrap','Activity'],
     ['homeFlaggedWrap','Flagged'],['homeOpenWrap','Open'],
     ['homeTodoWrap','To Do'],['fieldCountBtn','Field Count'],['homeHerdTallyBtn','Herd Tally'],
-    ['vaultBtn','Vault'],['homeBulkEntryBtn','Bulk Entry'],['homeInHeatWrap','In Heat'],['checkbookBtn','Register'],['homeQuickSearchMicBtn','Voice']
+    ['vaultBtn','Vault'],['homeBulkEntryBtn','Bulk Entry'],['homeInHeatWrap','In Heat'],['checkbookBtn','Register'],['homeQuickSearchMicBtn','Voice'],
+    ['homeUtilitiesBtn','Utilities'],['homeReportsBtn','Reports'],['homeFarmOperationsBtn','Farm Ops']
   ];
   const MENU_MAX_MAIN = 11;
-  // Always-on row (phone only): these four sit in a fixed row under the top four buttons, on both Main and More.
-  // They are not part of the Main/More choices (Settings leaves them out). On a computer they stay where they were.
-  const MENU_PINNED = ['homeQuickSearchMicBtn','vaultBtn','homeTodoWrap','homeTodaysActivityWrap'];
+  // Fixed top row (never moves, same on Main and More): Profile, then these three. Settings leaves them out.
+  const MENU_PINNED = ['homeHerdTallyBtn','homeTodoWrap','homeTodaysActivityWrap'];
   function menuIsPinned(id){ return MENU_PINNED.indexOf(id) >= 0; }
   // Buttons that only appear on a wide screen (a computer, or a tablet held sideways). On a phone they are
   // left out of Main, More and the Settings list. Their saved place is kept, so they come back on a wide screen.
@@ -2649,16 +2663,18 @@
   function menuIsComputer(){ return window.innerWidth >= MENU_WIDE_MIN_WIDTH && window.matchMedia('(hover:hover) and (pointer:fine)').matches; }
   function menuHidden(id){ return MENU_WIDE_ONLY.indexOf(id) >= 0; }   // Register is placed by hand at the bottom of Main, never in the grid
   const MENU_SYNC_ID = 'homeSyncHoldWrap';   // the green Sync box (number pad, top-left) can move to the More screen too
-  const MENU_DEFAULT_SUB = [MENU_SYNC_ID,'homeQuickSearchMicBtn','homeCalvedSinceWrap','vaultBtn','homeBulkEntryBtn','homeInHeatWrap','checkbookBtn'];
+  const MENU_DEFAULT_SUB = [MENU_SYNC_ID,'homeUtilitiesBtn','homeReportsBtn','homeFarmOperationsBtn','vaultBtn','homeBulkEntryBtn','checkbookBtn'];
+  const MENU_DEFAULT_ORDER = ['homeCalvedWrap','homeDueSoonWrap','homeFlaggedWrap','homeOpenWrap','fieldCountBtn','homeInHeatWrap','homeCalvedSinceWrap','homeQuickSearchMicBtn',
+    'homeUtilitiesBtn','homeReportsBtn','homeFarmOperationsBtn','vaultBtn',MENU_SYNC_ID,'homeBulkEntryBtn','checkbookBtn'];
   let menuSubIds = MENU_DEFAULT_SUB.slice();
   let menuPage = 'main';
-  let menuRows = null, menuPinnedRow = null, menuMoreBtn = null, menuBackBtn = null, menuBig = null, menuBigRows = null;
+  let menuRows = null, menuTopRow = null, menuMoreBtn = null, menuBackBtn = null, menuBig = null, menuBigRows = null;
   try{
     const saved = JSON.parse(localStorage.getItem('champ_sub_menu') || 'null');
     if(Array.isArray(saved)) menuSubIds = saved.filter(id=>id===MENU_SYNC_ID || MENU_ITEMS.some(m=>m[0]===id));
   }catch(e){}
   // Order of the buttons (set with the arrows in Settings). Saved on this device and in the database.
-  let menuOrder = MENU_ITEMS.map(m=>m[0]);
+  let menuOrder = MENU_DEFAULT_ORDER.slice();
   function menuFixOrder(arr){
     const ids = MENU_ITEMS.map(m=>m[0]);
     const out = (Array.isArray(arr) ? arr : []).filter((id,i,a)=>ids.indexOf(id) >= 0 && a.indexOf(id) === i);
@@ -2681,29 +2697,20 @@
     });
   }
   menuTrimMain();
-  // One time: the four pinned buttons free up their old spots, so bring Calved Since and In Heat onto Main if there is room.
+  // One time (v3 layout): Utilities, Reports, Farm Ops and Vault move to More, Calved Since / In Heat / Voice come to Main,
+  // and Herd Tally, To Do, Activity join Profile in the fixed top row. Starts every device on the new default layout.
+  let menuV3Pending = false;
   function menuPinnedMigrate(){
     let done = false;
-    try{ done = localStorage.getItem('champ_pinned_row_v1') === '1'; }catch(e){}
-    let changed = false;
-    if(!done) ['homeCalvedSinceWrap','homeInHeatWrap'].forEach(id=>{
-      const mainCount = MENU_ITEMS.filter(m=>!menuHidden(m[0]) && !menuIsPinned(m[0]) && menuSubIds.indexOf(m[0]) < 0).length;
-      const k = menuSubIds.indexOf(id);
-      if(k >= 0 && mainCount < MENU_MAX_MAIN){ menuSubIds.splice(k,1); changed = true; }
-    });
-    try{ localStorage.setItem('champ_pinned_row_v1','1'); }catch(e){}
-    // v2: To Do and Herd Tally swapped places - Herd Tally takes To Do's old spot in the grid
-    let done2 = false;
-    try{ done2 = localStorage.getItem('champ_pinned_row_v2') === '1'; }catch(e){}
-    if(!done2){
-      const a = menuOrder.indexOf('homeTodoWrap'), b = menuOrder.indexOf('homeHerdTallyBtn');
-      if(a >= 0 && b >= 0){ menuOrder[a] = 'homeHerdTallyBtn'; menuOrder[b] = 'homeTodoWrap'; changed = true; }
-      const k = menuSubIds.indexOf('homeHerdTallyBtn');
-      if(k >= 0){ menuSubIds.splice(k,1); changed = true; }
-      try{ localStorage.setItem('champ_pinned_row_v2','1'); }catch(e){}
-    }
-    return changed;
+    try{ done = localStorage.getItem('champ_home_v3') === '1'; }catch(e){}
+    if(done) return false;
+    menuSubIds = MENU_DEFAULT_SUB.slice();
+    menuOrder = menuFixOrder(MENU_DEFAULT_ORDER);
+    try{ localStorage.setItem('champ_home_v3','1'); localStorage.setItem('champ_sub_menu', JSON.stringify(menuSubIds)); localStorage.setItem('champ_menu_order', JSON.stringify(menuOrder)); }catch(e){}
+    menuV3Pending = true;
+    return true;
   }
+  menuPinnedMigrate();
   function menuSave(){
     try{ localStorage.setItem('champ_sub_menu', JSON.stringify(menuSubIds)); }catch(e){}
     // also save in the database so every device shows the same buttons
@@ -2752,11 +2759,7 @@
       mic.innerHTML = '&#127908;<span>Voice</span>';
       mic.addEventListener('click', ()=>homeVoiceSearch());
       menuRows[3].appendChild(mic);
-      menuPinnedRow = document.createElement('div');
-      menuPinnedRow.className = 'home-btn-row menu-off';
-      menuPinnedRow.style.cssText = 'display:flex;gap:6px;margin:-19px 0 12px;';
-      const topRow = document.querySelector('#homeView .home-top-row');
-      topRow.parentNode.insertBefore(menuPinnedRow, topRow.nextSibling);
+      menuTopRow = document.querySelector('#homeView .home-top-row');
       menuMoreBtn = menuMakeNavBtn('⋯','More', ()=>{ menuPage = 'sub'; renderHomeMenu(); });
       menuBackBtn = menuMakeNavBtn('◂','Main', ()=>{ menuPage = 'main'; renderHomeMenu(); });
     }
@@ -2792,10 +2795,13 @@
     if(menuPage === 'sub') seq.push(menuBackBtn);
     else if(menuSubIds.length) seq.push(menuMoreBtn);
     // the four pinned buttons (Voice, Vault, To Do, Activity) live in the fixed row on every screen size
-    menuPinnedRow.classList.remove('menu-off');
-    MENU_PINNED.forEach(id=>menuPinnedRow.appendChild(document.getElementById(id)));
-    // make extra rows if the More screen needs more than four
-    while(menuRows.length < Math.ceil(seq.length/4)){
+    MENU_PINNED.forEach(id=>menuTopRow.appendChild(document.getElementById(id)));
+    // More screen: big icons, two per row, and no number pad. Main screen: four per row.
+    const per = (menuPage === 'sub') ? 2 : 4;
+    document.getElementById('homeView').classList.toggle('menu-sub', menuPage === 'sub');
+    document.querySelector('#homeView .home-keypad').classList.toggle('menu-off', menuPage === 'sub');
+    // make extra rows if the screen needs more
+    while(menuRows.length < Math.ceil(seq.length/per)){
       const last = menuRows[menuRows.length-1];
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:6px;padding-top:6px;';
@@ -2804,8 +2810,11 @@
       menuRows.push(row);
     }
     let used = 0;
-    seq.forEach((el, i)=>{ const r = menuRows[Math.floor(i/4)]; r.appendChild(el); used = Math.floor(i/4)+1; });
+    seq.forEach((el, i)=>{ const r = menuRows[Math.floor(i/per)]; r.appendChild(el); used = Math.floor(i/per)+1; });
     menuRows.forEach((r, i)=>{
+      // a last row that is not full keeps the same tile width as the rows above it
+      r.classList.toggle('menu-partial4', per === 4 && i === used-1 && seq.length % 4 !== 0);
+      r.classList.toggle('menu-partial2', per === 2 && i === used-1 && seq.length % 2 !== 0);
       r.classList.toggle('menu-off', i >= used);
       r.style.marginBottom = (i === used-1) ? '12px' : '0';
     });
@@ -2827,7 +2836,7 @@
       const all = menuOrdered().filter(m=>!menuHidden(m[0]) && !menuIsPinned(m[0]));
       const main = all.filter(m=>menuSubIds.indexOf(m[0]) < 0), more = all.filter(m=>menuSubIds.indexOf(m[0]) >= 0);
       const head = t=>`<div style="font-family:Arial,sans-serif;font-weight:700;font-size:13px;color:#3F1D4D;margin:12px 0 2px;">${t}</div>`;
-      list.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;padding:4px 0 2px;">Voice, Vault, To Do and Activity stay in a fixed row at the top of the phone screen.</div>' + head('MAIN SCREEN ('+main.length+' of '+MENU_MAX_MAIN+')')
+      list.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;padding:4px 0 2px;">Profile, Herd Tally, To Do and Activity stay in a fixed row at the top of the screen.</div>' + head('MAIN SCREEN ('+main.length+' of '+MENU_MAX_MAIN+')')
         + main.map((m,i)=>rowHtml(m,i===0,i===main.length-1)).join('')
         + head('MORE SCREEN')
         + (more.length ? more.map((m,i)=>rowHtml(m,i===0,i===more.length-1)).join('') : '<div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;padding:6px 0;">Nothing here yet.</div>');

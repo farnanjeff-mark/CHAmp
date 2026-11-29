@@ -370,6 +370,7 @@
      TO SWITCH BACK: delete everything from this comment through the line "END DESKTOP LAYOUT",
      and delete the one <div id="desktopWelcome"> line near the top of the page body. */
   .menu-off{display:none !important;}
+  body:has(#homeView.hidden) .hdr-arrow{display:none !important;}
   #homeView .home-btn-row.menu-partial4 > *{flex:0 0 calc((100% - 18px)/4) !important;}
   #homeView .home-btn-row.menu-partial2 > *{flex:0 0 calc((100% - 6px)/2) !important;}
   @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine){
@@ -602,9 +603,9 @@
 <div class="app">
   <div class="header">
     <div style="width:100%;display:flex;justify-content:center;">
-      <div style="width:100%;background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:10px 18px;box-shadow:0 3px 8px rgba(0,0,0,.18);">
+      <div id="hdrBox" style="position:relative;width:100%;background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:10px 18px;box-shadow:0 3px 8px rgba(0,0,0,.18);">
         <div style="text-align:center;">
-          <p class="company-name" style="margin:0;white-space:nowrap;font-size:clamp(17px,5.8vw,26px);">Farnan Cattle Company</p>
+          <p class="company-name" style="margin:0;white-space:nowrap;font-size:clamp(17px,5vw,26px);">Farnan Cattle Company</p>
           <h1 class="h1 hidden" id="headerTitle" style="margin:0;"></h1>
         </div>
       </div>
@@ -2668,7 +2669,7 @@
     'homeUtilitiesBtn','homeReportsBtn','homeFarmOperationsBtn','vaultBtn',MENU_SYNC_ID,'homeBulkEntryBtn','checkbookBtn'];
   let menuSubIds = MENU_DEFAULT_SUB.slice();
   let menuPage = 'main';
-  let menuPlaceMoreTab = ()=>{};
+  let menuPlaceMoreTab = ()=>{}, menuHdrMore = null, menuHdrBack = null;
   let menuRows = null, menuTopRow = null, menuMoreBtn = null, menuBackBtn = null, menuBig = null, menuBigRows = null;
   try{
     const saved = JSON.parse(localStorage.getItem('champ_sub_menu') || 'null');
@@ -2777,6 +2778,19 @@
       menuBackBtn.innerHTML = tabSvg('l');
       menuBackBtn.addEventListener('click', ()=>{ menuPage = 'main'; renderHomeMenu(); });
       document.getElementById('homeView').appendChild(menuBackBtn);
+      // Phone: the same arrows sit inside the white Farnan Cattle Company box (right end = More, left end = back to Main).
+      const hdrBox = document.getElementById('hdrBox');
+      const mkHdr = (dir, label, go)=>{
+        const d = document.createElement('div');
+        d.className = 'hdr-arrow'; d.setAttribute('role','button'); d.setAttribute('aria-label', label);
+        d.style.cssText = 'position:absolute;top:0;bottom:0;'+(dir==='r'?'right:0;justify-content:flex-end;padding-right:8px;':'left:0;justify-content:flex-start;padding-left:8px;')+'width:64px;display:none;align-items:center;cursor:pointer;touch-action:manipulation;';
+        d.innerHTML = tabSvg(dir).replace('width="22" height="44"','width="30" height="44"');
+        d.addEventListener('click', go);
+        hdrBox.appendChild(d);
+        return d;
+      };
+      menuHdrMore = mkHdr('r','More', ()=>{ menuPage = 'sub'; renderHomeMenu(); });
+      menuHdrBack = mkHdr('l','Back to Main', ()=>{ menuPage = 'main'; renderHomeMenu(); });
       menuPlaceMoreTab = ()=>{
         const six = keypad.querySelector('[data-digit="6"]'); if(!six || !six.offsetParent) return;
         const kr = keypad.getBoundingClientRect(), sr = six.getBoundingClientRect();
@@ -2812,8 +2826,11 @@
     // Sync is now a regular button (its old spot at the top-left of the number pad stays blank).
     // Computer screen has no number pad, so Sync and Voice stay hidden there.
     document.getElementById(MENU_SYNC_ID).style.minHeight = '62px';
-    menuMoreBtn.style.display = (menuPage === 'main') ? 'flex' : 'none';
-    menuBackBtn.style.display = (menuPage === 'sub') ? 'flex' : 'none';
+    // phone: arrows live in the white name box at the top. computer: arrow tab on the number pad (More) and on the left edge (back).
+    menuMoreBtn.style.display = (desk && menuPage === 'main') ? 'flex' : 'none';
+    menuBackBtn.style.display = (desk && menuPage === 'sub') ? 'flex' : 'none';
+    menuHdrMore.style.display = (!desk && menuPage === 'main') ? 'flex' : 'none';
+    menuHdrBack.style.display = (!desk && menuPage === 'sub') ? 'flex' : 'none';
     MENU_PINNED.forEach(id=>menuTopRow.appendChild(document.getElementById(id)));
     // More screen: big icons, two per row, and no number pad. Main screen: four per row.
     const per = (menuPage === 'sub') ? 2 : 4;

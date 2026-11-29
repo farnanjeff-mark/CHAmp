@@ -370,6 +370,7 @@
      TO SWITCH BACK: delete everything from this comment through the line "END DESKTOP LAYOUT",
      and delete the one <div id="desktopWelcome"> line near the top of the page body. */
   .menu-off{display:none !important;}
+  .menu-spacer{flex:1;min-width:0;visibility:hidden;pointer-events:none;}
   #homeView .home-btn-row.menu-partial4 > *{flex:0 0 calc((100% - 18px)/4) !important;}
   #homeView .home-btn-row.menu-partial2 > *{flex:0 0 calc((100% - 6px)/2) !important;}
   @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine){
@@ -2773,6 +2774,7 @@
       el.classList.toggle('menu-off', !show);
       if(show && !pinnedHere) showIds.push(m[0]);
     });
+    document.querySelectorAll('#homeView .menu-spacer').forEach(e=>e.parentNode.removeChild(e));
     if(menuMoreBtn.parentNode) menuMoreBtn.parentNode.removeChild(menuMoreBtn);
     if(menuBackBtn.parentNode) menuBackBtn.parentNode.removeChild(menuBackBtn);
     // Computer screen: the original 4 x 4 grid in the original order (no Sync/Voice, no saved order)
@@ -2793,7 +2795,11 @@
     // Computer screen has no number pad, so Sync and Voice stay hidden there.
     document.getElementById(MENU_SYNC_ID).style.minHeight = '62px';
     if(menuPage === 'sub') seq.push(menuBackBtn);
-    else if(menuSubIds.length) seq.push(menuMoreBtn);
+    else if(menuSubIds.length){
+      // blank spacers push the More button to the last box (bottom right) of the 3 x 4 grid
+      while(seq.length < MENU_MAX_MAIN){ const sp = document.createElement('div'); sp.className = 'menu-spacer'; sp.setAttribute('aria-hidden','true'); seq.push(sp); }
+      seq.push(menuMoreBtn);
+    }
     // the four pinned buttons (Voice, Vault, To Do, Activity) live in the fixed row on every screen size
     MENU_PINNED.forEach(id=>menuTopRow.appendChild(document.getElementById(id)));
     // More screen: big icons, two per row, and no number pad. Main screen: four per row.

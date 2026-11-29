@@ -349,6 +349,7 @@
   #fabAdd{display:none !important;}
   .fab:active{transform:translateX(calc(-50% + (min(480px,100vw) - 40px)/2 - 26px)) scale(.95);}
 
+  #homeTagNeededWrap, #homePregBtWrap, #homeSellWrap{display:none !important;}   /* Tag, Preg BT and Sell are now part of Flagged */
   .modal-backdrop{position:fixed;inset:0;background:rgba(43,38,32,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;}
   .modal{background:var(--paper);width:100%;max-width:480px;border-top:3px solid var(--ink);border-radius:12px 12px 0 0;padding:20px 18px 28px;max-height:88vh;overflow-y:auto;}
   .modal-title{font-size:22px;font-weight:700;margin:0 0 16px;font-family:Arial,sans-serif;}
@@ -1127,13 +1128,13 @@
         </div>
         <div class="field"></div>
       </div>
-      <div class="field only-cow" style="display:flex;align-items:center;gap:8px;">
+      <div class="field only-cow" style="display:none;align-items:center;gap:8px;">
         <input type="checkbox" id="advSearchTagNeeded" style="width:20px;height:20px;"/>
         <label style="margin:0;" for="advSearchTagNeeded">Tag needed</label>
       </div>
       <div class="field only-cow" style="display:flex;align-items:center;gap:8px;">
         <input type="checkbox" id="advSearchFlagged" style="width:20px;height:20px;"/>
-        <label style="margin:0;" for="advSearchFlagged">Flagged (needs entry)</label>
+        <label style="margin:0;" for="advSearchFlagged">Flagged</label>
       </div>
       <div class="field only-cow" style="display:flex;align-items:center;gap:8px;">
         <input type="checkbox" id="advSearchCalvedPending" style="width:20px;height:20px;"/>
@@ -1174,11 +1175,11 @@
         <input type="checkbox" id="advSearchOpenOnly" style="width:20px;height:20px;"/>
         <label style="margin:0;" for="advSearchOpenOnly">Open cows only</label>
       </div>
-      <div class="field" style="display:flex;align-items:center;gap:8px;">
+      <div class="field" style="display:none;align-items:center;gap:8px;">
         <input type="checkbox" id="advSearchPregBtOnly" style="width:20px;height:20px;"/>
         <label style="margin:0;" for="advSearchPregBtOnly">Preg BT only</label>
       </div>
-      <div class="field" style="display:flex;align-items:center;gap:8px;">
+      <div class="field" style="display:none;align-items:center;gap:8px;">
         <input type="checkbox" id="advSearchSellOnly" style="width:20px;height:20px;"/>
         <label style="margin:0;" for="advSearchSellOnly">Sell only</label>
       </div>
@@ -2629,8 +2630,8 @@
   // The choice is saved on this device (localStorage). The top row (Profile, Utilities, Reports, Farm Ops) never moves.
   const MENU_ITEMS = [
     ['homeSyncHoldWrap','Sync'],['homeCalvedWrap','Calved'],['homeDueSoonWrap','Due Soon'],['homeCalvedSinceWrap','Calved Since'],['homeTodaysActivityWrap','Activity'],
-    ['homeTagNeededWrap','Tag'],['homeFlaggedWrap','Flagged'],['homeOpenWrap','Open'],['homePregBtWrap','Preg BT'],
-    ['homeTodoWrap','To Do'],['homeSellWrap','Sell'],['fieldCountBtn','Field Count'],['homeHerdTallyBtn','Herd Tally'],
+    ['homeFlaggedWrap','Flagged'],['homeOpenWrap','Open'],
+    ['homeTodoWrap','To Do'],['fieldCountBtn','Field Count'],['homeHerdTallyBtn','Herd Tally'],
     ['vaultBtn','Vault'],['homeBulkEntryBtn','Bulk Entry'],['homeInHeatWrap','In Heat'],['checkbookBtn','Register'],['homeQuickSearchMicBtn','Voice']
   ];
   const MENU_MAX_MAIN = 11;
@@ -3330,10 +3331,7 @@
       `</optgroup>`
     ).join('');
     const statusOptions = (hasFlagged ? '<option value="flag:1">Flagged</option>' : '') +
-      (hasTagNeeded ? '<option value="tag:1">Tag Needed</option>' : '') +
       (hasCalved ? '<option value="calved:1">Calved</option>' : '') +
-      (hasPregBt ? '<option value="pregbt:1">Preg BT</option>' : '') +
-      (hasSell ? '<option value="sell:1">Sell</option>' : '') +
       (hasInHeat ? '<option value="heat:1">In Heat</option>' : '') +
       (hasSpring ? '<option value="herd:Spring">Spring Herd</option>' : '') +
       (hasFall ? '<option value="herd:Fall">Fall Herd</option>' : '');
@@ -6454,6 +6452,20 @@
     const count = cows.filter(c=>c.preg_bt).length;
     wrap.classList.remove('hidden');
     badge.textContent = count > 99 ? '99+' : count;
+  }
+  function flaggedNotesModal(){
+    const list = cows.filter(c=>c.needs_entry).sort((a,b)=> cowNumCmp(a.number, b.number));
+    const td = 'padding:9px 8px;font-family:Arial,sans-serif;';
+    const body = list.map((c,i)=> `<tr data-flag-open="${escapeHtml(c.number)}" style="background:${i%2===0?'#fff':'#E6F1FB'};cursor:pointer;"><td style="${td}font-size:16px;color:#0C447C;"><b>#${escapeHtml(c.number)}</b></td><td style="${td}font-size:14px;">${escapeHtml(c.lot || '')}</td><td style="${td}font-size:15px;">${escapeHtml(c.flag_note || '')}</td></tr>`).join('');
+    const modal = openModal(`
+      <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Flagged Cows</span>
+        <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>
+      <div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${list.length} flagged cow${list.length!==1?'s':''}. Tap a cow to open her profile.</div>
+      ${list.length ? `<div style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0274BA;color:#fff;"><th style="${td}text-align:left;font-size:12px;">Tag #</th><th style="${td}text-align:left;font-size:12px;">Location</th><th style="${td}text-align:left;font-size:12px;">Note</th></tr></thead><tbody>${body}</tbody></table></div>` : '<p class="empty">No cows are flagged.</p>'}
+      <div class="modal-actions"><button class="btn btn-outline btn-full" id="closeFlaggedBtn">Close</button></div>`);
+    modal.querySelector('.modal-top-close-btn').addEventListener('click', closeModal);
+    modal.querySelector('#closeFlaggedBtn').addEventListener('click', closeModal);
+    modal.querySelectorAll('[data-flag-open]').forEach(tr=> tr.addEventListener('click', ()=>{ closeModal(); openProfileCow(tr.dataset.flagOpen); }));
   }
   function heatReportModal(){
     // Only cows marked In Heat right now. Logging a breeding unticks the box, so bred cows drop off.
@@ -10543,7 +10555,7 @@
   });
   document.getElementById('homeFlaggedWrap').addEventListener('click', (e)=>{
     e.stopPropagation();
-    showProfileListFlagged();
+    rightPane(flaggedNotesModal)();
   });
   document.getElementById('profileListHomeBtn').addEventListener('click', showHome);
   document.getElementById('profileHomeBtn').addEventListener('click', ()=>{ profileReturnAction = null; profileReturnLabel = '← All Cattle'; showHome(); });
@@ -10937,15 +10949,50 @@
       cb.addEventListener('click', e=> e.stopPropagation());
       cb.addEventListener('change', async e=>{
         e.stopPropagation();
+        const cow = cows.find(c=>c.number===cb.dataset.num);
+        const row = container.querySelector('[data-flag-note-for="'+CSS.escape(cb.dataset.num)+'"]');
+        const noteInput = row ? row.querySelector('.flag-note-input') : null;
+        const hasNote = !!((noteInput && noteInput.value.trim()) || (cow && cow.flag_note));
+        if(!cb.checked && hasNote && !confirm('Unchecking Flagged will erase this cow\'s note. Erase it?')){
+          cb.checked = true; return;
+        }
         await toggleNeedsEntry(cb.dataset.num, cb.checked);
-            updateFlaggedBadge();
+        if(row){ row.style.display = cb.checked ? 'block' : 'none'; if(!cb.checked && noteInput) noteInput.value = ''; if(cb.checked && noteInput) noteInput.focus(); }
+        updateFlaggedBadge();
         const filterRow = document.getElementById('profileLotFilterRow');
         if(filterRow) populateLocationGroupFilter('profileLotFilterRow', 'profileLocationGroupFilter');
       });
     });
+    container.querySelectorAll('.flag-note-input').forEach(inp=>{
+      inp.addEventListener('click', e=> e.stopPropagation());
+      inp.addEventListener('change', ()=> saveFlagNote(inp.dataset.num, inp.value));
+    });
+  }
+  async function saveFlagNote(num, text){
+    const note = String(text || '').trim() || null;
+    const body = { flag_note: note };
+    try{
+      const updated = await api('/cows?number=eq.' + encodeURIComponent(num), {
+        method:'PATCH',
+        headers: Object.assign({}, HEADERS, {'Prefer':'return=representation'}),
+        body: JSON.stringify(body)
+      });
+      const idx = cows.findIndex(c=>c.number===num);
+      if(idx !== -1) cows[idx] = updated[0];
+      saveOfflineCache();
+    }catch(e){
+      if(e && e.isNetworkFailure){
+        const idx = cows.findIndex(c=>c.number===num);
+        if(idx !== -1) cows[idx] = Object.assign({}, cows[idx], body);
+        queuePendingWrite({ localId: makeLocalId('pw'), kind: 'update', table: 'cows', field: 'flag_note', cowNumber: num,
+          method: 'PATCH', path: '/cows?number=eq.' + encodeURIComponent(num), body });
+        saveOfflineCache();
+        showToast('Saved on this phone — will sync when you have signal');
+      } else { showToast('Could not save the note — try again'); }
+    }
   }
   async function toggleNeedsEntry(num, checked){
-    const body = { needs_entry: checked };
+    const body = checked ? { needs_entry: true } : { needs_entry: false, flag_note: null };
     try{
       const updated = await api('/cows?number=eq.' + encodeURIComponent(num), {
         method:'PATCH',
@@ -11563,13 +11610,11 @@
           <div class="card-body">
             <div class="card-panel">
               ${cardRegBoxHtml(cow)}
-              <div class="flag-row"><span class="flag-txt">Tag</span>${tagNeededCheckboxHtml(cow)}</div>
               <div class="flag-row"><span class="flag-txt">Calved</span>${calvedCheckboxHtml(cow)}</div>
-              <div class="flag-row"><span class="flag-txt">Flag</span>${needsEntryCheckboxHtml(cow)}</div>
+              <div class="flag-row"><span class="flag-txt">Flagged</span>${needsEntryCheckboxHtml(cow)}</div>
+              <div class="flag-note-row" data-flag-note-for="${escapeHtml(cow.number)}" style="display:${cow.needs_entry ? 'block' : 'none'};padding:2px 0 6px;"><input type="text" class="flag-note-input" data-num="${escapeHtml(cow.number)}" maxlength="120" placeholder="Short note…" value="${escapeHtml(cow.flag_note || '')}" onclick="event.stopPropagation()" style="width:100%;box-sizing:border-box;padding:7px 9px;font-size:15px;border:1.5px solid #2E88C4;border-radius:6px;font-family:Arial,sans-serif;"/></div>
               <div class="flag-row"><span class="flag-txt">Open</span>${openCheckboxHtml(cow)}</div>
-              <div class="flag-row"><span class="flag-txt">Preg BT</span>${pregBtCheckboxHtml(cow)}</div>
               <div class="flag-row"><span class="flag-txt">In heat</span>${inHeatCheckboxHtml(cow)}</div>
-              <div class="flag-row"><span class="flag-txt">Sell</span>${sellCheckboxHtml(cow)}</div>
             </div>
             ${cardRecentInfoHtml(cow.number)}
           </div>
@@ -13883,11 +13928,9 @@
         { key:'cow_group', label:'Group', get:(r)=> r.c.cow_group || '' },
         { key:'season', label:'Herd Season', get:(r)=> r.c.herd_season || '' },
         { key:'status', label:'Status', get:(r)=> r.c.status || 'Active' },
-        { key:'tag', label:'Tag Needed', get:(r)=> advYes(r.c.tag_needed) },
         { key:'flag', label:'Flagged', get:(r)=> advYes(r.c.needs_entry) },
-        { key:'calvedp', label:'Calved', get:(r)=> advYes(r.c.calved) },
-        { key:'sell', label:'Sell', get:(r)=> advYes(r.c.sell) },
-        { key:'pregbt', label:'Preg BT', get:(r)=> advYes(r.c.preg_bt) }
+        { key:'flagnote', label:'Flag Note', get:(r)=> r.c.flag_note || '' },
+        { key:'calvedp', label:'Calved', get:(r)=> advYes(r.c.calved) }
       ]},
       { id:'breeding', label:'Breeding (latest record)', cols:[
         { key:'b_date', label:'Breed Date', get:(r,x)=> x.br ? advFmtD(x.br.breed_date) : '' },
@@ -18911,9 +18954,6 @@
     let kind = null;
     if(/\s(calved|calve|calving|calf)\s/.test(t)) kind = 'calved';
     else if(/\s(flagged|flag)\s/.test(t)) kind = 'flag';
-    else if(/\s(preg|pregnant|pregbt)\s/.test(t)) kind = 'pregbt';
-    else if(/\s(sell|sale|sold)\s/.test(t)) kind = 'sell';
-    else if(/\s(tag|tags|tagged)\s/.test(t)) kind = 'tag';
     else if(/\s(open|opened)\s/.test(t)) return { unsupported:'open' };
     if(!kind) return null;
     const cleaned = t.replace(/\s(un ?mark|un ?check|unset|mark|check|set|remove|clear|as|a|the|cow|number|calved|calve|calving|calf|flagged|flag|preg|pregnant|pregbt|bt|sell|sale|sold|tag|tags|tagged|needed|is|it)\s/g,' ').replace(/\s(un ?mark|un ?check|unset|mark|check|set|remove|clear|as|a|the|cow|number|calved|calve|calving|calf|flagged|flag|preg|pregnant|pregbt|bt|sell|sale|sold|tag|tags|tagged|needed|is|it)\s/g,' ');

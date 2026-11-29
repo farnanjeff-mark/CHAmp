@@ -2800,6 +2800,7 @@
     const per = (menuPage === 'sub') ? 2 : 4;
     document.getElementById('homeView').classList.toggle('menu-sub', menuPage === 'sub');
     document.querySelector('#homeView .home-keypad').classList.toggle('menu-off', menuPage === 'sub');
+    menuTopRow.classList.toggle('menu-off', menuPage === 'sub');
     // make extra rows if the screen needs more
     while(menuRows.length < Math.ceil(seq.length/per)){
       const last = menuRows[menuRows.length-1];

@@ -370,7 +370,6 @@
      TO SWITCH BACK: delete everything from this comment through the line "END DESKTOP LAYOUT",
      and delete the one <div id="desktopWelcome"> line near the top of the page body. */
   .menu-off{display:none !important;}
-  .menu-spacer{flex:1;min-width:0;visibility:hidden;pointer-events:none;}
   #homeView .home-btn-row.menu-partial4 > *{flex:0 0 calc((100% - 18px)/4) !important;}
   #homeView .home-btn-row.menu-partial2 > *{flex:0 0 calc((100% - 6px)/2) !important;}
   @media screen and (min-width:1100px) and (hover:hover) and (pointer:fine){
@@ -2644,7 +2643,7 @@
   }
   // ===== MAIN / MORE MENU (phone home screen) =====
   // The buttons below the number pad can each live on the Main screen or the More screen.
-  // Main holds up to 11 of them plus the brown More button (12 boxes = 3 rows of 4).
+  // Main holds up to 12 of them (3 rows of 4). A blue arrow tab on the number pad opens More.
   // The choice is saved on this device (localStorage). The fixed top row (Profile, Herd Tally, To Do, Activity) never moves.
   const MENU_ITEMS = [
     ['homeSyncHoldWrap','Sync'],['homeCalvedWrap','Calved'],['homeDueSoonWrap','Due Soon'],['homeCalvedSinceWrap','Calved Since'],['homeTodaysActivityWrap','Activity'],
@@ -2653,7 +2652,7 @@
     ['vaultBtn','Vault'],['homeBulkEntryBtn','Bulk Entry'],['homeInHeatWrap','In Heat'],['checkbookBtn','Register'],['homeQuickSearchMicBtn','Voice'],
     ['homeUtilitiesBtn','Utilities'],['homeReportsBtn','Reports'],['homeFarmOperationsBtn','Farm Ops']
   ];
-  const MENU_MAX_MAIN = 11;
+  const MENU_MAX_MAIN = 12;
   // Fixed top row (never moves, same on Main and More): Profile, then these three. Settings leaves them out.
   const MENU_PINNED = ['homeHerdTallyBtn','homeTodoWrap','homeTodaysActivityWrap'];
   function menuIsPinned(id){ return MENU_PINNED.indexOf(id) >= 0; }
@@ -2669,6 +2668,7 @@
     'homeUtilitiesBtn','homeReportsBtn','homeFarmOperationsBtn','vaultBtn',MENU_SYNC_ID,'homeBulkEntryBtn','checkbookBtn'];
   let menuSubIds = MENU_DEFAULT_SUB.slice();
   let menuPage = 'main';
+  let menuPlaceMoreTab = ()=>{};
   let menuRows = null, menuTopRow = null, menuMoreBtn = null, menuBackBtn = null, menuBig = null, menuBigRows = null;
   try{
     const saved = JSON.parse(localStorage.getItem('champ_sub_menu') || 'null');
@@ -2761,8 +2761,28 @@
       mic.addEventListener('click', ()=>homeVoiceSearch());
       menuRows[3].appendChild(mic);
       menuTopRow = document.querySelector('#homeView .home-top-row');
-      menuMoreBtn = menuMakeNavBtn('⋯','More', ()=>{ menuPage = 'sub'; renderHomeMenu(); });
-      menuBackBtn = menuMakeNavBtn('◂','Main', ()=>{ menuPage = 'main'; renderHomeMenu(); });
+      // Blue arrow tab on the right edge of the number pad (level with the 6) opens More; a matching tab on the left edge goes back to Main.
+      const tabSvg = dir=>'<svg viewBox="0 0 22 44" width="22" height="44" aria-hidden="true"><path d="'+(dir==='r'?'M2 3 L19 22 L2 41 Z':'M20 3 L3 22 L20 41 Z')+'" fill="#0C5A8E" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      const keypad = document.querySelector('#homeView .home-keypad');
+      keypad.style.position = 'relative';
+      menuMoreBtn = document.createElement('div');
+      menuMoreBtn.setAttribute('role','button'); menuMoreBtn.setAttribute('aria-label','More');
+      menuMoreBtn.style.cssText = 'position:absolute;right:-26px;width:30px;height:64px;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;touch-action:manipulation;z-index:2;';
+      menuMoreBtn.innerHTML = tabSvg('r');
+      menuMoreBtn.addEventListener('click', e=>{ e.stopPropagation(); menuPage = 'sub'; renderHomeMenu(); });
+      keypad.appendChild(menuMoreBtn);
+      menuBackBtn = document.createElement('div');
+      menuBackBtn.setAttribute('role','button'); menuBackBtn.setAttribute('aria-label','Back to Main');
+      menuBackBtn.style.cssText = 'position:fixed;left:0;top:50%;margin-top:-32px;width:30px;height:64px;display:flex;align-items:center;justify-content:flex-start;cursor:pointer;touch-action:manipulation;z-index:5;';
+      menuBackBtn.innerHTML = tabSvg('l');
+      menuBackBtn.addEventListener('click', ()=>{ menuPage = 'main'; renderHomeMenu(); });
+      document.getElementById('homeView').appendChild(menuBackBtn);
+      menuPlaceMoreTab = ()=>{
+        const six = keypad.querySelector('[data-digit="6"]'); if(!six || !six.offsetParent) return;
+        const kr = keypad.getBoundingClientRect(), sr = six.getBoundingClientRect();
+        menuMoreBtn.style.top = Math.round(sr.top - kr.top + sr.height/2 - 32) + 'px';
+      };
+      window.addEventListener('resize', ()=>menuPlaceMoreTab());
     }
     const desk = menuIsDesktop();
     const showIds = [];
@@ -2775,8 +2795,6 @@
       if(show && !pinnedHere) showIds.push(m[0]);
     });
     document.querySelectorAll('#homeView .menu-spacer').forEach(e=>e.parentNode.removeChild(e));
-    if(menuMoreBtn.parentNode) menuMoreBtn.parentNode.removeChild(menuMoreBtn);
-    if(menuBackBtn.parentNode) menuBackBtn.parentNode.removeChild(menuBackBtn);
     // Computer screen: the original 4 x 4 grid in the original order (no Sync/Voice, no saved order)
     const BIG = ['vaultBtn','checkbookBtn'];   // computer: Vault and Register are big full-width buttons at the top
     const seq = showIds.map(id=>document.getElementById(id));
@@ -2794,18 +2812,14 @@
     // Sync is now a regular button (its old spot at the top-left of the number pad stays blank).
     // Computer screen has no number pad, so Sync and Voice stay hidden there.
     document.getElementById(MENU_SYNC_ID).style.minHeight = '62px';
-    if(menuPage === 'sub') seq.push(menuBackBtn);
-    else if(menuSubIds.length){
-      // blank spacers push the More button to the last box (bottom right) of the 3 x 4 grid
-      while(seq.length < MENU_MAX_MAIN){ const sp = document.createElement('div'); sp.className = 'menu-spacer'; sp.setAttribute('aria-hidden','true'); seq.push(sp); }
-      seq.push(menuMoreBtn);
-    }
-    // the four pinned buttons (Voice, Vault, To Do, Activity) live in the fixed row on every screen size
+    menuMoreBtn.style.display = (menuPage === 'main') ? 'flex' : 'none';
+    menuBackBtn.style.display = (menuPage === 'sub') ? 'flex' : 'none';
     MENU_PINNED.forEach(id=>menuTopRow.appendChild(document.getElementById(id)));
     // More screen: big icons, two per row, and no number pad. Main screen: four per row.
     const per = (menuPage === 'sub') ? 2 : 4;
     document.getElementById('homeView').classList.toggle('menu-sub', menuPage === 'sub');
     document.querySelector('#homeView .home-keypad').classList.toggle('menu-off', menuPage === 'sub');
+    menuPlaceMoreTab(); requestAnimationFrame(menuPlaceMoreTab); setTimeout(menuPlaceMoreTab, 400);
     menuTopRow.classList.toggle('menu-off', menuPage === 'sub');
     // make extra rows if the screen needs more
     while(menuRows.length < Math.ceil(seq.length/per)){
@@ -2870,7 +2884,7 @@
         const mainCount = MENU_ITEMS.filter(m=>!menuHidden(m[0]) && !menuIsPinned(m[0]) && menuSubIds.indexOf(m[0]) < 0).length;
         if(mainCount >= MENU_MAX_MAIN){
           cb.checked = false;
-          msg.textContent = 'Main is full (11 buttons). Turn another one off first.';
+          msg.textContent = 'Main is full (12 buttons). Turn another one off first.';
           return;
         }
         menuSubIds = menuSubIds.filter(x=>x!==id);
@@ -2911,7 +2925,7 @@
           <span class="switch"><input type="checkbox" id="showLaBreedingToggle"/><span class="slider"></span></span>
         </label>
         <div style="font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#0C5A8E;margin:14px 0 4px;">Home screen buttons</div>
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Use the arrows to move a button up or down. The switch picks Main (on) or More (off). Main holds up to 11 buttons. Same on every device.</div>
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Use the arrows to move a button up or down. The switch picks Main (on) or More (off). Main holds up to 12 buttons. Same on every device.</div>
         <div id="menuSetMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;"></div>
         <div id="menuSetList"></div>
         <div class="modal-actions"><button class="btn btn-barn btn-full" id="settingsCloseBtn">Close</button></div>

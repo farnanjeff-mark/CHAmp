@@ -11668,10 +11668,10 @@
           <div class="card-body">
             <div class="card-panel">
               <div class="flag-row"><span class="flag-txt">Calved</span>${calvedCheckboxHtml(cow)}</div>
-              <div class="flag-row"><span class="flag-txt">Flagged</span>${needsEntryCheckboxHtml(cow)}</div>
-              <div class="flag-note-row" data-flag-note-for="${escapeHtml(cow.number)}" style="display:${cow.needs_entry ? 'block' : 'none'};padding:2px 0 6px;"><textarea class="flag-note-input" data-num="${escapeHtml(cow.number)}" maxlength="200" rows="2" placeholder="Short note…" onclick="event.stopPropagation()" style="width:100%;box-sizing:border-box;padding:7px 9px;font-size:15px;border:1.5px solid #2E88C4;border-radius:6px;font-family:Arial,sans-serif;resize:none;overflow:hidden;display:block;line-height:1.3;">${escapeHtml(cow.flag_note || '')}</textarea></div>
               <div class="flag-row"><span class="flag-txt">Open</span>${openCheckboxHtml(cow)}</div>
               <div class="flag-row"><span class="flag-txt">In heat</span>${inHeatCheckboxHtml(cow)}</div>
+              <div class="flag-row"><span class="flag-txt">Flagged</span>${needsEntryCheckboxHtml(cow)}</div>
+              <div class="flag-note-row" data-flag-note-for="${escapeHtml(cow.number)}" style="display:${cow.needs_entry ? 'block' : 'none'};padding:2px 0 6px;"><textarea class="flag-note-input" data-num="${escapeHtml(cow.number)}" maxlength="200" rows="2" placeholder="Short note…" onclick="event.stopPropagation()" style="width:100%;box-sizing:border-box;padding:7px 9px;font-size:15px;border:1.5px solid #2E88C4;border-radius:6px;font-family:Arial,sans-serif;resize:none;overflow:hidden;display:block;line-height:1.3;">${escapeHtml(cow.flag_note || '')}</textarea></div>
             </div>
             ${cardRecentInfoHtml(cow.number)}
           </div>

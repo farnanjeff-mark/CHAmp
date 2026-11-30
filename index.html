@@ -4777,7 +4777,7 @@
     fabAdd.classList.add('hidden');
     fabAddEquipment.classList.add('hidden');
     quickActionView.classList.add('hidden');
-    vetPregFromProfile = null;
+    vetPregFromProfile = null; vetPregModalDone = null;
     setVetPregSaveLabel();
     vetPregCheckView.classList.remove('hidden');
     document.getElementById('vetPregCowNum').value = '';
@@ -10052,7 +10052,14 @@
     const b = document.getElementById('vetPregSaveBtn');
     if(b) b.innerHTML = vetPregFromProfile ? 'Save' : 'Save &amp; Next';
   }
+  // When the pop-up from a cow's profile is used, this closes it and redraws the profile (no page jump).
+  let vetPregModalDone = null;
   function vetPregFinish(cowNumInput){
+    if(vetPregModalDone){
+      const done = vetPregModalDone; vetPregModalDone = null;
+      done();
+      return;
+    }
     if(vetPregFromProfile){
       const num = vetPregFromProfile;
       vetPregFromProfile = null;
@@ -10630,13 +10637,51 @@
   document.getElementById('breedingBackBtn').addEventListener('click', closeBreedingCow);
   document.getElementById('breedingViewProfile').addEventListener('click', ()=> openProfileCow(currentBreedingCow));
   document.getElementById('addBreedingBtn').addEventListener('click', addBreedingModal);
+  // Vet Preg Check from a cow's profile: a small pop-up over her profile (no cow number box, no page jump).
+  // It fills the same boxes the full screen uses behind the scenes, so saving works exactly the same way.
+  function vetPregProfileModal(num){
+    const label = 'display:flex;align-items:center;gap:8px;font-family:Arial,sans-serif;font-size:14px;color:#0C5A8E;font-weight:700;cursor:pointer;';
+    const chk = m => '<label style="'+label+'"><input type="checkbox" class="rc-check vpm-check" data-method="'+m+'" style="--rc-color:#0274BA;"/>'+(m==='BB'?'BB (Bull Bred)':m)+'</label>';
+    const modal = openModal(`
+      <div class="modal-title">Vet Preg Check</div>
+      <div class="field">
+        <label>Days Along</label>
+        <input type="number" id="vpmDays" min="0" placeholder="e.g. 60" inputmode="numeric"/>
+      </div>
+      <div class="field" style="margin-bottom:14px;">
+        <label>Method (optional)</label>
+        <div style="display:flex;gap:22px;flex-wrap:wrap;align-items:center;">${chk('AI')}${chk('ET')}${chk('BB')}</div>
+        <div style="font-family:Arial,sans-serif;font-size:11px;color:#8a8163;margin-top:4px;">If AI or ET, Days Along fills in from the recorded breed date.</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="vpmCancel">Cancel</button>
+        <button class="btn btn-outline" id="vpmOpen" style="border-color:#3F1D4D;color:#3F1D4D;">Mark Open</button>
+        <button class="btn btn-barn" id="vpmSave">Save</button>
+      </div>
+    `);
+    const days = modal.querySelector('#vpmDays');
+    let method = '';
+    const feed = ()=>{
+      document.getElementById('vetPregCowNum').value = num;
+      document.getElementById('vetPregDaysAlong').value = days.value.trim();
+      setVetPregMethod(method);
+    };
+    const done = ()=>{ closeModal(); if(currentProfileCow && !profileView.classList.contains('hidden')) renderProfile(); };
+    modal.querySelectorAll('.vpm-check').forEach(cb=> cb.addEventListener('change', ()=>{
+      method = cb.checked ? cb.dataset.method : '';
+      modal.querySelectorAll('.vpm-check').forEach(o=>{ o.checked = (o.dataset.method === method); });
+      feed();
+      autoFillVetPregDaysAlong();
+      if(method === 'AI' || method === 'ET') days.value = document.getElementById('vetPregDaysAlong').value;
+    }));
+    modal.querySelector('#vpmCancel').addEventListener('click', ()=>{ vetPregModalDone = null; closeModal(); });
+    modal.querySelector('#vpmSave').addEventListener('click', ()=>{ feed(); vetPregFromProfile = null; vetPregModalDone = done; saveVetPregCheckEntry(); });
+    modal.querySelector('#vpmOpen').addEventListener('click', ()=>{ feed(); vetPregFromProfile = null; vetPregModalDone = done; markVetPregOpenEntry(); });
+    days.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ feed(); vetPregFromProfile = null; vetPregModalDone = done; saveVetPregCheckEntry(); } });
+    setTimeout(()=> days.focus(), 50);
+  }
   document.getElementById('profileVetCheckBtn').addEventListener('click', ()=>{
-    const num = currentProfileCow;
-    showVetPregCheck();
-    vetPregFromProfile = num || null;
-    setVetPregSaveLabel();
-    document.getElementById('vetPregCowNum').value = num || '';
-    document.getElementById('vetPregDaysAlong').focus();
+    if(currentProfileCow) vetPregProfileModal(currentProfileCow);
   });
   document.getElementById('breedingSearchBox').addEventListener('input', renderBreedingList);
   document.getElementById('breedingSortBy').addEventListener('change', renderBreedingList);

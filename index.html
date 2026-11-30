@@ -6510,12 +6510,12 @@
     const modal = openModal(`
       <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Flagged Cows</span>
         <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>
-      <div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${list.length} flagged cow${list.length!==1?'s':''}. Tap a cow to open her profile.</div>
+      <div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${list.length} flagged cow${list.length!==1?'s':''}. Tap a cow to open her card.</div>
       ${list.length ? `<div style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0274BA;color:#fff;"><th style="${td}text-align:left;font-size:12px;">Tag #</th><th style="${td}text-align:left;font-size:12px;">Location</th><th style="${td}text-align:left;font-size:12px;">Note</th></tr></thead><tbody>${body}</tbody></table></div>` : '<p class="empty">No cows are flagged.</p>'}
       <div class="modal-actions"><button class="btn btn-outline btn-full" id="closeFlaggedBtn">Close</button></div>`);
     modal.querySelector('.modal-top-close-btn').addEventListener('click', closeModal);
     modal.querySelector('#closeFlaggedBtn').addEventListener('click', closeModal);
-    modal.querySelectorAll('[data-flag-open]').forEach(tr=> tr.addEventListener('click', ()=>{ closeModal(); openProfileCow(tr.dataset.flagOpen); }));
+    modal.querySelectorAll('[data-flag-open]').forEach(tr=> tr.addEventListener('click', ()=> openCowCardPopup(tr.dataset.flagOpen, flaggedNotesModal, '← Back to Flagged Cows')));
   }
   function heatReportModal(){
     // Only cows marked In Heat right now. Logging a breeding unticks the box, so bred cows drop off.

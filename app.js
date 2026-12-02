@@ -77,12 +77,13 @@
       return;
     }
     if(document.querySelector('.modal-backdrop') || document.querySelector('.vlt, #cbOverlay')) return;
-    if(a && a !== document.body && !(left && left.contains(a))) return;
+    // digits and Backspace work from anywhere (a button you just clicked on the right keeps focus); Enter stays with the keypad only when focus is on the page or the left side, so it never steals Enter from a focused button
+    var focusOnPad = !(a && a !== document.body && !(left && left.contains(a)));
     var pad = document.getElementById('litePad');
     if(!pad || !pad.offsetParent) return;
     var btn = null;
     if(/^[0-9]$/.test(e.key)) btn = pad.querySelector('.lite-digit[data-digit="' + e.key + '"]');
-    else if(e.key === 'Enter') btn = document.getElementById('liteGo');
+    else if(e.key === 'Enter' && focusOnPad) btn = document.getElementById('liteGo');
     else if(e.key === 'Backspace') btn = document.getElementById('liteBack');
     if(btn){ e.preventDefault(); btn.click(); }
   });

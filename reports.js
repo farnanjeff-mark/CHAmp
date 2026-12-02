@@ -296,21 +296,23 @@
       });
     }
     function addHerdTallyLocationModal(){
+      const S = Lite.records.shared;
+      Lite.need(['locations']);
+      const used = herdTally.map(t=>String(t.location||'').toLowerCase());
+      const locOptions = S.getLocationOptions().filter(n=>used.indexOf(String(n).toLowerCase()) === -1);
       const modal = openModal(`
         <div class="modal-title">Add Location</div>
-        <div class="field">
-          <label>Location Name</label>
-          <input type="text" id="newHerdTallyLoc" placeholder="e.g. Back Forty" autofocus/>
-        </div>
+        ${S.fieldWithOther('newHerdTallyLoc', 'Location', locOptions, 'Type location')}
         <div class="modal-actions">
           <button class="btn btn-outline" id="cancelAddHerdTallyLoc">Cancel</button>
           <button class="btn btn-barn" id="confirmAddHerdTallyLoc">Add Location</button>
         </div>
       `);
+      S.wireFieldWithOther(modal, 'newHerdTallyLoc');
       modal.querySelector('#cancelAddHerdTallyLoc').addEventListener('click', closeModal);
       modal.querySelector('#confirmAddHerdTallyLoc').addEventListener('click', async ()=>{
-        const name = modal.querySelector('#newHerdTallyLoc').value.trim();
-        if(!name){ showToast('Enter a location name'); return; }
+        const name = S.valueOf(modal, 'newHerdTallyLoc');
+        if(!name){ showToast('Pick a location'); return; }
         if(herdTally.some(t=>t.location.toLowerCase()===name.toLowerCase())){ showToast('That location already exists'); return; }
         const btn = modal.querySelector('#confirmAddHerdTallyLoc');
         btn.disabled = true;

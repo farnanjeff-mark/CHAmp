@@ -67,9 +67,9 @@
     if(!left || !left.contains(e.target)) return;
     while(document.querySelector('.modal-backdrop')) Lite.closeModal();
   }, true);
-  // on a computer, the keyboard drives the keypad (digits, Enter = Go, Backspace; Esc closes the pop-up or goes back to the pick-a-tile screen)
+  // on a computer (wide or narrow window), the keyboard drives the keypad (digits, Enter = Go, Backspace; Esc closes the pop-up or goes back to the pick-a-tile screen)
   document.addEventListener('keydown', function(e){
-    if(!Lite.isWide() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if(e.ctrlKey || e.metaKey || e.altKey) return;
     var a = document.activeElement, tag = a && a.tagName;
     if(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (a && a.isContentEditable)) return;
     if(e.key === 'Escape'){

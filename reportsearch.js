@@ -87,10 +87,7 @@
     ['Calving', ['cv.date','cv.notes']],
     ['Calf', ['cf.sex','cf.bw','cf.sire','cf.assist','cf.twin','cf.graft','cf.outcome','cf.wdate','cf.wwt','ct.date','ct.med','ct.reason','cw.date','cw.wt','cf.sdate','cf.sto','cf.sprice','cf.ddate','cf.dwhy']],
     ['Health', ['tr.date','tr.med','tr.reason','tr.wd','tr.notes']],
-    ['Weights', ['wt.date','wt.wt','wt.notes']],
-    ['Heat', ['ht.at']],
-    ['Notes', ['nt.date','nt.note']],
-    ['Sales', ['sl.date','sl.to','sl.price']]
+    ['Weights', ['wt.date','wt.wt','wt.notes']]
   ];
   var BYID = {}; FIELDS.forEach(function(x){ BYID[x.id] = x; });
   // kind 'pick' = a dropdown of choices appears when checked; 'yes' = checked means "only these"; 'flag' = only flagged cows
@@ -133,18 +130,15 @@
     ['cf.wdate', 'Weaning date', 'calving', function(r){ return r.weaning_date || ''; }],
     ['tr.date', 'Health date', 'treatments', function(r){ return r.date || ''; }],
     ['wt.date', 'Weigh date', 'weights', function(r){ return r.weigh_date || ''; }],
-    ['ht.at', 'Heat date', 'heat', function(r){ return stampDate(r.heated_at); }],
-    ['nt.date', 'Note date', 'notes', function(r){ return r.note_date || ''; }],
     ['ct.date', 'Calf treatment date', 'calf_treatments', function(r){ return r.date || ''; }],
-    ['cw.date', 'Calf weigh date', 'calf_weights', function(r){ return r.weigh_date || ''; }],
-    ['sl.date', 'Cow sold date', 'cow', function(r){ return r.sold_date || ''; }]
+    ['cw.date', 'Calf weigh date', 'calf_weights', function(r){ return r.weigh_date || ''; }]
   ];
 
   // ---------- what is remembered while the window is closed and reopened ----------
   var ST = fresh();
   function fresh(){
     var c = {}; c['cow.number'] = true;
-    return { checked: c, pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false };
+    return { checked: c, order: [], pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false };
   }
 
   // ---------- build the result ----------
@@ -155,6 +149,8 @@
   }
   function buildResult(){
     var picked = FIELDS.filter(function(x){ return ST.checked[x.id]; });
+    function ordAt(x){ var i = ST.order.indexOf(x.id); return i < 0 ? 999 : i; }
+    picked = picked.map(function(x, i){ return { x: x, i: i }; }).sort(function(a, b){ return (ordAt(a.x) - ordAt(b.x)) || (a.i - b.i); }).map(function(o){ return o.x; });
     var cowCols = picked.filter(function(x){ return x.sec === 'cow' && !x.always; });
     var bySec = {};
     picked.forEach(function(x){ if(x.sec !== 'cow'){ (bySec[x.sec] = bySec[x.sec] || []).push(x); } });
@@ -329,12 +325,21 @@
               '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + '<span>' + esc(x.label) + '</span>' + ((x.kind === 'pick' || x.kind === 'status') ? '<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 16px;margin-left:auto;"><path d="M4 7L11 15L18 7Z" fill="#2E8B3D"/></svg>' : '') + '</label>' + dd + '</div>';
           }).join('') + '</div>';
       }).join('');
+      var orderHtml = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
+        '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;">Column order</div>' +
+        '<div style="font-family:Arial,sans-serif;font-size:11px;color:#8a8163;padding:6px 8px;">Your checked items, in the order they show. Use the arrows to move one.</div>' +
+        '<div style="display:flex;align-items:center;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;border-top:1px solid #cfe0ee;"><span style="flex:1;">1. Tag #</span><span style="color:#8a8163;font-size:11px;">always first</span></div>' +
+        ST.order.map(function(id, i){
+          var arrow = function(d, path){ return '<span data-rs-move="' + d + '" data-rs-mid="' + id + '" style="cursor:pointer;padding:4px;display:inline-flex;"><svg width="16" height="16" viewBox="0 0 22 22"><path d="' + path + '" fill="#2E8B3D"/></svg></span>'; };
+          return '<div style="display:flex;align-items:center;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:2px 4px 2px 8px;min-height:30px;border-top:1px solid #cfe0ee;' + (i % 2 === 0 ? 'background:#E6F1FB;' : '') + '"><span style="flex:1;">' + (i + 2) + '. ' + esc(headOf(BYID[id])) + '</span>' +
+            (i > 0 ? arrow('up', 'M4 15L11 7L18 15Z') : '') + (i < ST.order.length - 1 ? arrow('down', 'M4 7L11 15L18 7Z') : '') + '</div>';
+        }).join('') + '</div>';
       var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
       root.innerHTML =
         '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Report Search</span>' +
           '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
         '<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Check the data you want, pick your filters and dates, then run. It only reads your records.</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' + catHtml + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' + catHtml + orderHtml + '</div>' +
         '<div style="margin-top:12px;background:#E8F1F9;border:2px solid ' + LINE + ';border-radius:8px;padding:10px;">' +
           '<div style="' + LBL_CSS + 'margin-bottom:6px;">Dates</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' + quick.map(function(q){
@@ -378,7 +383,16 @@
       root.querySelectorAll('[data-rs-id]').forEach(function(cb){
         cb.addEventListener('change', function(){
           var id = cb.getAttribute('data-rs-id'); ST.checked[id] = cb.checked; updSummary();
+          var oi = ST.order.indexOf(id); if(cb.checked && oi < 0) ST.order.push(id); if(!cb.checked && oi >= 0) ST.order.splice(oi, 1);
+          draw(); return;
           if(BYID[id].kind === 'pick' || BYID[id].kind === 'status'){ if(!cb.checked) delete ST.pick[id]; draw(); }
+        });
+      });
+      root.querySelectorAll('[data-rs-move]').forEach(function(a){
+        a.addEventListener('click', function(){
+          var id = a.getAttribute('data-rs-mid'), i = ST.order.indexOf(id), j = a.getAttribute('data-rs-move') === 'up' ? i - 1 : i + 1;
+          if(i < 0 || j < 0 || j >= ST.order.length) return;
+          var t = ST.order[i]; ST.order[i] = ST.order[j]; ST.order[j] = t; draw();
         });
       });
       root.querySelectorAll('[data-rs-pick]').forEach(function(sel){
@@ -389,7 +403,7 @@
           var cat = CATS.filter(function(c){ return c[0] === a.getAttribute('data-rs-all'); })[0];
           var ids = cat[1].filter(function(id){ return !BYID[id].always && BYID[id].kind !== 'yes' && BYID[id].kind !== 'flag'; });
           var on = !ids.every(function(id){ return ST.checked[id]; });
-          ids.forEach(function(id){ ST.checked[id] = on; if(!on) delete ST.pick[id]; });
+          ids.forEach(function(id){ ST.checked[id] = on; if(!on) delete ST.pick[id]; var oi = ST.order.indexOf(id); if(on && oi < 0) ST.order.push(id); if(!on && oi >= 0) ST.order.splice(oi, 1); });
           draw();
         });
       });

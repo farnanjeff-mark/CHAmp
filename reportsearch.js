@@ -378,7 +378,7 @@
         showResult(false);
         return;
       }
-      var catHtml = CATS.map(function(c){
+      var catBoxes = CATS.map(function(c){
         return '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
           '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
           c[1].map(function(id, i){
@@ -391,13 +391,13 @@
             return '<div style="border-top:1px solid #cfe0ee;' + (i % 2 ? 'background:#E6F1FB;' : '') + '"><label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;min-height:30px;cursor:pointer;">' +
               '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + '<span>' + esc(x.label) + '</span>' + ((x.kind === 'pick' || x.kind === 'status') ? '<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 16px;margin-left:auto;"><path d="M4 7L11 15L18 7Z" fill="#2E8B3D"/></svg>' : '') + '</label>' + dd + '</div>';
           }).join('') + '</div>';
-      }).join('');
+      });
       function sortBtn(col){
         var cur = ST.sort && ST.sort.col === col ? ST.sort.dir : 0;
         return '<span data-rs-sort="' + col + '" style="cursor:pointer;border:2px solid ' + BLUE + ';border-radius:6px;padding:3px 6px;font-weight:700;font-size:11px;white-space:nowrap;' + (cur ? 'background:' + BLUE + ';color:#fff;' : 'color:' + INK + ';') + '">' + (cur === 1 ? 'A→Z' : cur === -1 ? 'Z→A' : 'Sort') + '</span>';
       }
       var ROWCSS = 'display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:2px 4px 2px 8px;min-height:34px;border-top:1px solid #cfe0ee;';
-      var orderHtml = '<div style="grid-column:span 2;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
+      var orderHtml = '<div style="grid-column:1 / -1;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
         '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;">Column order</div>' +
         '<div style="font-family:Arial,sans-serif;font-size:11px;color:#8a8163;padding:6px 8px;">Arrows move a column. The dot shows or hides it (hidden still filters). Sort sorts the report by it.</div>' +
         '<div style="' + ROWCSS + '"><span style="width:18px;flex:0 0 18px;"></span><span style="flex:1;">1. Tag #</span>' + sortBtn('tag') + '<span style="width:40px;font-size:11px;color:#8a8163;">first</span></div>' +
@@ -409,26 +409,29 @@
             '<span style="display:inline-flex;width:40px;justify-content:flex-end;">' + (i > 0 ? arrow('up', 'M4 15L11 7L18 15Z') : '') + (i < ST.order.length - 1 ? arrow('down', 'M4 7L11 15L18 7Z') : '') + '</span></div>';
         }).join('') + '</div>';
       var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
+      var SMALL = 'width:100%;box-sizing:border-box;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;padding:4px 8px;font-family:Arial,sans-serif;font-size:13px;min-height:30px;color:#2B2620;';
+      var SMLBL = 'font-family:Arial,sans-serif;font-size:10px;color:#6b6350;display:block;margin:0 0 1px;';
+      var SBTN = 'border-radius:8px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;padding:0 14px;height:32px;border:2px solid ' + BLUE + ';';
+      var datesBox = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
+        '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;">Dates</div>' +
+        '<div style="padding:6px 8px 8px;display:flex;flex-direction:column;gap:5px;">' +
+          '<div><label style="' + SMLBL + '">Range</label><select id="rsQuick" style="' + SMALL + '">' + quick.map(function(q){ return '<option value="' + q[0] + '"' + (q[0] === ST.quick ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></div>' +
+          '<div><label style="' + SMLBL + '">Dates apply to</label><select id="rsDateField" style="' + SMALL + '">' + DATE_CHOICES.map(function(d){ return '<option value="' + esc(d[0]) + '"' + (d[0] === ST.dateField ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; }).join('') + '</select></div>' +
+          '<div><label style="' + SMLBL + '">From</label><input type="date" id="rsFrom" value="' + esc(ST.from) + '" style="' + SMALL + '"/></div>' +
+          '<div><label style="' + SMLBL + '">To</label><input type="date" id="rsTo" value="' + esc(ST.to) + '" style="' + SMALL + '"/></div>' +
+        '</div></div>';
       root.innerHTML =
         '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Report Search</span>' +
           '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
         '<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Check the data you want, pick your filters and dates, then run. It only reads your records.</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' + catHtml + orderHtml + '</div>' +
-        '<div style="margin-top:12px;background:#E8F1F9;border:2px solid ' + LINE + ';border-radius:8px;padding:10px;">' +
-          '<div style="' + LBL_CSS + 'margin-bottom:6px;">Dates</div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' + quick.map(function(q){
-            return '<button type="button" data-rs-quick="' + q[0] + '" style="padding:9px 12px;border-radius:10px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;border:2px solid ' + LINE + ';' + (ST.quick === q[0] ? 'background:' + BLUE + ';color:#fff;' : 'background:#fff;color:' + INK + ';') + '">' + q[1] + '</button>';
-          }).join('') + '</div>' +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">' +
-            '<div><label style="' + LBL_CSS + '">From</label><input type="date" id="rsFrom" value="' + esc(ST.from) + '" style="' + SEL_CSS + '"/></div>' +
-            '<div><label style="' + LBL_CSS + '">To</label><input type="date" id="rsTo" value="' + esc(ST.to) + '" style="' + SEL_CSS + '"/></div>' +
-            '<div><label style="' + LBL_CSS + '">Dates apply to</label><select id="rsDateField" style="' + SEL_CSS + '">' + DATE_CHOICES.map(function(d){ return '<option value="' + esc(d[0]) + '"' + (d[0] === ST.dateField ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; }).join('') + '</select></div>' +
-          '</div>' +
-        '</div>' +
-        '<div id="rsSummary" style="font-family:Arial,sans-serif;font-size:13px;color:' + INK + ';margin:12px 0 8px;">' + esc(counts()) + '</div>' +
-        '<div style="display:flex;gap:8px;"><button class="btn btn-full" id="rsRun" style="flex:2;' + BTN_BLUE + '">Run Report</button><button class="btn btn-outline" id="rsClear" style="flex:1;">Clear</button></div>' +
-        '<div id="rsResults" style="margin-top:14px;"></div>' +
-        '<div class="modal-actions"><button class="btn btn-full" id="rsClose" style="' + BTN_BLUE + '">Close</button></div>';
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:start;">' +
+          '<div style="display:grid;grid-auto-rows:1fr;gap:8px;align-self:start;">' + datesBox + catBoxes[0] + '</div>' + catBoxes.slice(1, 4).join('') + '<div style="display:grid;grid-auto-rows:1fr;gap:8px;align-self:start;">' + catBoxes[4] + catBoxes[5] + '</div>' + orderHtml + '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;margin-top:10px;">' +
+          '<div id="rsSummary" style="flex:1;font-family:Arial,sans-serif;font-size:12px;color:' + INK + ';">' + esc(counts()) + '</div>' +
+          '<button type="button" id="rsRun" style="' + SBTN + 'background:' + BLUE + ';color:#fff;">Run Report</button>' +
+          '<button type="button" id="rsClear" style="' + SBTN + 'background:#fff;color:' + INK + ';">Clear</button>' +
+          '<button type="button" id="rsClose" style="' + SBTN + 'background:#fff;color:' + INK + ';">Close</button></div>' +
+        '<div id="rsResults" style="margin-top:12px;"></div>';
       wire();
       if(ST.ran) showResult(false);
     }
@@ -442,8 +445,9 @@
         total += t.rows.length;
         html += (result.tables.length > 1 || t.title !== 'Cows' ? '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + esc(t.title) + ' (' + t.rows.length + ')</div>' : '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + t.rows.length + ' cow' + (t.rows.length !== 1 ? 's' : '') + '</div>') + tableHtml(t, i);
       });
-      html += '<div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-outline" id="rsPrint" style="flex:1;">🖨️ Print</button><button class="btn btn-outline" id="rsText" style="flex:1;">✉️ Text</button></div>' +
-        (phone ? '' : '<button class="btn btn-full" id="rsSave" style="background:#2E8B3D;color:#fff;border-color:#2E8B3D;margin-bottom:6px;">⭐ Save this report</button>');
+      var RB = 'border-radius:8px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;padding:0 14px;height:32px;border:2px solid ' + BLUE + ';background:#fff;color:' + INK + ';';
+      html += '<div style="display:flex;gap:6px;margin:8px 0 6px;"><button type="button" id="rsPrint" style="' + RB + '">🖨️ Print</button><button type="button" id="rsText" style="' + RB + '">✉️ Text</button>' +
+        (phone ? '' : '<button type="button" id="rsSave" style="' + RB + 'background:#2E8B3D;color:#fff;border-color:#2E8B3D;">⭐ Save this report</button>') + '</div>';
       box.innerHTML = html;
       box.querySelectorAll('[data-rs-tag]').forEach(function(tr){
         tr.addEventListener('click', function(){ Lite.openCardPopup(tr.getAttribute('data-rs-tag'), reopen, phone ? '← Back to the report' : '← Back to Report Search'); });
@@ -501,15 +505,12 @@
         });
       });
       root.querySelector('#rsDateField').addEventListener('change', function(e){ ST.dateField = e.target.value; });
-      root.querySelectorAll('[data-rs-quick]').forEach(function(b){
-        b.addEventListener('click', function(){
-          var q = b.getAttribute('data-rs-quick'); ST.quick = q;
-          applyQuick(q);
-          draw();
-        });
+      root.querySelector('#rsQuick').addEventListener('change', function(e){
+        var q = e.target.value; ST.quick = q;
+        if(q !== 'custom') applyQuick(q);
+        draw();
       });
-      function custom(){ ST.from = root.querySelector('#rsFrom').value; ST.to = root.querySelector('#rsTo').value; ST.quick = (ST.from || ST.to) ? 'custom' : 'all';
-        root.querySelectorAll('[data-rs-quick]').forEach(function(b){ var on = b.getAttribute('data-rs-quick') === ST.quick; b.style.background = on ? BLUE : '#fff'; b.style.color = on ? '#fff' : INK; }); }
+      function custom(){ ST.from = root.querySelector('#rsFrom').value; ST.to = root.querySelector('#rsTo').value; ST.quick = (ST.from || ST.to) ? 'custom' : 'all'; root.querySelector('#rsQuick').value = ST.quick; }
       root.querySelector('#rsFrom').addEventListener('change', custom);
       root.querySelector('#rsTo').addEventListener('change', custom);
       root.querySelector('#rsRun').addEventListener('click', function(){ ST.ran = true; showResult(true); });

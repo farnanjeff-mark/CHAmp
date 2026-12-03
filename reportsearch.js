@@ -93,17 +93,34 @@
     ['Sales', ['sl.date','sl.to','sl.price']]
   ];
   var BYID = {}; FIELDS.forEach(function(x){ BYID[x.id] = x; });
+  // kind 'pick' = a dropdown of choices appears when checked; 'yes' = checked means "only these"; 'flag' = only flagged cows
+  function cfg(id, o){ var x = BYID[id]; for(var k in o) x[k] = o[k]; }
+  [['cow.lot','All locations'],['cow.owner','All owners'],['cow.cow_group','All groups'],['br.bred_to','All bulls'],['br.method','All methods'],['br.status','All'],
+   ['cf.sex','All'],['cf.sire','All sires'],['cf.outcome','All outcomes'],['tr.med','All medicines'],['tr.reason','All reasons'],['ct.med','All medicines'],['ct.reason','All reasons'],['sl.to','All buyers']]
+    .forEach(function(a){ cfg(a[0], { kind: 'pick', allText: a[1] }); });
+  cfg('cow.status', { kind: 'status' });
+  cfg('cow.flag_note', { kind: 'flag', label: 'Flagged cows only', head: 'Flag note' });
+  cfg('cf.twin', { kind: 'yes', label: 'Twins only', head: 'Twin' });
+  cfg('cf.graft', { kind: 'yes', label: 'Grafted only', head: 'Grafted' });
+  cfg('cf.assist', { kind: 'yes', label: 'Assisted births only', head: 'Assisted birth' });
+  function headOf(x){ return x.head || x.label; }
+  function choicesFor(x){
+    var rows = list(x.sec === 'cow' ? 'cows' : SECS[x.sec].table), seen = {}, out = [];
+    rows.forEach(function(r){ var v = x.kind === 'status' ? txt(r.status || 'Active') : txt(x.get(r, r)).trim(); if(v && !seen[v]){ seen[v] = 1; out.push(v); } });
+    if(x.kind === 'status') out = out.filter(function(v){ return v !== 'Active'; });
+    return out.sort(function(a, b){ return a.localeCompare(b); });
+  }
 
   // the lists a result can be built from, and the date each record is dated by
   var SECS = {
-    breeding:        { title: 'Breeding',         date: function(r){ return r.breed_date || ''; } },
-    calving:         { title: 'Calving and calves', date: function(r){ return r.calving_date || ''; } },
-    treatments:      { title: 'Health',           date: function(r){ return r.date || ''; } },
-    weights:         { title: 'Weights',          date: function(r){ return r.weigh_date || ''; } },
-    heat:            { title: 'Heat',             date: function(r){ return stampDate(r.heated_at); } },
-    notes:           { title: 'Notes',            date: function(r){ return r.note_date || ''; } },
-    calf_treatments: { title: 'Calf treatments',  date: function(r){ return r.date || ''; } },
-    calf_weights:    { title: 'Calf weights',     date: function(r){ return r.weigh_date || ''; } }
+    breeding:        { table: 'breeding_records', title: 'Breeding',         date: function(r){ return r.breed_date || ''; } },
+    calving:         { table: 'calvings', title: 'Calving and calves', date: function(r){ return r.calving_date || ''; } },
+    treatments:      { table: 'treatments', title: 'Health',           date: function(r){ return r.date || ''; } },
+    weights:         { table: 'weights', title: 'Weights',          date: function(r){ return r.weigh_date || ''; } },
+    heat:            { table: 'heat_log', title: 'Heat',             date: function(r){ return stampDate(r.heated_at); } },
+    notes:           { table: 'general_notes', title: 'Notes',            date: function(r){ return r.note_date || ''; } },
+    calf_treatments: { table: 'calf_treatments', title: 'Calf treatments',  date: function(r){ return r.date || ''; } },
+    calf_weights:    { table: 'calf_weights', title: 'Calf weights',     date: function(r){ return r.weigh_date || ''; } }
   };
   var SEC_ORDER = ['breeding','calving','treatments','weights','heat','notes','calf_treatments','calf_weights'];
   // "Dates apply to" choices: which date a custom range is checked against
@@ -127,7 +144,7 @@
   var ST = fresh();
   function fresh(){
     var c = {}; c['cow.number'] = true;
-    return { checked: c, loc: '', grp: '', status: '__active__', from: '', to: '', quick: 'all', dateField: '', ran: false };
+    return { checked: c, pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false };
   }
 
   // ---------- build the result ----------
@@ -144,11 +161,14 @@
     var secs = SEC_ORDER.filter(function(s){ return bySec[s]; });
     if(!cowCols.length && !secs.length) return { error: 'Check at least one item first.' };
 
+    function on(id){ return !!ST.checked[id]; }
+    var statusPick = on('cow.status') ? (ST.pick['cow.status'] || '__active__') : '__active__';
+    var cowPicks = ['cow.lot','cow.owner','cow.cow_group','sl.to'].filter(function(id){ return on(id) && ST.pick[id]; });
     var cows = list('cows').filter(function(c){
-      if(ST.loc && txt(c.lot) !== ST.loc) return false;
-      if(ST.grp && txt(c.cow_group) !== ST.grp) return false;
-      if(ST.status === '__active__') return !c.status || c.status === 'Active';
-      if(ST.status) return txt(c.status || 'Active') === ST.status;
+      if(statusPick === '__active__'){ if(c.status && c.status !== 'Active') return false; }
+      else if(statusPick !== '__all__' && txt(c.status || 'Active') !== statusPick) return false;
+      if(on('cow.flag_note') && !c.needs_entry) return false;
+      for(var i = 0; i < cowPicks.length; i++){ if(BYID[cowPicks[i]].get(c) !== ST.pick[cowPicks[i]]) return false; }
       return true;
     }).sort(function(a, b){ return Lite.cowNumCmp(a.number, b.number); });
 
@@ -185,27 +205,33 @@
       return SECS[sec].date(item.rec);
     }
     function filtersThis(sec){ return dateOn && (!dc ? true : dc[2] === sec); }
+    // choices made in this section (dropdowns and "only" checkboxes)
+    function recFilters(sec){
+      return (bySec[sec] || []).filter(function(x){ return (x.kind === 'pick' && ST.pick[x.id]) || x.kind === 'yes'; });
+    }
 
     var tables = [];
     if(!secs.length){
       tables.push({
         title: 'Cows',
-        headers: ['Tag #'].concat(cowCols.map(function(x){ return x.label; })),
+        headers: ['Tag #'].concat(cowCols.map(headOf)),
         rows: cows.map(function(c){ return { tag: c.number, cells: [txt(c.number)].concat(cowCols.map(function(x){ return x.get(c); })) }; })
       });
     }else{
       secs.forEach(function(sec){
         var cols = bySec[sec];
         var isCalfSub = sec === 'calf_treatments' || sec === 'calf_weights';
-        var headers = ['Tag #'].concat(isCalfSub ? ['Calving date'] : [], cowCols.map(function(x){ return x.label; }), cols.map(function(x){ return x.label; }));
+        var headers = ['Tag #'].concat(isCalfSub ? ['Calving date'] : [], cowCols.map(headOf), cols.map(headOf));
+        var rf = recFilters(sec);
         var rows = [];
         cows.forEach(function(c){
           var items = recordsFor(sec, c);
           if(filtersThis(sec)) items = items.filter(function(it){ return inRange(dateOf(sec, it)); });
+          if(rf.length) items = items.filter(function(it){ return rf.every(function(x){ var v = x.get(it.rec, c); return x.kind === 'yes' ? v !== '' : v === ST.pick[x.id]; }); });
           items.sort(function(a, b){ return dateOf(sec, a) < dateOf(sec, b) ? -1 : dateOf(sec, a) > dateOf(sec, b) ? 1 : 0; });
           var cowCells = cowCols.map(function(x){ return x.get(c); });
           if(!items.length){
-            if(filtersThis(sec)) return;
+            if(filtersThis(sec) || rf.length) return;
             rows.push({ tag: c.number, cells: [txt(c.number)].concat(isCalfSub ? [''] : [], cowCells, cols.map(function(){ return ''; })) });
             return;
           }
@@ -289,15 +315,18 @@
       return n ? n + ' item' + (n !== 1 ? 's' : '') + ' checked from ' + cats + ' categor' + (cats !== 1 ? 'ies' : 'y') + '.' : 'Nothing checked yet. Tag # is always included.';
     }
     function draw(){
-      var locs = distinct(list('cows'), 'lot'), grps = distinct(list('cows'), 'cow_group');
-      var stats = distinct(list('cows').map(function(c){ return { s: c.status || 'Active' }; }), 's').filter(function(s){ return s !== 'Active'; });
       var catHtml = CATS.map(function(c){
         return '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
           '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
           c[1].map(function(id, i){
-            var x = BYID[id];
-            return '<label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;min-height:30px;border-top:1px solid #cfe0ee;cursor:pointer;' + (i % 2 ? 'background:#E6F1FB;' : '') + '">' +
-              '<input type="checkbox" data-rs-id="' + id + '"' + ((ST.checked[id] || x.always) ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + esc(x.label) + '</label>';
+            var x = BYID[id], isOn = ST.checked[id] || x.always, dd = '';
+            if(isOn && (x.kind === 'pick' || x.kind === 'status')){
+              var first = x.kind === 'status' ? [['__active__', 'Active cows'], ['__all__', 'All cows']] : [['', x.allText]];
+              var cur = ST.pick[id] || (x.kind === 'status' ? '__active__' : '');
+              dd = '<select data-rs-pick="' + id + '" style="' + SEL_CSS + 'margin:0 8px 8px;width:calc(100% - 16px);">' + options(choicesFor(x), cur, first) + '</select>';
+            }
+            return '<div style="border-top:1px solid #cfe0ee;' + (i % 2 ? 'background:#E6F1FB;' : '') + '"><label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;min-height:30px;cursor:pointer;">' +
+              '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + esc(x.label) + '</label>' + dd + '</div>';
           }).join('') + '</div>';
       }).join('');
       var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
@@ -306,11 +335,6 @@
           '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
         '<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Check the data you want, pick your filters and dates, then run. It only reads your records.</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' + catHtml + '</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;">' +
-          '<div><label style="' + LBL_CSS + '">Location</label><select id="rsLoc" style="' + SEL_CSS + '">' + options(locs, ST.loc, [['', 'All locations']]) + '</select></div>' +
-          '<div><label style="' + LBL_CSS + '">Group</label><select id="rsGrp" style="' + SEL_CSS + '">' + options(grps, ST.grp, [['', 'All groups']]) + '</select></div>' +
-          '<div><label style="' + LBL_CSS + '">Status</label><select id="rsStatus" style="' + SEL_CSS + '">' + options(stats, ST.status, [['__active__', 'Active cows'], ['', 'All cows']]) + '</select></div>' +
-        '</div>' +
         '<div style="margin-top:12px;background:#E8F1F9;border:2px solid ' + LINE + ';border-radius:8px;padding:10px;">' +
           '<div style="' + LBL_CSS + 'margin-bottom:6px;">Dates</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' + quick.map(function(q){
@@ -352,20 +376,23 @@
       root.querySelectorAll('.modal-top-close-btn, #rsClose').forEach(function(b){ b.addEventListener('click', Lite.closeModal); });
       function updSummary(){ var s = root.querySelector('#rsSummary'); if(s) s.textContent = counts(); }
       root.querySelectorAll('[data-rs-id]').forEach(function(cb){
-        cb.addEventListener('change', function(){ ST.checked[cb.getAttribute('data-rs-id')] = cb.checked; updSummary(); });
+        cb.addEventListener('change', function(){
+          var id = cb.getAttribute('data-rs-id'); ST.checked[id] = cb.checked; updSummary();
+          if(BYID[id].kind === 'pick' || BYID[id].kind === 'status'){ if(!cb.checked) delete ST.pick[id]; draw(); }
+        });
+      });
+      root.querySelectorAll('[data-rs-pick]').forEach(function(sel){
+        sel.addEventListener('change', function(){ ST.pick[sel.getAttribute('data-rs-pick')] = sel.value; });
       });
       root.querySelectorAll('[data-rs-all]').forEach(function(a){
         a.addEventListener('click', function(){
           var cat = CATS.filter(function(c){ return c[0] === a.getAttribute('data-rs-all'); })[0];
-          var ids = cat[1].filter(function(id){ return !BYID[id].always; });
+          var ids = cat[1].filter(function(id){ return !BYID[id].always && BYID[id].kind !== 'yes' && BYID[id].kind !== 'flag'; });
           var on = !ids.every(function(id){ return ST.checked[id]; });
-          ids.forEach(function(id){ ST.checked[id] = on; });
+          ids.forEach(function(id){ ST.checked[id] = on; if(!on) delete ST.pick[id]; });
           draw();
         });
       });
-      root.querySelector('#rsLoc').addEventListener('change', function(e){ ST.loc = e.target.value; });
-      root.querySelector('#rsGrp').addEventListener('change', function(e){ ST.grp = e.target.value; });
-      root.querySelector('#rsStatus').addEventListener('change', function(e){ ST.status = e.target.value; });
       root.querySelector('#rsDateField').addEventListener('change', function(e){ ST.dateField = e.target.value; });
       root.querySelectorAll('[data-rs-quick]').forEach(function(b){
         b.addEventListener('click', function(){

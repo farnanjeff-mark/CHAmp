@@ -511,7 +511,7 @@
       var list = savedReports.filter(function(r){ return r.starred && isClaudeRow(r); });
       if(!list.length){ starEl.classList.add('hidden'); starEl.innerHTML = ''; return; }
       starEl.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#0C447C;margin-bottom:6px;">\u2605 Starred</div>' +
-        list.map(function(r){ return '<button class="btn btn-nav-tool btn-full" data-star-id="' + r.id + '" style="justify-content:flex-start;text-align:left;margin-bottom:6px;">' + escapeHtml(r.name) + '</button>'; }).join('');
+        '<div style="' + SR_CSS.folder + '">' + list.map(function(r){ return '<div data-star-id="' + r.id + '" style="' + SR_CSS.row + '"><div style="' + SR_CSS.main + '"><div style="' + SR_CSS.title + '">' + escapeHtml(r.name) + '</div><div style="' + SR_CSS.sub + '">' + savedSub(r, true) + '</div></div></div>'; }).join('') + '</div>';
       starEl.classList.remove('hidden');
     }
     starEl.addEventListener('click', function(e){

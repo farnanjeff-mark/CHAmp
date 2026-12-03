@@ -345,7 +345,7 @@
     render();
   }
 
-  function askClaudeModal(){
+  function askClaudeModal(startRow){
     Lite.addStyles(); S.addFormStyles();
     var getPass = function(){ try{ return localStorage.getItem(PASS_KEY) || ''; }catch(e){ return ''; } };
     var setPass = function(v){ try{ if(v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); }catch(e){} };
@@ -527,15 +527,16 @@
     drawStarred();
     loadSavedReports().then(function(good){ if(good) drawStarred(); });
     drawSaveButtons();
+    if(startRow && startRow.report_type) openSavedRow(startRow);
     setTimeout(function(){ try{ (getPass() ? q : passIn).focus(); }catch(e){} }, 50);
   }
-  Lite.askClaude = { open: askClaudeModal };
+  Lite.askClaude = { open: function(row){ askClaudeModal(row); } };
   // used by Report Search to save, list and star its reports in the same folders
   Lite.savedReports = {
     load: loadSavedReports,
     saveModal: saveReportModal,
     listModal: function(){ return savedListModal(function(){}); },
-    starred: function(){ return savedReports.filter(function(r){ return r.starred && isSearchRow(r); }); },
+    starred: function(){ return savedReports.filter(function(r){ return r.starred && isMineRow(r); }); },
     find: function(id){ return savedReports.filter(function(r){ return r.id === id; })[0]; },
     setOnChange: function(fn){ onSavedChange = fn; }
   };

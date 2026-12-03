@@ -486,13 +486,15 @@
       starBox.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:' + INK + ';margin:0 0 6px;">★ Starred</div>' +
         '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;margin-bottom:14px;overflow:hidden;">' + list.map(function(r, i){
           var st = r.settings || {};
-          return '<div data-rp-star="' + esc(r.id) + '" style="cursor:pointer;padding:10px 12px;font-family:Arial,sans-serif;' + (i ? 'border-top:1px solid #cfe0ee;' : '') + '"><div style="font-weight:700;font-size:15px;color:' + INK + ';">' + esc(r.name) + '</div><div style="font-size:12px;color:#6b6350;">🔍 Report Search' + (st.summary ? ' — ' + esc(st.summary) : '') + '</div></div>';
+          return '<div data-rp-star="' + esc(r.id) + '" style="cursor:pointer;padding:10px 12px;font-family:Arial,sans-serif;' + (i ? 'border-top:1px solid #cfe0ee;' : '') + '"><div style="font-weight:700;font-size:15px;color:' + INK + ';">' + esc(r.name) + '</div><div style="font-size:12px;color:#6b6350;">' + (r.report_type === 'report_search' ? '🔍 Report Search' + (st.summary ? ' — ' + esc(st.summary) : '') : '💬 Ask Claude' + (st.question ? ' — ' + esc(st.question) : '')) + '</div></div>';
         }).join('') + '</div>';
     }
     starBox.addEventListener('click', function(e){
       var d = e.target.closest('[data-rp-star]'); if(!d) return;
       var r = Lite.savedReports.find(d.getAttribute('data-rp-star')); if(!r) return;
-      Lite.closeModal(); openSaved(r);
+      Lite.closeModal();
+      if(r.report_type === 'report_search') openSaved(r);
+      else Lite.loadExtra('askclaude').then(function(){ Lite.askClaude.open(r); }).catch(function(){ Lite.toast('Could not open it. Check your signal and try again.'); });
     });
     Lite.loadExtra('askclaude').then(function(){ return Lite.savedReports.load(); }).then(function(ok){ if(ok && document.body.contains(starBox)) drawStarred(); }).catch(function(){});
     modal.querySelector('#rpAsk').addEventListener('click', function(){

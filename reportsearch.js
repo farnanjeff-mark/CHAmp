@@ -296,6 +296,30 @@
     values.forEach(function(v){ o.push('<option value="' + esc(v) + '"' + (v === current ? ' selected' : '') + '>' + esc(v) + '</option>'); });
     return o.join('');
   }
+  function applyQuick(q){
+    if(q === 'today'){ ST.from = ST.to = todayIso(); }
+    else if(q === '7'){ ST.from = isoDaysAgo(7); ST.to = todayIso(); }
+    else if(q === '30'){ ST.from = isoDaysAgo(30); ST.to = todayIso(); }
+    else if(q === 'year'){ ST.from = new Date().getFullYear() + '-01-01'; ST.to = todayIso(); }
+    else if(q === 'all'){ ST.from = ''; ST.to = ''; }
+  }
+  function settingsNow(){
+    var names = ST.order.map(function(id){ return headOf(BYID[id]); });
+    return { checked: Object.keys(ST.checked).filter(function(k){ return ST.checked[k]; }), order: ST.order.slice(), pick: JSON.parse(JSON.stringify(ST.pick)),
+      quick: ST.quick, from: ST.from, to: ST.to, dateField: ST.dateField, saved_on: Lite.records.shared.todayLocal(),
+      summary: names.slice(0, 5).join(', ') + (names.length > 5 ? ' +' + (names.length - 5) + ' more' : '') };
+  }
+  function openSaved(row){
+    var st = row.settings || {}; ST = fresh();
+    (st.checked || []).forEach(function(id){ if(BYID[id]) ST.checked[id] = true; });
+    ST.order = (st.order || []).filter(function(id){ return BYID[id] && ST.checked[id]; });
+    Object.keys(ST.checked).forEach(function(id){ if(!BYID[id].always && ST.order.indexOf(id) < 0) ST.order.push(id); });
+    ST.pick = st.pick || {}; ST.dateField = st.dateField || '';
+    ST.quick = st.quick || 'all'; ST.from = st.from || ''; ST.to = st.to || '';
+    if(['today','7','30','year','all'].indexOf(ST.quick) >= 0) applyQuick(ST.quick);
+    ST.ran = true;
+    openSearch();
+  }
   function openSearch(){
     Lite.addStyles && Lite.addStyles();
     Lite.useSaved(NEEDED.filter(function(n){ return !Lite.liveAt[n]; }));
@@ -368,13 +392,19 @@
         total += t.rows.length;
         html += (result.tables.length > 1 || t.title !== 'Cows' ? '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + esc(t.title) + ' (' + t.rows.length + ')</div>' : '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + t.rows.length + ' cow' + (t.rows.length !== 1 ? 's' : '') + '</div>') + tableHtml(t, i);
       });
-      html += '<div style="display:flex;gap:8px;margin-bottom:6px;"><button class="btn btn-outline" id="rsPrint" style="flex:1;">🖨️ Print</button><button class="btn btn-outline" id="rsText" style="flex:1;">✉️ Text</button></div>';
+      html += '<div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-outline" id="rsPrint" style="flex:1;">🖨️ Print</button><button class="btn btn-outline" id="rsText" style="flex:1;">✉️ Text</button></div>' +
+        '<button class="btn btn-full" id="rsSave" style="background:#2E8B3D;color:#fff;border-color:#2E8B3D;margin-bottom:6px;">⭐ Save this report</button>';
       box.innerHTML = html;
       box.querySelectorAll('[data-rs-tag]').forEach(function(tr){
         tr.addEventListener('click', function(){ Lite.openCardPopup(tr.getAttribute('data-rs-tag'), openSearch, '← Back to Report Search'); });
       });
       box.querySelector('#rsPrint').addEventListener('click', function(){ if(!total){ Lite.toast('Nothing in this report yet'); return; } printResult(result, 'Report Search'); });
       box.querySelector('#rsText').addEventListener('click', function(){ textResult(result, 'Report Search'); });
+      box.querySelector('#rsSave').addEventListener('click', function(){
+        Lite.loadExtra('askclaude').then(function(){
+          Lite.savedReports.saveModal({ name: '', type: 'report_search', settings: settingsNow() });
+        }).catch(function(){ Lite.toast('Could not open saving. Check your signal and try again.'); });
+      });
       if(scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function wire(){
@@ -411,11 +441,7 @@
       root.querySelectorAll('[data-rs-quick]').forEach(function(b){
         b.addEventListener('click', function(){
           var q = b.getAttribute('data-rs-quick'); ST.quick = q;
-          if(q === 'today'){ ST.from = ST.to = todayIso(); }
-          else if(q === '7'){ ST.from = isoDaysAgo(7); ST.to = todayIso(); }
-          else if(q === '30'){ ST.from = isoDaysAgo(30); ST.to = todayIso(); }
-          else if(q === 'year'){ ST.from = new Date().getFullYear() + '-01-01'; ST.to = todayIso(); }
-          else if(q === 'all'){ ST.from = ''; ST.to = ''; }
+          applyQuick(q);
           draw();
         });
       });
@@ -441,11 +467,34 @@
       '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Reports</span>' +
         '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
       '<button type="button" id="rpAsk" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">💬 Ask Claude</div><div style="font-size:12px;margin-top:2px;">Ask a question in plain words. Saved Reports are here.</div></button>' +
-      '<button type="button" id="rpSearch" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:14px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">🔍 Report Search</div><div style="font-size:12px;margin-top:2px;">Check the data you want and get a table.</div></button>' +
+      '<button type="button" id="rpSearch" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">🔍 Report Search</div><div style="font-size:12px;margin-top:2px;">Check the data you want and get a table.</div></button>' +
+      '<button type="button" id="rpSaved" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:14px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">⭐ Saved Reports</div><div style="font-size:12px;margin-top:2px;">Open, star, rename, move or delete your saved reports.</div></button>' +
+      '<div id="rpStarred"></div>' +
       '<div class="modal-actions"><button class="btn btn-full" id="rpClose" style="' + BTN_BLUE + '">Close</button></div>');
     modal.querySelector('.modal-top-close-btn').addEventListener('click', Lite.closeModal);
     modal.querySelector('#rpClose').addEventListener('click', Lite.closeModal);
     modal.querySelector('#rpSearch').addEventListener('click', function(){ Lite.closeModal(); openSearch(); });
+    modal.querySelector('#rpSaved').addEventListener('click', function(){
+      Lite.closeModal();
+      Lite.loadExtra('askclaude').then(function(){ Lite.savedReports.listModal(); })
+        .catch(function(){ Lite.toast('Saved Reports could not be loaded. Check your signal and try again.'); });
+    });
+    var starBox = modal.querySelector('#rpStarred');
+    function drawStarred(){
+      var list = Lite.savedReports ? Lite.savedReports.starred() : [];
+      if(!list.length){ starBox.innerHTML = ''; return; }
+      starBox.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:' + INK + ';margin:0 0 6px;">★ Starred</div>' +
+        '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;margin-bottom:14px;overflow:hidden;">' + list.map(function(r, i){
+          var st = r.settings || {};
+          return '<div data-rp-star="' + esc(r.id) + '" style="cursor:pointer;padding:10px 12px;font-family:Arial,sans-serif;' + (i ? 'border-top:1px solid #cfe0ee;' : '') + '"><div style="font-weight:700;font-size:15px;color:' + INK + ';">' + esc(r.name) + '</div><div style="font-size:12px;color:#6b6350;">🔍 Report Search' + (st.summary ? ' — ' + esc(st.summary) : '') + '</div></div>';
+        }).join('') + '</div>';
+    }
+    starBox.addEventListener('click', function(e){
+      var d = e.target.closest('[data-rp-star]'); if(!d) return;
+      var r = Lite.savedReports.find(d.getAttribute('data-rp-star')); if(!r) return;
+      Lite.closeModal(); openSaved(r);
+    });
+    Lite.loadExtra('askclaude').then(function(){ return Lite.savedReports.load(); }).then(function(ok){ if(ok && document.body.contains(starBox)) drawStarred(); }).catch(function(){});
     modal.querySelector('#rpAsk').addEventListener('click', function(){
       Lite.closeModal();
       if(!Lite.askClaude) Lite.toast('Opening Ask Claude…');
@@ -454,6 +503,6 @@
     });
   }
 
-  Lite.reportSearch = { open: openSearch };
+  Lite.reportSearch = { open: openSearch, openSaved: openSaved };
   Lite.reportsMenu = { open: openMenu };
 })();

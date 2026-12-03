@@ -121,8 +121,11 @@
     }catch(e){ showToast('Could not load saved reports. Check your signal.'); return false; }
   }
   function isClaudeRow(r){ return r.report_type === 'claude_answer' || r.report_type === 'claude_question'; }
+  function isSearchRow(r){ return r.report_type === 'report_search'; }
+  function isMineRow(r){ return isClaudeRow(r) || isSearchRow(r); }
   function savedSub(r, showFolder){
     var st = r.settings || {}, fol = savedFolders.filter(function(f){ return f.id === r.folder_id; })[0];
+    if(isSearchRow(r)) return (showFolder && fol ? '📁 ' + escapeHtml(fol.name) + ' — ' : '') + '🔍 Report Search' + (st.saved_on ? ' from ' + escapeHtml(fmtDateShort(st.saved_on)) : '') + (st.summary ? ' — ' + escapeHtml(st.summary) : '');
     return (showFolder && fol ? '📁 ' + escapeHtml(fol.name) + ' — ' : '') +
       (r.report_type === 'claude_answer' ? '💬 Answer' + (st.saved_on ? ' from ' + escapeHtml(fmtDateShort(st.saved_on)) : '') + ' — ' : '💬 Question — ') +
       escapeHtml(st.question || '');
@@ -156,7 +159,7 @@
       '<div class="field"><label>Report Name</label><input type="text" id="svrName" placeholder="e.g. Open cows by owner" value="' + escapeHtml(spec.name || '') + '" autofocus/></div>' +
       '<div class="field"><label>Folder</label><select id="svrFolder">' + opts + '<option value="__new__">+ New folder…</option></select></div>' +
       '<div class="field ' + (savedFolders.length ? 'hidden' : '') + '" id="svrNewFolderField"><label>New Folder Name</label><input type="text" id="svrNewFolder" placeholder="e.g. Weaning"/></div>' +
-      '<div style="font-family:Arial,sans-serif;font-size:12px;color:#6b6350;margin-bottom:12px;">Saves your question and Claude’s answer. Open it later, change the question if you want different data or columns, and tap Update to ask again.</div>' +
+      '<div style="font-family:Arial,sans-serif;font-size:12px;color:#6b6350;margin-bottom:12px;">' + (spec.type === 'report_search' ? 'Saves your checks, filters, dates and column order. When you open it, it runs again on today’s herd.' : 'Saves your question and Claude’s answer. Open it later, change the question if you want different data or columns, and tap Update to ask again.') + '</div>' +
       '<div class="modal-actions"><button class="btn btn-outline" id="cancelSvr">Cancel</button><button class="btn btn-barn" id="confirmSvr">Save</button></div>');
     var sel = modal.querySelector('#svrFolder');
     sel.value = savedFolders.length ? sel.options[0].value : '__new__';
@@ -178,7 +181,7 @@
       var btn = modal.querySelector('#confirmSvr'); btn.disabled = true;
       try{
         if(folderId === '__new__'){ var f = await createReportFolder(newName); folderId = f.id; }
-        var inserted = await apiJson('/saved_reports', 'POST', { folder_id: folderId, name: name, report_type: 'claude_answer', settings: spec.settings, starred: false }, 'return=representation');
+        var inserted = await apiJson('/saved_reports', 'POST', { folder_id: folderId, name: name, report_type: spec.type || 'claude_answer', settings: spec.settings, starred: false }, 'return=representation');
         savedReports.unshift(inserted[0]);
         foldersOpen.add(folderId);
         closeModal();
@@ -302,7 +305,7 @@
       '</div>';
     }
     function render(){
-      var mine = savedReports.filter(isClaudeRow), hiddenN = savedReports.length - mine.length;
+      var mine = savedReports.filter(isMineRow), hiddenN = savedReports.length - mine.length;
       var starred = mine.filter(function(r){ return r.starred; });
       var html = '';
       if(starred.length) html += '<div class="section-label" style="margin-top:0;">★ Starred</div><div style="' + SR_CSS.folder + '">' + starred.map(function(r){ return row(r, true); }).join('') + '</div>';
@@ -329,7 +332,9 @@
       var t = e.target.closest('[data-act]'); if(!t) return;
       var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
       if(act === 'toggle'){ if(foldersOpen.has(id)) foldersOpen.delete(id); else foldersOpen.add(id); render(); }
-      else if(act === 'open'){ var r = savedReports.filter(function(x){ return x.id === id; })[0]; if(r){ closeModal(); onOpen(r); } }
+      else if(act === 'open'){ var r = savedReports.filter(function(x){ return x.id === id; })[0];
+        if(r && isSearchRow(r)){ closeModal(); Lite.loadExtra('reportsearch').then(function(){ Lite.reportSearch.openSaved(r); }).catch(function(){ showToast('Could not open it. Check your signal and try again.'); }); }
+        else if(r){ closeModal(); onOpen(r); } }
       else if(act === 'star') toggleStar(id, render);
       else if(act === 'editreport') editSavedModal(id, render);
       else if(act === 'renamefolder') renameFolderModal(id, render);
@@ -525,4 +530,13 @@
     setTimeout(function(){ try{ (getPass() ? q : passIn).focus(); }catch(e){} }, 50);
   }
   Lite.askClaude = { open: askClaudeModal };
+  // used by Report Search to save, list and star its reports in the same folders
+  Lite.savedReports = {
+    load: loadSavedReports,
+    saveModal: saveReportModal,
+    listModal: function(){ return savedListModal(function(){}); },
+    starred: function(){ return savedReports.filter(function(r){ return r.starred && isSearchRow(r); }); },
+    find: function(id){ return savedReports.filter(function(r){ return r.id === id; })[0]; },
+    setOnChange: function(fn){ onSavedChange = fn; }
+  };
 })();

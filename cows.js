@@ -24,7 +24,7 @@
   function saveHeatLogCache(){}
   // CHAmp refreshes badges on its home screen; Lite's home works its counts out fresh each time it opens.
   function updateFlaggedBadge(){} function updateCalvedBadge(){} function updateOpenBadge(){} function updatePregBtBadge(){}
-  function updateSellBadge(){} function updateInHeatBadge(){} function updateSyncHoldBadge(){} function renderList(){}
+  function updateSellBadge(){} function updateInHeatBadge(){ if(Lite.homeRefresh) Lite.homeRefresh(); } function updateSyncHoldBadge(){} function renderList(){}
 
   function closeModal(){ Lite.closeModal(); }
   function openModal(html){ return Lite.openModal(html); }

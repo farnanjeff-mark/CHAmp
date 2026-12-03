@@ -171,7 +171,7 @@
   // Pop-up box used by the forms (same look as CHAmp's pop-ups; the style rules come with cows.js).
   // Pop-ups stack like CHAmp's: a form opened from the Calf Record sits on top of it, and closing it shows the Calf Record again.
   var modalStack = [];
-  Lite.closeModal = function(){ var top = modalStack.pop(); if(top) top.remove(); if(left && Lite.homeRefresh) Lite.homeRefresh(); };
+  Lite.closeModal = function(){ var top = modalStack.pop(); if(top) top.remove(); if(Lite.homeRefresh) Lite.homeRefresh(); };
   Lite.openModal = function(html){
     var backdrop = document.createElement('div');
     backdrop.className = 'modal-backdrop';

@@ -378,60 +378,69 @@
         showResult(false);
         return;
       }
-      var catBoxes = CATS.map(function(c){
-        return '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
-          '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
-          c[1].map(function(id, i){
-            var x = BYID[id], isOn = ST.checked[id] || x.always, dd = '';
-            if(isOn && (x.kind === 'pick' || x.kind === 'status')){
-              var first = x.kind === 'status' ? [['__active__', 'Active cows'], ['__all__', 'All cows']] : [['', x.allText]];
-              var cur = ST.pick[id] || (x.kind === 'status' ? '__active__' : '');
-              dd = '<select data-rs-pick="' + id + '" style="' + SEL_CSS + 'margin:0 8px 8px;width:calc(100% - 16px);">' + options(choicesFor(x), cur, first) + '</select>';
-            }
-            return '<div style="border-top:1px solid #cfe0ee;' + (i % 2 ? 'background:#E6F1FB;' : '') + '"><label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;min-height:30px;cursor:pointer;">' +
-              '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + '<span>' + esc(x.label) + '</span>' + ((x.kind === 'pick' || x.kind === 'status') ? '<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 16px;margin-left:auto;"><path d="M4 7L11 15L18 7Z" fill="#2E8B3D"/></svg>' : '') + '</label>' + dd + '</div>';
-          }).join('') + '</div>';
-      });
-      function sortBtn(col){
-        var cur = ST.sort && ST.sort.col === col ? ST.sort.dir : 0;
-        return '<span data-rs-sort="' + col + '" style="cursor:pointer;border:2px solid ' + BLUE + ';border-radius:6px;padding:3px 6px;font-weight:700;font-size:11px;white-space:nowrap;' + (cur ? 'background:' + BLUE + ';color:#fff;' : 'color:' + INK + ';') + '">' + (cur === 1 ? 'A→Z' : cur === -1 ? 'Z→A' : 'Sort') + '</span>';
-      }
-      var ROWCSS = 'display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:2px 4px 2px 8px;min-height:34px;border-top:1px solid #cfe0ee;';
-      var orderHtml = '<div style="grid-column:1 / -1;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
-        '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;">Column order</div>' +
-        '<div style="font-family:Arial,sans-serif;font-size:11px;color:#8a8163;padding:6px 8px;">Arrows move a column. The dot shows or hides it (hidden still filters). Sort sorts the report by it.</div>' +
-        '<div style="' + ROWCSS + '"><span style="width:18px;flex:0 0 18px;"></span><span style="flex:1;">1. Tag #</span>' + sortBtn('tag') + '<span style="width:40px;font-size:11px;color:#8a8163;">first</span></div>' +
-        ST.order.map(function(id, i){
-          var arrow = function(d, path){ return '<span data-rs-move="' + d + '" data-rs-mid="' + id + '" style="cursor:pointer;padding:4px;display:inline-flex;"><svg width="16" height="16" viewBox="0 0 22 22"><path d="' + path + '" fill="#2E8B3D"/></svg></span>'; };
-          var shown = !ST.hide[id];
-          var dot = '<span data-rs-dot="' + id + '" title="' + (shown ? 'Showing' : 'Hidden') + '" style="cursor:pointer;width:18px;height:18px;flex:0 0 18px;box-sizing:border-box;border:2px solid ' + BLUE + ';border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;">' + (shown ? '<span style="width:8px;height:8px;border-radius:50%;background:' + BLUE + ';"></span>' : '') + '</span>';
-          return '<div style="' + ROWCSS + (i % 2 === 0 ? 'background:#E6F1FB;' : '') + '">' + dot + '<span style="flex:1;' + (shown ? '' : 'color:#8a8163;text-decoration:line-through;') + '">' + (i + 2) + '. ' + esc(headOf(BYID[id])) + '</span>' + sortBtn(id) +
-            '<span style="display:inline-flex;width:40px;justify-content:flex-end;">' + (i > 0 ? arrow('up', 'M4 15L11 7L18 15Z') : '') + (i < ST.order.length - 1 ? arrow('down', 'M4 7L11 15L18 7Z') : '') + '</span></div>';
-        }).join('') + '</div>';
-      var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
       var SMALL = 'width:100%;box-sizing:border-box;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;padding:4px 8px;font-family:Arial,sans-serif;font-size:13px;min-height:30px;color:#2B2620;';
       var SMLBL = 'font-family:Arial,sans-serif;font-size:10px;color:#6b6350;display:block;margin:0 0 1px;';
       var SBTN = 'border-radius:8px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;padding:0 14px;height:32px;border:2px solid ' + BLUE + ';';
-      var datesBox = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
-        '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;">Dates</div>' +
-        '<div style="padding:6px 8px 8px;display:flex;flex-direction:column;gap:5px;">' +
-          '<div><label style="' + SMLBL + '">Range</label><select id="rsQuick" style="' + SMALL + '">' + quick.map(function(q){ return '<option value="' + q[0] + '"' + (q[0] === ST.quick ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></div>' +
-          '<div><label style="' + SMLBL + '">Dates apply to</label><select id="rsDateField" style="' + SMALL + '">' + DATE_CHOICES.map(function(d){ return '<option value="' + esc(d[0]) + '"' + (d[0] === ST.dateField ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; }).join('') + '</select></div>' +
-          '<div><label style="' + SMLBL + '">From</label><input type="date" id="rsFrom" value="' + esc(ST.from) + '" style="' + SMALL + '"/></div>' +
-          '<div><label style="' + SMLBL + '">To</label><input type="date" id="rsTo" value="' + esc(ST.to) + '" style="' + SMALL + '"/></div>' +
-        '</div></div>';
+      var CATCOLS = { Cow: 2, Breeding: 2, Calving: 1, Calf: 3, Health: 1, Weights: 1 };
+      var catBox = {};
+      CATS.forEach(function(c){
+        var cols = CATCOLS[c[0]] || 1, cells = c[1].map(function(id, n){
+          var x = BYID[id], isOn = ST.checked[id] || x.always, dd = '', r = Math.floor(n / cols);
+          if(isOn && (x.kind === 'pick' || x.kind === 'status')){
+            var first = x.kind === 'status' ? [['__active__', 'Active cows'], ['__all__', 'All cows']] : [['', x.allText]];
+            var cur = ST.pick[id] || (x.kind === 'status' ? '__active__' : '');
+            dd = '<select data-rs-pick="' + id + '" style="' + SMALL + 'margin:0 0 5px;">' + options(choicesFor(x), cur, first) + '</select>';
+          }
+          return '<div style="border-top:1px solid #cfe0ee;padding:0 8px;' + (r % 2 ? 'background:#E6F1FB;' : '') + '"><label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;min-height:30px;cursor:pointer;">' +
+            '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + '<span>' + esc(x.label) + '</span>' + ((x.kind === 'pick' || x.kind === 'status') ? '<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 16px;margin-left:auto;"><path d="M4 7L11 15L18 7Z" fill="#2E8B3D"/></svg>' : '') + '</label>' + dd + '</div>';
+        });
+        var rows = Math.ceil(cells.length / cols);
+        for(var k = cells.length; k < rows * cols; k++) cells.push('<div style="border-top:1px solid #cfe0ee;' + (Math.floor(k / cols) % 2 ? 'background:#E6F1FB;' : '') + '"></div>');
+        catBox[c[0]] = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;display:flex;flex-direction:column;">' +
+          '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);grid-auto-rows:auto;align-content:stretch;flex:1;">' + cells.join('') + '</div></div>';
+      });
+      function sortBtn(col){
+        var cur = ST.sort && ST.sort.col === col ? ST.sort.dir : 0;
+        return '<span data-rs-sort="' + col + '" style="cursor:pointer;border:2px solid ' + BLUE + ';border-radius:6px;padding:2px 6px;font-weight:700;font-size:10px;white-space:nowrap;' + (cur ? 'background:' + BLUE + ';color:#fff;' : 'color:' + INK + ';') + '">' + (cur === 1 ? 'A→Z' : cur === -1 ? 'Z→A' : 'Sort') + '</span>';
+      }
+      var ROWCSS = 'display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:3px 6px;min-height:30px;border-top:1px solid #cfe0ee;';
+      function numDot(n){ return '<span style="width:16px;height:16px;flex:0 0 16px;border-radius:50%;background:#0C447C;color:#fff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">' + n + '</span>'; }
+      var orderHtml = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;display:flex;flex-direction:column;">' +
+        '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;"><span>Column order</span><span style="font-weight:400;font-size:11px;">' + (ST.order.length + 1) + ' column' + (ST.order.length ? 's' : '') + '</span></div>' +
+        '<div style="' + ROWCSS + '">' + numDot(1) + '<span style="width:14px;flex:0 0 14px;"></span><span style="flex:1;">Tag #</span>' + sortBtn('tag') + '<span style="width:34px;flex:0 0 34px;"></span></div>' +
+        ST.order.map(function(id, i){
+          var arrow = function(d, path){ return '<span data-rs-move="' + d + '" data-rs-mid="' + id + '" style="cursor:pointer;display:inline-flex;"><svg width="17" height="17" viewBox="0 0 22 22"><path d="' + path + '" fill="#2E8B3D"/></svg></span>'; };
+          var shown = !ST.hide[id];
+          var dot = '<span data-rs-dot="' + id + '" title="' + (shown ? 'Showing' : 'Hidden') + '" style="cursor:pointer;width:14px;height:14px;flex:0 0 14px;box-sizing:border-box;border:2px solid ' + BLUE + ';border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;">' + (shown ? '<span style="width:6px;height:6px;border-radius:50%;background:' + BLUE + ';"></span>' : '') + '</span>';
+          return '<div style="' + ROWCSS + (i % 2 === 0 ? 'background:#E6F1FB;' : '') + '">' + numDot(i + 2) + dot + '<span style="flex:1;' + (shown ? '' : 'color:#8a8163;text-decoration:line-through;') + '">' + esc(headOf(BYID[id])) + '</span>' + sortBtn(id) +
+            '<span style="display:inline-flex;width:34px;flex:0 0 34px;justify-content:flex-end;">' + (i > 0 ? arrow('up', 'M4 15L11 7L18 15Z') : '') + (i < ST.order.length - 1 ? arrow('down', 'M4 7L11 15L18 7Z') : '') + '</span></div>';
+        }).join('') +
+        '<div style="font-family:Arial,sans-serif;font-size:10px;color:#8a8163;padding:5px 8px;border-top:1px solid #cfe0ee;">The dot shows or hides a column (hidden still filters). Arrows move it.</div></div>';
+      var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
+      var SLBL = 'font-family:Arial,sans-serif;font-size:10px;color:#6b6350;display:block;margin:0 0 1px;';
+      var datesBox = '<div style="display:grid;grid-template-columns:auto repeat(4, 1fr);gap:8px;align-items:end;background:#E8F1F9;border:2px solid ' + LINE + ';border-radius:8px;padding:6px 8px;margin-bottom:8px;">' +
+        '<b style="font-family:Arial,sans-serif;font-size:12px;color:' + INK + ';padding-bottom:7px;">Dates</b>' +
+        '<div><label style="' + SLBL + '">Range</label><select id="rsQuick" style="' + SMALL + '">' + quick.map(function(q){ return '<option value="' + q[0] + '"' + (q[0] === ST.quick ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div><label style="' + SLBL + '">Dates apply to</label><select id="rsDateField" style="' + SMALL + '">' + DATE_CHOICES.map(function(d){ return '<option value="' + esc(d[0]) + '"' + (d[0] === ST.dateField ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; }).join('') + '</select></div>' +
+        '<div><label style="' + SLBL + '">From</label><input type="date" id="rsFrom" value="' + esc(ST.from) + '" style="' + SMALL + '"/></div>' +
+        '<div><label style="' + SLBL + '">To</label><input type="date" id="rsTo" value="' + esc(ST.to) + '" style="' + SMALL + '"/></div></div>';
+      var ROW = 'display:grid;gap:8px;margin-bottom:8px;align-items:stretch;';
       root.innerHTML =
         '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Report Search</span>' +
           '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
         '<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Check the data you want, pick your filters and dates, then run. It only reads your records.</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;align-items:start;">' +
-          '<div style="display:grid;grid-auto-rows:1fr;gap:8px;align-self:start;">' + datesBox + catBoxes[0] + '</div>' + catBoxes.slice(1, 4).join('') + '<div style="display:grid;grid-auto-rows:1fr;gap:8px;align-self:start;">' + catBoxes[4] + catBoxes[5] + '</div>' + orderHtml + '</div>' +
-        '<div style="display:flex;align-items:center;gap:6px;margin-top:10px;">' +
-          '<div id="rsSummary" style="flex:1;font-family:Arial,sans-serif;font-size:12px;color:' + INK + ';">' + esc(counts()) + '</div>' +
-          '<button type="button" id="rsRun" style="' + SBTN + 'background:' + BLUE + ';color:#fff;">Run Report</button>' +
-          '<button type="button" id="rsClear" style="' + SBTN + 'background:#fff;color:' + INK + ';">Clear</button>' +
-          '<button type="button" id="rsClose" style="' + SBTN + 'background:#fff;color:' + INK + ';">Close</button></div>' +
-        '<div id="rsResults" style="margin-top:12px;"></div>';
+        datesBox +
+        '<div style="' + ROW + 'grid-template-columns:1fr 1fr;">' + catBox.Cow + catBox.Breeding + '</div>' +
+        '<div style="' + ROW + 'grid-template-columns:1fr 1fr 1fr;">' + catBox.Calving + catBox.Health + catBox.Weights + '</div>' +
+        '<div style="' + ROW + 'grid-template-columns:1fr;">' + catBox.Calf + '</div>' +
+        '<div style="' + ROW + 'grid-template-columns:1fr 1fr;">' + orderHtml +
+          '<div style="display:flex;flex-direction:column;gap:8px;justify-content:flex-end;">' +
+            '<div id="rsSummary" style="font-family:Arial,sans-serif;font-size:12px;color:' + INK + ';">' + esc(counts()) + '</div>' +
+            '<button type="button" id="rsRun" style="' + SBTN + 'height:36px;background:' + BLUE + ';color:#fff;">Run Report</button>' +
+            '<button type="button" id="rsClear" style="' + SBTN + 'height:36px;background:#fff;color:' + INK + ';">Clear</button>' +
+            '<button type="button" id="rsClose" style="' + SBTN + 'height:36px;background:#fff;color:' + INK + ';">Close</button></div></div>' +
+        '<div id="rsResults" style="margin-top:4px;"></div>';
       wire();
       if(ST.ran) showResult(false);
     }

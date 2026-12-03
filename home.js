@@ -521,6 +521,9 @@
       return Lite.flush();
     }).then(function(){ updateStatus(); if(Lite.saveExtras) Lite.saveExtras(); });
 
+    // redraw the tiles as soon as each table arrives, not after the whole batch
+    var onTable = function(e){ if(alive()){ var n = e && e.detail; if(n){ have[n] = true; live[n] = true; } updateCounts(); } else document.removeEventListener('lite:table', onTable); };
+    document.addEventListener('lite:table', onTable);
     var onQueue = function(){ if(alive()) updateStatus(); else document.removeEventListener('lite:queue', onQueue); };
     document.addEventListener('lite:queue', onQueue);
     var onTodos = function(){ if(alive()){ have.todos = true; updateCounts(); } else document.removeEventListener('lite:todos', onTodos); };

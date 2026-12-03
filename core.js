@@ -282,6 +282,7 @@
         cacheWrite(name, Lite.data[name]);
         Lite.liveAt[name] = Date.now();
         out.live.push(name);
+        emit('lite:table', name);
       }catch(e){
         var cached = cacheRead(name);
         if(cached){ Lite.data[name] = cached; out.saved.push(name); }

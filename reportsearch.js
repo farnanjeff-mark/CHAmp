@@ -138,7 +138,7 @@
   var ST = fresh();
   function fresh(){
     var c = {}; c['cow.number'] = true;
-    return { checked: c, order: [], pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false };
+    return { checked: c, order: [], hide: {}, sort: null, pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false };
   }
 
   // ---------- build the result ----------
@@ -146,6 +146,36 @@
     var m = {};
     rows.forEach(function(r){ var k = String(r[key]); (m[k] = m[k] || []).push(r); });
     return m;
+  }
+  function sortKey(v){
+    v = txt(v).trim();
+    var m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/.exec(v);
+    if(m){ var y = +m[3]; if(y < 100) y += 2000; return { n: y * 10000 + (+m[1]) * 100 + (+m[2]) }; }
+    if(/^-?[\d.]+$/.test(v) && !isNaN(parseFloat(v))) return { n: parseFloat(v) };
+    return { s: v };
+  }
+  function cmpCells(a, b){
+    var ka = sortKey(a), kb = sortKey(b);
+    if(ka.n !== undefined && kb.n !== undefined) return ka.n - kb.n;
+    return txt(a).localeCompare(txt(b), undefined, { numeric: true, sensitivity: 'base' });
+  }
+  // sort the rows by the chosen column, then drop the columns whose dot is off
+  function finishTable(t, ids){
+    var si = ST.sort ? ids.indexOf(ST.sort.col) : -1;
+    if(si >= 0){
+      var dir = ST.sort.dir;
+      t.rows.sort(function(a, b){
+        var x = a.cells[si], y = b.cells[si];
+        if(ids[si] === 'tag') return dir * Lite.cowNumCmp(a.tag, b.tag);
+        var ex = txt(x) === '', ey = txt(y) === '';
+        if(ex || ey) return ex === ey ? 0 : (ex ? 1 : -1);
+        return dir * cmpCells(x, y);
+      });
+    }
+    var keep = ids.map(function(id){ return !ST.hide[id]; });
+    t.headers = t.headers.filter(function(h, i){ return keep[i]; });
+    t.rows.forEach(function(r){ r.cells = r.cells.filter(function(c, i){ return keep[i]; }); });
+    return t;
   }
   function buildResult(){
     var picked = FIELDS.filter(function(x){ return ST.checked[x.id]; });
@@ -208,11 +238,11 @@
 
     var tables = [];
     if(!secs.length){
-      tables.push({
+      tables.push(finishTable({
         title: 'Cows',
         headers: ['Tag #'].concat(cowCols.map(headOf)),
         rows: cows.map(function(c){ return { tag: c.number, cells: [txt(c.number)].concat(cowCols.map(function(x){ return x.get(c); })) }; })
-      });
+      }, ['tag'].concat(cowCols.map(function(x){ return x.id; }))));
     }else{
       secs.forEach(function(sec){
         var cols = bySec[sec];
@@ -235,7 +265,7 @@
             rows.push({ tag: c.number, cells: [txt(c.number)].concat(isCalfSub ? [dShort(it.cv.calving_date)] : [], cowCells, cols.map(function(x){ return x.get(it.rec, c); })) });
           });
         });
-        tables.push({ title: SECS[sec].title, headers: headers, rows: rows });
+        tables.push(finishTable({ title: SECS[sec].title, headers: headers, rows: rows }, ['tag'].concat(isCalfSub ? ['calvdate'] : [], cowCols.map(function(x){ return x.id; }), cols.map(function(x){ return x.id; }))));
       });
     }
     return { tables: tables };
@@ -306,6 +336,7 @@
   function settingsNow(){
     var names = ST.order.map(function(id){ return headOf(BYID[id]); });
     return { checked: Object.keys(ST.checked).filter(function(k){ return ST.checked[k]; }), order: ST.order.slice(), pick: JSON.parse(JSON.stringify(ST.pick)),
+      hide: JSON.parse(JSON.stringify(ST.hide)), sort: ST.sort ? { col: ST.sort.col, dir: ST.sort.dir } : null,
       quick: ST.quick, from: ST.from, to: ST.to, dateField: ST.dateField, saved_on: Lite.records.shared.todayLocal(),
       summary: names.slice(0, 5).join(', ') + (names.length > 5 ? ' +' + (names.length - 5) + ' more' : '') };
   }
@@ -315,6 +346,8 @@
     ST.order = (st.order || []).filter(function(id){ return BYID[id] && ST.checked[id]; });
     Object.keys(ST.checked).forEach(function(id){ if(!BYID[id].always && ST.order.indexOf(id) < 0) ST.order.push(id); });
     ST.pick = st.pick || {}; ST.dateField = st.dateField || '';
+    Object.keys(st.hide || {}).forEach(function(id){ if(ST.checked[id]) ST.hide[id] = true; });
+    if(st.sort && (st.sort.col === 'tag' || ST.checked[st.sort.col])) ST.sort = { col: st.sort.col, dir: st.sort.dir === -1 ? -1 : 1 };
     ST.quick = st.quick || 'all'; ST.from = st.from || ''; ST.to = st.to || '';
     if(['today','7','30','year','all'].indexOf(ST.quick) >= 0) applyQuick(ST.quick);
     ST.ran = true;
@@ -359,14 +392,21 @@
               '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + '<span>' + esc(x.label) + '</span>' + ((x.kind === 'pick' || x.kind === 'status') ? '<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 16px;margin-left:auto;"><path d="M4 7L11 15L18 7Z" fill="#2E8B3D"/></svg>' : '') + '</label>' + dd + '</div>';
           }).join('') + '</div>';
       }).join('');
-      var orderHtml = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
+      function sortBtn(col){
+        var cur = ST.sort && ST.sort.col === col ? ST.sort.dir : 0;
+        return '<span data-rs-sort="' + col + '" style="cursor:pointer;border:2px solid ' + BLUE + ';border-radius:6px;padding:3px 6px;font-weight:700;font-size:11px;white-space:nowrap;' + (cur ? 'background:' + BLUE + ';color:#fff;' : 'color:' + INK + ';') + '">' + (cur === 1 ? 'A→Z' : cur === -1 ? 'Z→A' : 'Sort') + '</span>';
+      }
+      var ROWCSS = 'display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:2px 4px 2px 8px;min-height:34px;border-top:1px solid #cfe0ee;';
+      var orderHtml = '<div style="grid-column:span 2;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
         '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;">Column order</div>' +
-        '<div style="font-family:Arial,sans-serif;font-size:11px;color:#8a8163;padding:6px 8px;">Your checked items, in the order they show. Use the arrows to move one.</div>' +
-        '<div style="display:flex;align-items:center;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;border-top:1px solid #cfe0ee;"><span style="flex:1;">1. Tag #</span><span style="color:#8a8163;font-size:11px;">always first</span></div>' +
+        '<div style="font-family:Arial,sans-serif;font-size:11px;color:#8a8163;padding:6px 8px;">Arrows move a column. The dot shows or hides it (hidden still filters). Sort sorts the report by it.</div>' +
+        '<div style="' + ROWCSS + '"><span style="width:18px;flex:0 0 18px;"></span><span style="flex:1;">1. Tag #</span>' + sortBtn('tag') + '<span style="width:40px;font-size:11px;color:#8a8163;">first</span></div>' +
         ST.order.map(function(id, i){
           var arrow = function(d, path){ return '<span data-rs-move="' + d + '" data-rs-mid="' + id + '" style="cursor:pointer;padding:4px;display:inline-flex;"><svg width="16" height="16" viewBox="0 0 22 22"><path d="' + path + '" fill="#2E8B3D"/></svg></span>'; };
-          return '<div style="display:flex;align-items:center;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:2px 4px 2px 8px;min-height:30px;border-top:1px solid #cfe0ee;' + (i % 2 === 0 ? 'background:#E6F1FB;' : '') + '"><span style="flex:1;">' + (i + 2) + '. ' + esc(headOf(BYID[id])) + '</span>' +
-            (i > 0 ? arrow('up', 'M4 15L11 7L18 15Z') : '') + (i < ST.order.length - 1 ? arrow('down', 'M4 7L11 15L18 7Z') : '') + '</div>';
+          var shown = !ST.hide[id];
+          var dot = '<span data-rs-dot="' + id + '" title="' + (shown ? 'Showing' : 'Hidden') + '" style="cursor:pointer;width:18px;height:18px;flex:0 0 18px;box-sizing:border-box;border:2px solid ' + BLUE + ';border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;">' + (shown ? '<span style="width:8px;height:8px;border-radius:50%;background:' + BLUE + ';"></span>' : '') + '</span>';
+          return '<div style="' + ROWCSS + (i % 2 === 0 ? 'background:#E6F1FB;' : '') + '">' + dot + '<span style="flex:1;' + (shown ? '' : 'color:#8a8163;text-decoration:line-through;') + '">' + (i + 2) + '. ' + esc(headOf(BYID[id])) + '</span>' + sortBtn(id) +
+            '<span style="display:inline-flex;width:40px;justify-content:flex-end;">' + (i > 0 ? arrow('up', 'M4 15L11 7L18 15Z') : '') + (i < ST.order.length - 1 ? arrow('down', 'M4 7L11 15L18 7Z') : '') + '</span></div>';
         }).join('') + '</div>';
       var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
       root.innerHTML =
@@ -424,8 +464,21 @@
         cb.addEventListener('change', function(){
           var id = cb.getAttribute('data-rs-id'); ST.checked[id] = cb.checked; updSummary();
           var oi = ST.order.indexOf(id); if(cb.checked && oi < 0) ST.order.push(id); if(!cb.checked && oi >= 0) ST.order.splice(oi, 1);
+          if(!cb.checked){ delete ST.hide[id]; if(ST.sort && ST.sort.col === id) ST.sort = null; }
           draw(); return;
           if(BYID[id].kind === 'pick' || BYID[id].kind === 'status'){ if(!cb.checked) delete ST.pick[id]; draw(); }
+        });
+      });
+      root.querySelectorAll('[data-rs-dot]').forEach(function(d){
+        d.addEventListener('click', function(){ var id = d.getAttribute('data-rs-dot'); if(ST.hide[id]) delete ST.hide[id]; else ST.hide[id] = true; draw(); });
+      });
+      root.querySelectorAll('[data-rs-sort]').forEach(function(d){
+        d.addEventListener('click', function(){
+          var id = d.getAttribute('data-rs-sort');
+          if(!ST.sort || ST.sort.col !== id) ST.sort = { col: id, dir: 1 };
+          else if(ST.sort.dir === 1) ST.sort.dir = -1;
+          else ST.sort = null;
+          draw();
         });
       });
       root.querySelectorAll('[data-rs-move]').forEach(function(a){
@@ -443,7 +496,7 @@
           var cat = CATS.filter(function(c){ return c[0] === a.getAttribute('data-rs-all'); })[0];
           var ids = cat[1].filter(function(id){ return !BYID[id].always && BYID[id].kind !== 'yes' && BYID[id].kind !== 'flag'; });
           var on = !ids.every(function(id){ return ST.checked[id]; });
-          ids.forEach(function(id){ ST.checked[id] = on; if(!on) delete ST.pick[id]; var oi = ST.order.indexOf(id); if(on && oi < 0) ST.order.push(id); if(!on && oi >= 0) ST.order.splice(oi, 1); });
+          ids.forEach(function(id){ ST.checked[id] = on; if(!on) delete ST.pick[id]; var oi = ST.order.indexOf(id); if(on && oi < 0) ST.order.push(id); if(!on && oi >= 0) ST.order.splice(oi, 1); if(!on){ delete ST.hide[id]; if(ST.sort && ST.sort.col === id) ST.sort = null; } });
           draw();
         });
       });

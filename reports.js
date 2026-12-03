@@ -407,18 +407,17 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Every active cow, grouped and counted by owner.</div>
-        <div style="margin-bottom:16px;">
-          ${entries.map(([owner,count])=>`
-            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-family:Arial,sans-serif;">
-              <span>${escapeHtml(owner)}</span><span style="font-weight:700;">${count}</span>
-            </div>
-          `).join('')}
-          <div style="display:flex;justify-content:space-between;padding:10px 0;font-family:Arial,sans-serif;font-weight:700;">
-            <span>Total</span><span>${D.cows.filter(isActiveStatus).length}</span>
-          </div>
+        <div style="overflow-x:auto;margin-bottom:16px;">
+          <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;">
+            <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th><th style="text-align:right;padding:9px 8px;font-size:12px;">Head</th></tr></thead>
+            <tbody>
+              ${entries.map(([owner,count],i)=>`<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${escapeHtml(owner)}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${count}</td></tr>`).join('')}
+              <tr style="background:#BFDDF3;"><td style="padding:9px 8px;font-size:14px;font-weight:700;">Total</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${D.cows.filter(isActiveStatus).length}</td></tr>
+            </tbody>
+          </table>
         </div>
         <div class="modal-actions">
-          <button class="btn btn-barn btn-full" id="closeHeadcountBtn">Close</button>
+          <button class="btn btn-barn btn-full" id="closeHeadcountBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
       modal.querySelector('#closeHeadcountBtn').addEventListener('click', closeModal);
@@ -439,11 +438,11 @@
             <option value="30">1 Month</option>
           </select>
         </div>
-        <div id="todaysActivityCount" style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin-bottom:10px;"></div>
+        <div id="todaysActivityCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;"></div>
         <div id="todaysActivityTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="todaysActivityResults" style="margin-bottom:14px;"></div>
         <div class="modal-actions">
-          <button class="btn btn-barn btn-full" id="closeTodaysActivityBtn">Close</button>
+          <button class="btn btn-barn btn-full" id="closeTodaysActivityBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
       function currentEntries(){
@@ -511,14 +510,14 @@
         } else {
           tableEl.innerHTML = `
             <table style="width:auto;min-width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">
-              <thead><tr style="background:#EFE8D8;"><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Cow #</th><th style="text-align:left;padding:8px;">Type</th><th style="text-align:left;padding:8px;">Details</th></tr></thead>
+              <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Date</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Cow #</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Type</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Details</th></tr></thead>
               <tbody>
                 ${entries.map((e,i)=>`
-                  <tr style="background:${i%2===0?'#fff':'#F7F2E6'};">
-                    <td style="padding:8px;">${fmtDateShort(e.date)}</td>
-                    <td style="padding:8px;">#${escapeHtml(e.num)}</td>
-                    <td style="padding:8px;">${escapeHtml(e.type)}</td>
-                    <td style="padding:8px;white-space:normal;">${escapeHtml(e.details)}</td>
+                  <tr style="background:${i%2===0?'#fff':'#E6F1FB'};">
+                    <td style="padding:9px 8px;font-size:14px;">${fmtDateShort(e.date)}</td>
+                    <td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.num)}</td>
+                    <td style="padding:9px 8px;font-size:14px;">${escapeHtml(e.type)}</td>
+                    <td style="padding:9px 8px;font-size:14px;white-space:normal;">${escapeHtml(e.details)}</td>
                   </tr>
                 `).join('')}
               </tbody>
@@ -579,7 +578,7 @@
         const daysUntilHtml = daysUntil < 0
           ? `<span style="color:var(--barn);font-weight:700;">${daysUntil}</span>`
           : daysUntil;
-        return `<tr style="background:${i%2===0?'#fff':'#F7F2E6'};"><td style="padding:8px;">#${escapeHtml(e.cow.number)}</td><td style="padding:8px;">${fmtDateShort(e.breeding.expected_due_date)}</td><td style="padding:8px;">${daysUntilHtml}</td><td style="padding:8px;">${escapeHtml(bredToText(e.breeding))}</td><td style="padding:8px;">${escapeHtml(e.breeding.pregnancy_method||'')}</td></tr>`;
+        return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.cow.number)}</td><td style="padding:9px 8px;font-size:14px;">${fmtDateShort(e.breeding.expected_due_date)}</td><td style="padding:9px 8px;font-size:14px;">${daysUntilHtml}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(bredToText(e.breeding))}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(e.breeding.pregnancy_method||'')}</td></tr>`;
       }).join('');
       reportCardModal('Due Soon (Next 14 Days)', entries.map(e=>e.cow), ['Cow #','Due Date','Days Until','Bred To','Method'], rows, dueSoonModal, 'Active, bred cows due to calve within 14 days, based on each cow\'s expected due date.');
     }
@@ -632,11 +631,11 @@
           </div>
           <button class="btn btn-barn" id="calvedSinceUpdateBtn" style="padding:12px 18px;white-space:nowrap;flex-shrink:0;">Update</button>
         </div>
-        <div id="calvedSinceCount" style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin:10px 0;"></div>
+        <div id="calvedSinceCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin:10px 0;"></div>
         <div id="calvedSinceTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="calvedSinceResults" style="margin-bottom:14px;"></div>
         <div class="modal-actions">
-          <button class="btn btn-barn btn-full" id="closeCalvedSinceBtn">Close</button>
+          <button class="btn btn-barn btn-full" id="closeCalvedSinceBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
       function refresh(){
@@ -655,10 +654,10 @@
           tableEl.innerHTML = '';
           resultsEl.innerHTML = '<p class="empty">No calvings recorded since that date.</p>';
         } else {
-          const rows = entries.map((e,i)=> `<tr style="background:${i%2===0?'#fff':'#F7F2E6'};"><td style="padding:8px;">${fmtDateShort(e.calving.calving_date)}</td><td style="padding:8px;">#${escapeHtml(e.cow.number)}</td><td style="padding:8px;">${escapeHtml(e.cow.owner||'')}</td></tr>`).join('');
+          const rows = entries.map((e,i)=> `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${fmtDateShort(e.calving.calving_date)}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.cow.number)}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(e.cow.owner||'')}</td></tr>`).join('');
           tableEl.innerHTML = `
             <table style="width:auto;min-width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">
-              <thead><tr style="background:#EFE8D8;"><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Cow #</th><th style="text-align:left;padding:8px;">Owner</th></tr></thead>
+              <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Date</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Cow #</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           `;
@@ -681,7 +680,7 @@
       const rows = list.map((c,i)=>{
         const latest = [...breedingFor(c.number)].sort((a,b)=> b.breed_date.localeCompare(a.breed_date))[0];
         const bredTo = latest ? bredToText(latest) : '';
-        return `<tr style="background:${i%2===0?'#fff':'#F7F2E6'};"><td style="padding:8px;">#${escapeHtml(c.number)}</td><td style="padding:8px;">${escapeHtml(c.owner||'')}</td><td style="padding:8px;">${escapeHtml(bredTo)}</td></tr>`;
+        return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(c.number)}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(c.owner||'')}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(bredTo)}</td></tr>`;
       }).join('');
       reportCardModal('Calved Cows', list, ['Cow #','Owner','Bred To'], rows, calvedReportModal, 'Active cows currently marked Calved, with the sire from their most recent breeding record.');
     }
@@ -701,11 +700,11 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Active cows whose most recent breeding record is marked Open.</div>
-        <div id="openCowsCount" style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin-bottom:10px;">${entries.length} cow${entries.length!==1?'s':''} matched</div>
+        <div id="openCowsCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${entries.length} cow${entries.length!==1?'s':''} matched</div>
         <div id="openCowsTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="openCowsList" style="margin-bottom:14px;"></div>
         <div class="modal-actions">
-          <button class="btn btn-barn btn-full" id="closeOpenCowsBtn">Close</button>
+          <button class="btn btn-barn btn-full" id="closeOpenCowsBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
       const tableEl = modal.querySelector('#openCowsTable');
@@ -718,11 +717,11 @@
           const detail = [];
           if(bredToText(e.breeding)) detail.push(`Bred to: ${bredToText(e.breeding)}`);
           if(e.breeding.pregnancy_method) detail.push(e.breeding.pregnancy_method);
-          return `<tr style="background:${i%2===0?'#fff':'#F7F2E6'};"><td style="padding:8px;">${e.breeding.open_date ? fmtDateShort(e.breeding.open_date) : ''}</td><td style="padding:8px;">#${escapeHtml(e.cow.number)}</td><td style="padding:8px;">Open</td><td style="padding:8px;white-space:normal;">${escapeHtml(detail.join(' — '))}</td></tr>`;
+          return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${e.breeding.open_date ? fmtDateShort(e.breeding.open_date) : ''}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.cow.number)}</td><td style="padding:9px 8px;font-size:14px;">Open</td><td style="padding:9px 8px;font-size:14px;white-space:normal;">${escapeHtml(detail.join(' — '))}</td></tr>`;
         }).join('');
         tableEl.innerHTML = `
           <table style="width:auto;min-width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">
-            <thead><tr style="background:#EFE8D8;"><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Cow #</th><th style="text-align:left;padding:8px;">Type</th><th style="text-align:left;padding:8px;">Details</th></tr></thead>
+            <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Date</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Cow #</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Type</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Details</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         `;
@@ -744,12 +743,12 @@
         .sort((a,b)=> String(b.at).localeCompare(String(a.at)) || Lite.cowNumCmp(a.cow.number, b.cow.number));
       const fmtD = iso => new Date(iso).toLocaleDateString('en-US', { month:'numeric', day:'numeric', year:'2-digit' });
       const fmtT = iso => new Date(iso).toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
-      const td = 'padding:8px;';
+      const td = 'padding:9px 8px;font-size:14px;';
       const body = list.map((e,i)=>{
-        const bg = i%2===0 ? '#fff' : '#F7F2E6';
+        const bg = i%2===0 ? '#fff' : '#E6F1FB';
         return e.at
-          ? `<tr style="background:${bg};"><td style="${td}"><b>#${escapeHtml(e.cow.number)}</b></td><td style="${td}">${escapeHtml(e.cow.lot || '')}</td><td style="${td}">${escapeHtml(fmtD(e.at))}</td><td style="${td}">${escapeHtml(fmtT(e.at))}</td></tr>`
-          : `<tr style="background:${bg};"><td style="${td}"><b>#${escapeHtml(e.cow.number)}</b></td><td style="${td}">${escapeHtml(e.cow.lot || '')}</td><td style="${td}color:#8a8163;" colspan="2">time not recorded</td></tr>`;
+          ? `<tr style="background:${bg};"><td style="${td}font-size:16px;color:#0C447C;"><b>#${escapeHtml(e.cow.number)}</b></td><td style="${td}">${escapeHtml(e.cow.lot || '')}</td><td style="${td}">${escapeHtml(fmtD(e.at))}</td><td style="${td}">${escapeHtml(fmtT(e.at))}</td></tr>`
+          : `<tr style="background:${bg};"><td style="${td}font-size:16px;color:#0C447C;"><b>#${escapeHtml(e.cow.number)}</b></td><td style="${td}">${escapeHtml(e.cow.lot || '')}</td><td style="${td}color:#8a8163;" colspan="2">time not recorded</td></tr>`;
       }).join('');
       const modal = openModal(`
         <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
@@ -757,11 +756,11 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Cows marked In Heat right now, with the date and time they were marked. A cow drops off this list when she is bred.</div>
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin-bottom:10px;">${list.length} cow${list.length!==1?'s':''} in heat</div>
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${list.length} cow${list.length!==1?'s':''} in heat</div>
         <div id="heatReportTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div class="modal-actions">
           <button class="btn btn-outline btn-full" id="heatShowCardsBtn">Show Cards</button>
-          <button class="btn btn-outline btn-full" id="closeHeatReportBtn">Close</button>
+          <button class="btn btn-outline btn-full" id="closeHeatReportBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
       const tableEl = modal.querySelector('#heatReportTable');
@@ -770,7 +769,7 @@
       }else{
         tableEl.innerHTML = `
           <table style="width:auto;min-width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">
-            <thead><tr style="background:#EFE8D8;"><th style="text-align:left;${td}">Cow #</th><th style="text-align:left;${td}">Location</th><th style="text-align:left;${td}">Date</th><th style="text-align:left;${td}">Time</th></tr></thead>
+            <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;${td}font-size:12px;">Cow #</th><th style="text-align:left;${td}font-size:12px;">Location</th><th style="text-align:left;${td}font-size:12px;">Date</th><th style="text-align:left;${td}font-size:12px;">Time</th></tr></thead>
             <tbody>${body}</tbody>
           </table>`;
         wireTableRowsToCards(tableEl, heatReportModal, '← Back to In Heat Report');
@@ -787,14 +786,14 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         ${note ? `<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">${escapeHtml(note)}</div>` : ''}
-        <div id="reportCardCount" style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin-bottom:10px;">${cowList.length} cow${cowList.length!==1?'s':''} matched</div>
+        <div id="reportCardCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${cowList.length} cow${cowList.length!==1?'s':''} matched</div>
         <div id="reportTableWrap" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="reportCardList" style="margin-bottom:14px;"></div>
         <div class="modal-actions">
           <button class="btn btn-outline" id="reportPrintBtn">🖨️ Print</button>
         </div>
         <div class="modal-actions">
-          <button class="btn btn-barn btn-full" id="closeReportBtn">Close</button>
+          <button class="btn btn-barn btn-full" id="closeReportBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
       const tableEl = modal.querySelector('#reportTableWrap');
@@ -805,7 +804,7 @@
       } else {
         tableEl.innerHTML = `
           <table style="width:auto;min-width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">
-            <thead><tr style="background:#EFE8D8;">${headerCells.map(h=>`<th style="text-align:left;padding:8px;">${h}</th>`).join('')}</tr></thead>
+            <thead><tr style="background:#0274BA;color:#fff;">${headerCells.map(h=>`<th style="text-align:left;padding:9px 8px;font-size:12px;">${h}</th>`).join('')}</tr></thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         `;
@@ -853,7 +852,7 @@
         wired++;
       });
       if(wired > 0){
-        tableWrapEl.insertAdjacentHTML('beforebegin', '<div class="card-tap-hint" style="font-family:Arial,sans-serif;font-size:12px;color:#6b6350;margin-bottom:6px;">Tap a cow to open her card</div>');
+        tableWrapEl.insertAdjacentHTML('beforebegin', '<div class="card-tap-hint" style="font-family:Arial,sans-serif;font-size:12px;color:#0C447C;margin-bottom:6px;">Tap a cow to open her card</div>');
       }
     }
     function reportDataFromTable(root){
@@ -1021,7 +1020,7 @@
         '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
       '<div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">' + list.length + ' flagged cow' + (list.length !== 1 ? 's' : '') + '. Tap a cow to open her card.</div>' +
       (list.length ? '<div id="flaggedTableWrap" style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0274BA;color:#fff;"><th style="' + td + 'text-align:left;font-size:12px;">Tag #</th><th style="' + td + 'text-align:left;font-size:12px;">Location</th><th style="' + td + 'text-align:left;font-size:12px;">Note</th></tr></thead><tbody>' + body + '</tbody></table></div>' : '<p class="empty">No cows are flagged.</p>') +
-      '<div class="modal-actions"><button class="btn btn-outline btn-full" id="closeFlaggedBtn">Close</button></div>');
+      '<div class="modal-actions"><button class="btn btn-outline btn-full" id="closeFlaggedBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button></div>');
     modal.querySelector('.modal-top-close-btn').addEventListener('click', Lite.closeModal);
     modal.querySelector('#closeFlaggedBtn').addEventListener('click', Lite.closeModal);
     if(list.length) addReportOutputRow(modal, 'Flagged Cows', '#flaggedTableWrap');

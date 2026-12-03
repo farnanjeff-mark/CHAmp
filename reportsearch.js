@@ -318,9 +318,12 @@
     ST.quick = st.quick || 'all'; ST.from = st.from || ''; ST.to = st.to || '';
     if(['today','7','30','year','all'].indexOf(ST.quick) >= 0) applyQuick(ST.quick);
     ST.ran = true;
-    openSearch();
+    openSearch(isWide() ? null : { phone: true, title: row.name });
   }
-  function openSearch(){
+  function isWide(){ return document.body.classList.contains('lite-wide'); }
+  function openSearch(opts){
+    var phone = !!(opts && opts.phone);
+    function reopen(){ openSearch(opts); }
     Lite.addStyles && Lite.addStyles();
     Lite.useSaved(NEEDED.filter(function(n){ return !Lite.liveAt[n]; }));
     Lite.need(NEEDED);
@@ -335,6 +338,13 @@
       return n ? n + ' item' + (n !== 1 ? 's' : '') + ' checked from ' + cats + ' categor' + (cats !== 1 ? 'ies' : 'y') + '.' : 'Nothing checked yet. Tag # is always included.';
     }
     function draw(){
+      if(phone){
+        root.innerHTML = '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>' + esc(opts.title || 'Report') + '</span><button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
+          '<div id="rsResults"></div><div class="modal-actions"><button class="btn btn-full" id="rsClose" style="' + BTN_BLUE + '">Close</button></div>';
+        root.querySelectorAll('.modal-top-close-btn, #rsClose').forEach(function(b){ b.addEventListener('click', Lite.closeModal); });
+        showResult(false);
+        return;
+      }
       var catHtml = CATS.map(function(c){
         return '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
           '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
@@ -393,14 +403,14 @@
         html += (result.tables.length > 1 || t.title !== 'Cows' ? '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + esc(t.title) + ' (' + t.rows.length + ')</div>' : '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + t.rows.length + ' cow' + (t.rows.length !== 1 ? 's' : '') + '</div>') + tableHtml(t, i);
       });
       html += '<div style="display:flex;gap:8px;margin-bottom:8px;"><button class="btn btn-outline" id="rsPrint" style="flex:1;">🖨️ Print</button><button class="btn btn-outline" id="rsText" style="flex:1;">✉️ Text</button></div>' +
-        '<button class="btn btn-full" id="rsSave" style="background:#2E8B3D;color:#fff;border-color:#2E8B3D;margin-bottom:6px;">⭐ Save this report</button>';
+        (phone ? '' : '<button class="btn btn-full" id="rsSave" style="background:#2E8B3D;color:#fff;border-color:#2E8B3D;margin-bottom:6px;">⭐ Save this report</button>');
       box.innerHTML = html;
       box.querySelectorAll('[data-rs-tag]').forEach(function(tr){
-        tr.addEventListener('click', function(){ Lite.openCardPopup(tr.getAttribute('data-rs-tag'), openSearch, '← Back to Report Search'); });
+        tr.addEventListener('click', function(){ Lite.openCardPopup(tr.getAttribute('data-rs-tag'), reopen, phone ? '← Back to the report' : '← Back to Report Search'); });
       });
       box.querySelector('#rsPrint').addEventListener('click', function(){ if(!total){ Lite.toast('Nothing in this report yet'); return; } printResult(result, 'Report Search'); });
       box.querySelector('#rsText').addEventListener('click', function(){ textResult(result, 'Report Search'); });
-      box.querySelector('#rsSave').addEventListener('click', function(){
+      if(box.querySelector('#rsSave')) box.querySelector('#rsSave').addEventListener('click', function(){
         Lite.loadExtra('askclaude').then(function(){
           Lite.savedReports.saveModal({ name: '', type: 'report_search', settings: settingsNow() });
         }).catch(function(){ Lite.toast('Could not open saving. Check your signal and try again.'); });
@@ -467,13 +477,13 @@
       '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Reports</span>' +
         '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
       '<button type="button" id="rpAsk" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">💬 Ask Claude</div><div style="font-size:12px;margin-top:2px;">Ask a question in plain words. Saved Reports are here.</div></button>' +
-      '<button type="button" id="rpSearch" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">🔍 Report Search</div><div style="font-size:12px;margin-top:2px;">Check the data you want and get a table.</div></button>' +
+      (isWide() ? '<button type="button" id="rpSearch" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">🔍 Report Search</div><div style="font-size:12px;margin-top:2px;">Check the data you want and get a table.</div></button>' : '') +
       '<button type="button" id="rpSaved" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:14px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">⭐ Saved Reports</div><div style="font-size:12px;margin-top:2px;">Open, star, rename, move or delete your saved reports.</div></button>' +
       '<div id="rpStarred"></div>' +
       '<div class="modal-actions"><button class="btn btn-full" id="rpClose" style="' + BTN_BLUE + '">Close</button></div>');
     modal.querySelector('.modal-top-close-btn').addEventListener('click', Lite.closeModal);
     modal.querySelector('#rpClose').addEventListener('click', Lite.closeModal);
-    modal.querySelector('#rpSearch').addEventListener('click', function(){ Lite.closeModal(); openSearch(); });
+    if(modal.querySelector('#rpSearch')) modal.querySelector('#rpSearch').addEventListener('click', function(){ Lite.closeModal(); openSearch(); });
     modal.querySelector('#rpSaved').addEventListener('click', function(){
       Lite.closeModal();
       Lite.loadExtra('askclaude').then(function(){ Lite.savedReports.listModal(); })
@@ -505,6 +515,6 @@
     });
   }
 
-  Lite.reportSearch = { open: openSearch, openSaved: openSaved };
+  Lite.reportSearch = { open: function(){ openSearch(); }, openSaved: openSaved };
   Lite.reportsMenu = { open: openMenu };
 })();

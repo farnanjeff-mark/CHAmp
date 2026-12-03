@@ -149,7 +149,7 @@
     ['flagged', 'Flagged', function(m){ return countTile('flagged', 'Flagged', m); }],
     ['farmOps', 'Farm Ops', function(m){ return iconTile('farmOps', '&#128668;', 'Farm Ops', m); }],
     ['bulk', 'Bulk', function(m){ return iconTile('bulk', '&#128295;', 'Bulk', m); }],
-    ['askClaude', 'Ask Claude', function(m){ return iconTile('askClaude', '&#128172;', 'Ask Claude', m); }],
+    ['askClaude', 'Reports', function(m){ return iconTile('askClaude', '&#128202;', 'Reports', m); }],
     ['utilities', 'Utilities', function(m){ return iconTile('utilities', '&#128736;&#65039;', 'Utilities', m); }],
     ['voice', 'Voice', function(m){ return iconTile('voice', '&#127908;', 'Voice', m); }],
     ['vault', 'Vault', function(m){ return iconTile('vault', '&#128272;', 'Vault', m); }],
@@ -466,9 +466,9 @@
           return;
         }
         if(kind === 'askClaude'){
-          if(!Lite.askClaude) Lite.toast('Opening Ask Claude\u2026');
-          Lite.loadExtra('askclaude').then(function(){ if(alive() && !document.querySelector('.modal-backdrop')) Lite.askClaude.open(); })
-            .catch(function(){ Lite.toast('Ask Claude could not be loaded. Check your signal and try again.'); });
+          if(!Lite.reportsMenu) Lite.toast('Opening Reports\u2026');
+          Lite.loadExtra('reportsearch').then(function(){ if(alive() && !document.querySelector('.modal-backdrop')) Lite.reportsMenu.open(); })
+            .catch(function(){ Lite.toast('Reports could not be loaded. Check your signal and try again.'); });
           return;
         }
         if(kind === 'bulk'){

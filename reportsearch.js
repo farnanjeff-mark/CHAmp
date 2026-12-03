@@ -1,0 +1,418 @@
+/* CHAmp-Lite extra: Reports window + Report Search. NOT loaded at startup.
+ * The Reports tile opens a small window with two choices: Ask Claude and Report Search.
+ * Report Search: check the data you want (by category), pick filters and dates, run, get blue tables.
+ * It only READS the saved lists. It never changes data. Vault and Register are not part of it. */
+(function(){
+  'use strict';
+  if(Lite.reportSearch) return;
+  var D = Lite.data, S = Lite.records.shared, esc = Lite.escapeHtml;
+  var NEEDED = ['cows','calvings','breeding_records','treatments','weights','heat_log','general_notes','calf_treatments','calf_weights'];
+  var BLUE = '#0274BA', LINE = '#2E88C4', INK = '#0C447C';
+
+  // ---------- small helpers ----------
+  function pad(n){ return n < 10 ? '0' + n : '' + n; }
+  function isoOf(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayIso(){ return isoOf(new Date()); }
+  function isoDaysAgo(n){ var d = new Date(); d.setDate(d.getDate() - n); return isoOf(d); }
+  function stampDate(ts){ if(!ts) return ''; var d = new Date(ts); return isNaN(d) ? '' : isoOf(d); }
+  function dShort(v){ return v ? S.fmtDateShort(String(v).slice(0, 10)) : ''; }
+  function stamp(ts){
+    if(!ts) return '';
+    var d = new Date(ts); if(isNaN(d)) return '';
+    return d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' }) + ' ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  function yn(v){ return v === true ? 'Yes' : (v && v !== false ? String(v) : ''); }
+  function money(v){ return v == null || v === '' ? '' : '$' + v; }
+  function txt(v){ return v == null ? '' : String(v); }
+  function list(name){ return D[name] || []; }
+
+  // ---------- what can be checked ----------
+  // f(section, id, label, get) : get(record, cow, extra) gives the text shown in the table
+  var FIELDS = [];
+  function f(sec, id, label, get, always){ FIELDS.push({ sec: sec, id: id, label: label, get: get, always: !!always }); }
+  f('cow', 'cow.number', 'Tag #', function(r){ return txt(r.number); }, true);
+  f('cow', 'cow.lot', 'Location', function(r){ return txt(r.lot); });
+  f('cow', 'cow.owner', 'Owner', function(r){ return txt(r.owner); });
+  f('cow', 'cow.cow_group', 'Group', function(r){ return txt(r.cow_group); });
+  f('cow', 'cow.status', 'Status', function(r){ return txt(r.status || 'Active'); });
+  f('cow', 'cow.flag_note', 'Flag note', function(r){ return txt(r.flag_note); });
+  f('breeding', 'br.breed_date', 'Bred date', function(r){ return dShort(r.breed_date); });
+  f('breeding', 'br.bred_to', 'Bred to', function(r){ return txt(r.bred_to || r.natural_sire); });
+  f('breeding', 'br.method', 'Method', function(r){ return txt(r.pregnancy_method); });
+  f('breeding', 'br.due', 'Due date', function(r){ return dShort(r.expected_due_date); });
+  f('breeding', 'br.status', 'Preg status', function(r){ return txt(r.pregnancy_status); });
+  f('breeding', 'br.open', 'Open date', function(r){ return dShort(r.open_date); });
+  f('breeding', 'br.vet', 'Vet call date', function(r){ return dShort(r.vet_call_date); });
+  f('breeding', 'br.notes', 'Breeding notes', function(r){ return txt(r.notes); });
+  f('calving', 'cv.date', 'Calving date', function(r){ return dShort(r.calving_date); });
+  f('calving', 'cv.notes', 'Calving notes', function(r){ return txt(r.notes); });
+  f('calving', 'cf.sex', 'Calf sex', function(r){ return txt(r.calf_sex); });
+  f('calving', 'cf.bw', 'Birth weight', function(r){ return txt(r.birth_weight); });
+  f('calving', 'cf.sire', 'Sire', function(r){ return txt(r.sire); });
+  f('calving', 'cf.assist', 'Assisted birth', function(r){ return yn(r.birth_assist); });
+  f('calving', 'cf.twin', 'Twin', function(r){ return yn(r.twin); });
+  f('calving', 'cf.graft', 'Grafted', function(r){ return yn(r.grafted); });
+  f('calving', 'cf.outcome', 'Outcome', function(r){ return txt(r.calf_outcome); });
+  f('calving', 'cf.wdate', 'Weaning date', function(r){ return dShort(r.weaning_date); });
+  f('calving', 'cf.wwt', 'Weaning weight', function(r){ return txt(r.weaning_weight); });
+  f('calving', 'cf.sdate', 'Calf sold date', function(r){ return dShort(r.sold_date); });
+  f('calving', 'cf.sto', 'Calf sold to', function(r){ return txt(r.sold_to); });
+  f('calving', 'cf.sprice', 'Calf sold price', function(r){ return money(r.sold_price); });
+  f('calving', 'cf.ddate', 'Died date', function(r){ return dShort(r.died_date); });
+  f('calving', 'cf.dwhy', 'Died reason', function(r){ return txt(r.died_reason); });
+  f('calf_treatments', 'ct.date', 'Calf treatment date', function(r){ return dShort(r.date); });
+  f('calf_treatments', 'ct.med', 'Calf medicine', function(r){ return txt(r.medicine); });
+  f('calf_treatments', 'ct.reason', 'Calf reason', function(r){ return txt(r.reason); });
+  f('calf_weights', 'cw.date', 'Calf weigh date', function(r){ return dShort(r.weigh_date); });
+  f('calf_weights', 'cw.wt', 'Calf weight', function(r){ return txt(r.weight); });
+  f('treatments', 'tr.date', 'Date', function(r){ return dShort(r.date); });
+  f('treatments', 'tr.med', 'Medicine', function(r){ return txt(r.medicine); });
+  f('treatments', 'tr.reason', 'Reason', function(r){ return txt(r.reason); });
+  f('treatments', 'tr.wd', 'Withdrawal days', function(r){ return txt(r.withdrawal_days); });
+  f('treatments', 'tr.notes', 'Health notes', function(r){ return txt(r.notes); });
+  f('weights', 'wt.date', 'Weigh date', function(r){ return dShort(r.weigh_date); });
+  f('weights', 'wt.wt', 'Weight', function(r){ return txt(r.weight); });
+  f('weights', 'wt.notes', 'Weight notes', function(r){ return txt(r.notes); });
+  f('heat', 'ht.at', 'Heat date and time', function(r){ return stamp(r.heated_at); });
+  f('notes', 'nt.date', 'Note date', function(r){ return dShort(r.note_date); });
+  f('notes', 'nt.note', 'Note', function(r){ return txt(r.note); });
+  f('cow', 'sl.date', 'Sold date', function(r){ return dShort(r.sold_date); });
+  f('cow', 'sl.to', 'Sold to', function(r){ return txt(r.sold_to); });
+  f('cow', 'sl.price', 'Sold price', function(r){ return money(r.sold_price); });
+
+  // the columns on screen: [label, [field ids]]
+  var CATS = [
+    ['Cow', ['cow.number','cow.lot','cow.owner','cow.cow_group','cow.status','cow.flag_note']],
+    ['Breeding', ['br.breed_date','br.bred_to','br.method','br.due','br.status','br.open','br.vet','br.notes']],
+    ['Calving', ['cv.date','cv.notes']],
+    ['Calf', ['cf.sex','cf.bw','cf.sire','cf.assist','cf.twin','cf.graft','cf.outcome','cf.wdate','cf.wwt','ct.date','ct.med','ct.reason','cw.date','cw.wt','cf.sdate','cf.sto','cf.sprice','cf.ddate','cf.dwhy']],
+    ['Health', ['tr.date','tr.med','tr.reason','tr.wd','tr.notes']],
+    ['Weights', ['wt.date','wt.wt','wt.notes']],
+    ['Heat', ['ht.at']],
+    ['Notes', ['nt.date','nt.note']],
+    ['Sales', ['sl.date','sl.to','sl.price']]
+  ];
+  var BYID = {}; FIELDS.forEach(function(x){ BYID[x.id] = x; });
+
+  // the lists a result can be built from, and the date each record is dated by
+  var SECS = {
+    breeding:        { title: 'Breeding',         date: function(r){ return r.breed_date || ''; } },
+    calving:         { title: 'Calving and calves', date: function(r){ return r.calving_date || ''; } },
+    treatments:      { title: 'Health',           date: function(r){ return r.date || ''; } },
+    weights:         { title: 'Weights',          date: function(r){ return r.weigh_date || ''; } },
+    heat:            { title: 'Heat',             date: function(r){ return stampDate(r.heated_at); } },
+    notes:           { title: 'Notes',            date: function(r){ return r.note_date || ''; } },
+    calf_treatments: { title: 'Calf treatments',  date: function(r){ return r.date || ''; } },
+    calf_weights:    { title: 'Calf weights',     date: function(r){ return r.weigh_date || ''; } }
+  };
+  var SEC_ORDER = ['breeding','calving','treatments','weights','heat','notes','calf_treatments','calf_weights'];
+  // "Dates apply to" choices: which date a custom range is checked against
+  var DATE_CHOICES = [
+    ['', 'Each record’s own date', null, null],
+    ['br.breed_date', 'Bred date', 'breeding', function(r){ return r.breed_date || ''; }],
+    ['br.due', 'Due date', 'breeding', function(r){ return r.expected_due_date || ''; }],
+    ['br.open', 'Open date', 'breeding', function(r){ return r.open_date || ''; }],
+    ['cv.date', 'Calving date', 'calving', function(r){ return r.calving_date || ''; }],
+    ['cf.wdate', 'Weaning date', 'calving', function(r){ return r.weaning_date || ''; }],
+    ['tr.date', 'Health date', 'treatments', function(r){ return r.date || ''; }],
+    ['wt.date', 'Weigh date', 'weights', function(r){ return r.weigh_date || ''; }],
+    ['ht.at', 'Heat date', 'heat', function(r){ return stampDate(r.heated_at); }],
+    ['nt.date', 'Note date', 'notes', function(r){ return r.note_date || ''; }],
+    ['ct.date', 'Calf treatment date', 'calf_treatments', function(r){ return r.date || ''; }],
+    ['cw.date', 'Calf weigh date', 'calf_weights', function(r){ return r.weigh_date || ''; }],
+    ['sl.date', 'Cow sold date', 'cow', function(r){ return r.sold_date || ''; }]
+  ];
+
+  // ---------- what is remembered while the window is closed and reopened ----------
+  var ST = fresh();
+  function fresh(){
+    var c = {}; c['cow.number'] = true;
+    return { checked: c, loc: '', grp: '', status: '__active__', from: '', to: '', quick: 'all', dateField: '', ran: false };
+  }
+
+  // ---------- build the result ----------
+  function groupBy(rows, key){
+    var m = {};
+    rows.forEach(function(r){ var k = String(r[key]); (m[k] = m[k] || []).push(r); });
+    return m;
+  }
+  function buildResult(){
+    var picked = FIELDS.filter(function(x){ return ST.checked[x.id]; });
+    var cowCols = picked.filter(function(x){ return x.sec === 'cow' && !x.always; });
+    var bySec = {};
+    picked.forEach(function(x){ if(x.sec !== 'cow'){ (bySec[x.sec] = bySec[x.sec] || []).push(x); } });
+    var secs = SEC_ORDER.filter(function(s){ return bySec[s]; });
+    if(!cowCols.length && !secs.length) return { error: 'Check at least one item first.' };
+
+    var cows = list('cows').filter(function(c){
+      if(ST.loc && txt(c.lot) !== ST.loc) return false;
+      if(ST.grp && txt(c.cow_group) !== ST.grp) return false;
+      if(ST.status === '__active__') return !c.status || c.status === 'Active';
+      if(ST.status) return txt(c.status || 'Active') === ST.status;
+      return true;
+    }).sort(function(a, b){ return Lite.cowNumCmp(a.number, b.number); });
+
+    var from = ST.from, to = ST.to, dateOn = !!(from || to);
+    function inRange(iso){ return !!iso && (!from || iso >= from) && (!to || iso <= to); }
+    var dc = null; DATE_CHOICES.forEach(function(d){ if(d[0] && d[0] === ST.dateField) dc = d; });
+
+    // cow-level date filter (only when "Cow sold date" is the chosen date)
+    var cowDateOn = dateOn && dc && dc[2] === 'cow';
+    if(cowDateOn) cows = cows.filter(function(c){ return inRange(dc[3](c)); });
+
+    var calvByCow = groupBy(list('calvings'), 'cow_number');
+    var calvById = {}; list('calvings').forEach(function(c){ calvById[String(c.id)] = c; });
+    var recs = {
+      breeding: groupBy(list('breeding_records'), 'cow_number'),
+      calving: calvByCow,
+      treatments: groupBy(list('treatments'), 'cow_number'),
+      weights: groupBy(list('weights'), 'cow_number'),
+      heat: groupBy(list('heat_log'), 'cow_number'),
+      notes: groupBy(list('general_notes'), 'cow_number')
+    };
+    var calfT = groupBy(list('calf_treatments'), 'calving_id'), calfW = groupBy(list('calf_weights'), 'calving_id');
+    function recordsFor(sec, cow){
+      var num = String(cow.number);
+      if(sec === 'calf_treatments' || sec === 'calf_weights'){
+        var src = sec === 'calf_treatments' ? calfT : calfW, out = [];
+        (calvByCow[num] || []).forEach(function(cv){ (src[String(cv.id)] || []).forEach(function(r){ out.push({ rec: r, cv: cv }); }); });
+        return out;
+      }
+      return (recs[sec][num] || []).map(function(r){ return { rec: r }; });
+    }
+    function dateOf(sec, item){
+      if(dc && dc[2] === sec) return dc[3](item.rec);
+      return SECS[sec].date(item.rec);
+    }
+    function filtersThis(sec){ return dateOn && (!dc ? true : dc[2] === sec); }
+
+    var tables = [];
+    if(!secs.length){
+      tables.push({
+        title: 'Cows',
+        headers: ['Tag #'].concat(cowCols.map(function(x){ return x.label; })),
+        rows: cows.map(function(c){ return { tag: c.number, cells: [txt(c.number)].concat(cowCols.map(function(x){ return x.get(c); })) }; })
+      });
+    }else{
+      secs.forEach(function(sec){
+        var cols = bySec[sec];
+        var isCalfSub = sec === 'calf_treatments' || sec === 'calf_weights';
+        var headers = ['Tag #'].concat(isCalfSub ? ['Calving date'] : [], cowCols.map(function(x){ return x.label; }), cols.map(function(x){ return x.label; }));
+        var rows = [];
+        cows.forEach(function(c){
+          var items = recordsFor(sec, c);
+          if(filtersThis(sec)) items = items.filter(function(it){ return inRange(dateOf(sec, it)); });
+          items.sort(function(a, b){ return dateOf(sec, a) < dateOf(sec, b) ? -1 : dateOf(sec, a) > dateOf(sec, b) ? 1 : 0; });
+          var cowCells = cowCols.map(function(x){ return x.get(c); });
+          if(!items.length){
+            if(filtersThis(sec)) return;
+            rows.push({ tag: c.number, cells: [txt(c.number)].concat(isCalfSub ? [''] : [], cowCells, cols.map(function(){ return ''; })) });
+            return;
+          }
+          items.forEach(function(it){
+            rows.push({ tag: c.number, cells: [txt(c.number)].concat(isCalfSub ? [dShort(it.cv.calving_date)] : [], cowCells, cols.map(function(x){ return x.get(it.rec, c); })) });
+          });
+        });
+        tables.push({ title: SECS[sec].title, headers: headers, rows: rows });
+      });
+    }
+    return { tables: tables };
+  }
+
+  // ---------- show / print / text ----------
+  var TD = 'padding:9px 8px;font-family:Arial,sans-serif;';
+  function tableHtml(t, idx){
+    if(!t.rows.length) return '<div style="font-family:Arial,sans-serif;font-size:14px;color:#0C447C;margin:4px 0 14px;">Nothing matched.</div>';
+    var head = t.headers.map(function(h){ return '<th style="' + TD + 'text-align:left;font-size:12px;white-space:nowrap;">' + esc(h) + '</th>'; }).join('');
+    var body = t.rows.map(function(r, i){
+      return '<tr data-rs-tag="' + esc(r.tag) + '" style="background:' + (i % 2 === 0 ? '#fff' : '#E6F1FB') + ';cursor:pointer;">' + r.cells.map(function(c, j){
+        return j === 0 ? '<td style="' + TD + 'font-size:16px;color:#0C447C;white-space:nowrap;"><b>#' + esc(c) + '</b></td>'
+                       : '<td style="' + TD + 'font-size:14px;">' + esc(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<div style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:' + BLUE + ';color:#fff;">' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>';
+  }
+  function printResult(res, title){
+    var out = document.getElementById('printListOutput');
+    if(!out){ Lite.toast('Print is not available here'); return; }
+    var html = res.tables.map(function(t){
+      var th = t.headers.map(function(h){ return '<th style="text-align:left;padding:6px;border-bottom:2px solid #000;">' + esc(h) + '</th>'; }).join('');
+      var tr = t.rows.map(function(r){ return '<tr>' + r.cells.map(function(c){ return '<td style="padding:6px;border-bottom:1px solid #ccc;">' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('');
+      return '<h3 style="margin:16px 0 6px;">' + esc(t.title) + ' (' + t.rows.length + ')</h3><table style="width:100%;border-collapse:collapse;font-size:12px;"><thead><tr>' + th + '</tr></thead><tbody>' + tr + '</tbody></table>';
+    }).join('');
+    out.innerHTML = '<div style="padding:24px;font-family:Arial,sans-serif;color:#000;"><h2 style="margin:0 0 4px;">Farnan Cattle Co. — ' + esc(title) + '</h2><div style="font-size:13px;color:#555;margin-bottom:8px;">Printed ' + S.fmtDate(S.todayLocal()) + '</div>' + html + '</div>';
+    document.body.classList.add('printing-list');
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ window.print(); }); });
+  }
+  function textResult(res, title){
+    var entries = [], n = 0;
+    res.tables.forEach(function(t){
+      t.rows.forEach(function(r){
+        var parts = [];
+        r.cells.forEach(function(c, j){ if(j === 0) parts.push('#' + c); else if(c) parts.push(t.headers[j] + ': ' + c); });
+        entries.push({ id: n++, line: (res.tables.length > 1 ? t.title + ' — ' : '') + parts.join(', ') });
+      });
+    });
+    if(!entries.length){ Lite.toast('Nothing in this report yet'); return; }
+    if(!Lite.tools) Lite.toast('Opening Text…');
+    Lite.loadExtra('tools').then(function(){ Lite.tools.sendText(title, entries); })
+      .catch(function(){ Lite.toast('Text could not be loaded. Check your signal and try again.'); });
+  }
+
+  // ---------- the Report Search window ----------
+  function distinct(rows, key){
+    var seen = {}, out = [];
+    rows.forEach(function(r){ var v = txt(r[key]).trim(); if(v && !seen[v]){ seen[v] = 1; out.push(v); } });
+    return out.sort(function(a, b){ return a.localeCompare(b); });
+  }
+  var SEL_CSS = 'width:100%;box-sizing:border-box;background:#fff;border:2px solid ' + LINE + ';border-radius:10px;padding:10px 12px;font-family:Arial,sans-serif;font-size:16px;min-height:46px;color:#2B2620;';
+  var LBL_CSS = 'font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:' + INK + ';display:block;margin-bottom:3px;';
+  var BTN_BLUE = 'background:' + BLUE + ';color:#fff;border-color:' + BLUE + ';';
+
+  function options(values, current, first){
+    var o = first.map(function(p){ return '<option value="' + esc(p[0]) + '"' + (p[0] === current ? ' selected' : '') + '>' + esc(p[1]) + '</option>'; });
+    values.forEach(function(v){ o.push('<option value="' + esc(v) + '"' + (v === current ? ' selected' : '') + '>' + esc(v) + '</option>'); });
+    return o.join('');
+  }
+  function openSearch(){
+    Lite.addStyles && Lite.addStyles();
+    Lite.useSaved(NEEDED.filter(function(n){ return !Lite.liveAt[n]; }));
+    Lite.need(NEEDED);
+    var modal = Lite.openModal('<div id="rsRoot"></div>');
+    modal.style.color = '#2B2620';
+    var root = modal.querySelector('#rsRoot');
+    var result = null;
+
+    function counts(){
+      var n = 0, cats = 0;
+      CATS.forEach(function(c){ var k = c[1].filter(function(id){ return ST.checked[id] && !BYID[id].always; }).length; if(k){ n += k; cats++; } });
+      return n ? n + ' item' + (n !== 1 ? 's' : '') + ' checked from ' + cats + ' categor' + (cats !== 1 ? 'ies' : 'y') + '.' : 'Nothing checked yet. Tag # is always included.';
+    }
+    function draw(){
+      var locs = distinct(list('cows'), 'lot'), grps = distinct(list('cows'), 'cow_group');
+      var stats = distinct(list('cows').map(function(c){ return { s: c.status || 'Active' }; }), 's').filter(function(s){ return s !== 'Active'; });
+      var catHtml = CATS.map(function(c){
+        return '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
+          '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
+          c[1].map(function(id, i){
+            var x = BYID[id];
+            return '<label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;min-height:30px;border-top:1px solid #cfe0ee;cursor:pointer;' + (i % 2 ? 'background:#E6F1FB;' : '') + '">' +
+              '<input type="checkbox" data-rs-id="' + id + '"' + ((ST.checked[id] || x.always) ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + esc(x.label) + '</label>';
+          }).join('') + '</div>';
+      }).join('');
+      var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];
+      root.innerHTML =
+        '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Report Search</span>' +
+          '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
+        '<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Check the data you want, pick your filters and dates, then run. It only reads your records.</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">' + catHtml + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;">' +
+          '<div><label style="' + LBL_CSS + '">Location</label><select id="rsLoc" style="' + SEL_CSS + '">' + options(locs, ST.loc, [['', 'All locations']]) + '</select></div>' +
+          '<div><label style="' + LBL_CSS + '">Group</label><select id="rsGrp" style="' + SEL_CSS + '">' + options(grps, ST.grp, [['', 'All groups']]) + '</select></div>' +
+          '<div><label style="' + LBL_CSS + '">Status</label><select id="rsStatus" style="' + SEL_CSS + '">' + options(stats, ST.status, [['__active__', 'Active cows'], ['', 'All cows']]) + '</select></div>' +
+        '</div>' +
+        '<div style="margin-top:12px;background:#E8F1F9;border:2px solid ' + LINE + ';border-radius:8px;padding:10px;">' +
+          '<div style="' + LBL_CSS + 'margin-bottom:6px;">Dates</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' + quick.map(function(q){
+            return '<button type="button" data-rs-quick="' + q[0] + '" style="padding:9px 12px;border-radius:10px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;border:2px solid ' + LINE + ';' + (ST.quick === q[0] ? 'background:' + BLUE + ';color:#fff;' : 'background:#fff;color:' + INK + ';') + '">' + q[1] + '</button>';
+          }).join('') + '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">' +
+            '<div><label style="' + LBL_CSS + '">From</label><input type="date" id="rsFrom" value="' + esc(ST.from) + '" style="' + SEL_CSS + '"/></div>' +
+            '<div><label style="' + LBL_CSS + '">To</label><input type="date" id="rsTo" value="' + esc(ST.to) + '" style="' + SEL_CSS + '"/></div>' +
+            '<div><label style="' + LBL_CSS + '">Dates apply to</label><select id="rsDateField" style="' + SEL_CSS + '">' + DATE_CHOICES.map(function(d){ return '<option value="' + esc(d[0]) + '"' + (d[0] === ST.dateField ? ' selected' : '') + '>' + esc(d[1]) + '</option>'; }).join('') + '</select></div>' +
+          '</div>' +
+        '</div>' +
+        '<div id="rsSummary" style="font-family:Arial,sans-serif;font-size:13px;color:' + INK + ';margin:12px 0 8px;">' + esc(counts()) + '</div>' +
+        '<div style="display:flex;gap:8px;"><button class="btn btn-full" id="rsRun" style="flex:2;' + BTN_BLUE + '">Run Report</button><button class="btn btn-outline" id="rsClear" style="flex:1;">Clear</button></div>' +
+        '<div id="rsResults" style="margin-top:14px;"></div>' +
+        '<div class="modal-actions"><button class="btn btn-full" id="rsClose" style="' + BTN_BLUE + '">Close</button></div>';
+      wire();
+      if(ST.ran) showResult(false);
+    }
+    function showResult(scroll){
+      var box = root.querySelector('#rsResults');
+      result = buildResult();
+      if(result.error){ box.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#8B2E2E;">' + esc(result.error) + '</div>'; return; }
+      var total = 0;
+      var html = '<div style="font-family:Arial,sans-serif;font-size:13px;color:' + INK + ';margin-bottom:8px;">Tap a cow to open her card.</div>';
+      result.tables.forEach(function(t, i){
+        total += t.rows.length;
+        html += (result.tables.length > 1 || t.title !== 'Cows' ? '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + esc(t.title) + ' (' + t.rows.length + ')</div>' : '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + t.rows.length + ' cow' + (t.rows.length !== 1 ? 's' : '') + '</div>') + tableHtml(t, i);
+      });
+      html += '<div style="display:flex;gap:8px;margin-bottom:6px;"><button class="btn btn-outline" id="rsPrint" style="flex:1;">🖨️ Print</button><button class="btn btn-outline" id="rsText" style="flex:1;">✉️ Text</button></div>';
+      box.innerHTML = html;
+      box.querySelectorAll('[data-rs-tag]').forEach(function(tr){
+        tr.addEventListener('click', function(){ Lite.openCardPopup(tr.getAttribute('data-rs-tag'), openSearch, '← Back to Report Search'); });
+      });
+      box.querySelector('#rsPrint').addEventListener('click', function(){ if(!total){ Lite.toast('Nothing in this report yet'); return; } printResult(result, 'Report Search'); });
+      box.querySelector('#rsText').addEventListener('click', function(){ textResult(result, 'Report Search'); });
+      if(scroll) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function wire(){
+      root.querySelectorAll('.modal-top-close-btn, #rsClose').forEach(function(b){ b.addEventListener('click', Lite.closeModal); });
+      function updSummary(){ var s = root.querySelector('#rsSummary'); if(s) s.textContent = counts(); }
+      root.querySelectorAll('[data-rs-id]').forEach(function(cb){
+        cb.addEventListener('change', function(){ ST.checked[cb.getAttribute('data-rs-id')] = cb.checked; updSummary(); });
+      });
+      root.querySelectorAll('[data-rs-all]').forEach(function(a){
+        a.addEventListener('click', function(){
+          var cat = CATS.filter(function(c){ return c[0] === a.getAttribute('data-rs-all'); })[0];
+          var ids = cat[1].filter(function(id){ return !BYID[id].always; });
+          var on = !ids.every(function(id){ return ST.checked[id]; });
+          ids.forEach(function(id){ ST.checked[id] = on; });
+          draw();
+        });
+      });
+      root.querySelector('#rsLoc').addEventListener('change', function(e){ ST.loc = e.target.value; });
+      root.querySelector('#rsGrp').addEventListener('change', function(e){ ST.grp = e.target.value; });
+      root.querySelector('#rsStatus').addEventListener('change', function(e){ ST.status = e.target.value; });
+      root.querySelector('#rsDateField').addEventListener('change', function(e){ ST.dateField = e.target.value; });
+      root.querySelectorAll('[data-rs-quick]').forEach(function(b){
+        b.addEventListener('click', function(){
+          var q = b.getAttribute('data-rs-quick'); ST.quick = q;
+          if(q === 'today'){ ST.from = ST.to = todayIso(); }
+          else if(q === '7'){ ST.from = isoDaysAgo(7); ST.to = todayIso(); }
+          else if(q === '30'){ ST.from = isoDaysAgo(30); ST.to = todayIso(); }
+          else if(q === 'year'){ ST.from = new Date().getFullYear() + '-01-01'; ST.to = todayIso(); }
+          else if(q === 'all'){ ST.from = ''; ST.to = ''; }
+          draw();
+        });
+      });
+      function custom(){ ST.from = root.querySelector('#rsFrom').value; ST.to = root.querySelector('#rsTo').value; ST.quick = (ST.from || ST.to) ? 'custom' : 'all';
+        root.querySelectorAll('[data-rs-quick]').forEach(function(b){ var on = b.getAttribute('data-rs-quick') === ST.quick; b.style.background = on ? BLUE : '#fff'; b.style.color = on ? '#fff' : INK; }); }
+      root.querySelector('#rsFrom').addEventListener('change', custom);
+      root.querySelector('#rsTo').addEventListener('change', custom);
+      root.querySelector('#rsRun').addEventListener('click', function(){ ST.ran = true; showResult(true); });
+      root.querySelector('#rsClear').addEventListener('click', function(){ ST = fresh(); draw(); });
+    }
+    draw();
+    // refresh the lists from the database behind the window; redraw (checks and filters are kept)
+    var stale = NEEDED.filter(function(n){ return !Lite.liveAt[n] || Date.now() - Lite.liveAt[n] > 60000; });
+    if(stale.length) Lite.load(stale).then(function(){
+      if(document.body.contains(root) && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) draw();
+    });
+  }
+
+  // ---------- the Reports window (opened by the Reports tile) ----------
+  function openMenu(){
+    if(Lite.addStyles) Lite.addStyles();
+    var modal = Lite.openModal(
+      '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Reports</span>' +
+        '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
+      '<button type="button" id="rpAsk" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">💬 Ask Claude</div><div style="font-size:12px;margin-top:2px;">Ask a question in plain words. Saved Reports are here.</div></button>' +
+      '<button type="button" id="rpSearch" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:14px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">🔍 Report Search</div><div style="font-size:12px;margin-top:2px;">Check the data you want and get a table.</div></button>' +
+      '<div class="modal-actions"><button class="btn btn-full" id="rpClose" style="' + BTN_BLUE + '">Close</button></div>');
+    modal.querySelector('.modal-top-close-btn').addEventListener('click', Lite.closeModal);
+    modal.querySelector('#rpClose').addEventListener('click', Lite.closeModal);
+    modal.querySelector('#rpSearch').addEventListener('click', function(){ Lite.closeModal(); openSearch(); });
+    modal.querySelector('#rpAsk').addEventListener('click', function(){
+      Lite.closeModal();
+      if(!Lite.askClaude) Lite.toast('Opening Ask Claude…');
+      Lite.loadExtra('askclaude').then(function(){ if(!document.querySelector('.modal-backdrop')) Lite.askClaude.open(); })
+        .catch(function(){ Lite.toast('Ask Claude could not be loaded. Check your signal and try again.'); });
+    });
+  }
+
+  Lite.reportSearch = { open: openSearch };
+  Lite.reportsMenu = { open: openMenu };
+})();

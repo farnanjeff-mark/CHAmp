@@ -326,7 +326,7 @@
               dd = '<select data-rs-pick="' + id + '" style="' + SEL_CSS + 'margin:0 8px 8px;width:calc(100% - 16px);">' + options(choicesFor(x), cur, first) + '</select>';
             }
             return '<div style="border-top:1px solid #cfe0ee;' + (i % 2 ? 'background:#E6F1FB;' : '') + '"><label style="display:flex;align-items:center;gap:6px;font-family:Arial,sans-serif;font-size:12px;color:#2B2620;padding:6px 8px;min-height:30px;cursor:pointer;">' +
-              '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + esc(x.label) + '</label>' + dd + '</div>';
+              '<input type="checkbox" data-rs-id="' + id + '"' + (isOn ? ' checked' : '') + (x.always ? ' disabled' : '') + ' style="width:16px;height:16px;flex:0 0 16px;accent-color:' + BLUE + ';"/>' + '<span>' + esc(x.label) + '</span>' + ((x.kind === 'pick' || x.kind === 'status') ? '<svg width="16" height="16" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 16px;margin-left:auto;"><path d="M4 7L11 15L18 7Z" fill="#2E8B3D"/></svg>' : '') + '</label>' + dd + '</div>';
           }).join('') + '</div>';
       }).join('');
       var quick = [['today', 'Today'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['year', 'This year'], ['all', 'All dates'], ['custom', 'Custom']];

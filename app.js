@@ -181,4 +181,13 @@
     modalStack.push(backdrop);
     return backdrop.querySelector('.modal');
   };
+
+  // Coming back to the app after leaving it (swipe away, another app, locked phone): start fresh at Home
+  // with new numbers, like the old CHAmp did, instead of the phone handing back the old screen.
+  var leftAt = 0;
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState === 'hidden'){ leftAt = Date.now(); return; }
+    if(leftAt && Date.now() - leftAt > 1500){ leftAt = 0; location.reload(); }
+    else leftAt = 0;
+  });
 })();

@@ -535,7 +535,7 @@
   Lite.savedReports = {
     load: loadSavedReports,
     saveModal: saveReportModal,
-    listModal: function(){ return savedListModal(function(){}); },
+    listModal: function(){ return savedListModal(function(row){ askClaudeModal(row); }); },
     starred: function(){ return savedReports.filter(function(r){ return r.starred && isMineRow(r); }); },
     find: function(id){ return savedReports.filter(function(r){ return r.id === id; })[0]; },
     setOnChange: function(fn){ onSavedChange = fn; }

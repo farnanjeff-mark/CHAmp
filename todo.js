@@ -49,7 +49,7 @@
       '<button class="btn btn-barn" id="addTodoBtn" style="padding:12px 18px;white-space:nowrap;flex-shrink:0;">Add</button></div>' +
       '<div id="todoListItems" style="max-height:50vh;overflow-y:auto;margin-top:14px;margin-bottom:14px;"></div>' +
       '<div id="todoEmptyState" class="empty hidden"></div>' +
-      '<div class="modal-actions"><button class="btn btn-barn btn-full" id="closeTodoListBtn">Close</button></div>');
+      '<div class="modal-actions"><button class="btn btn-profile-nav btn-full" id="closeTodoListBtn">Close</button></div>');
     function redraw(){
       var listEl = modal.querySelector('#todoListItems');
       var emptyEl = modal.querySelector('#todoEmptyState');

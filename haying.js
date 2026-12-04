@@ -165,7 +165,7 @@
         <button class="record-del" data-id="${h.id}">&times;</button>
         <button class="record-edit" data-id="${h.id}">&#9998;</button>
         <div class="record-date">${fmtDate(h.entry_date)}</div>
-        <div class="record-med">${escapeHtml(h.location)}${h.customer ? ' · <span style="color:#3F1D4D;">'+escapeHtml(h.customer)+'</span>' : ''}${h.billed_at ? ' · <span style="color:#455B3D;font-weight:700;">Billed</span>' : ''}</div>
+        <div class="record-med">${escapeHtml(h.location)}${h.customer ? ' · <span style="color:#0C447C;">'+escapeHtml(h.customer)+'</span>' : ''}${h.billed_at ? ' · <span style="color:#455B3D;font-weight:700;">Billed</span>' : ''}</div>
         <div class="record-reason">${[tasks.join(', '), h.total_bales!=null ? h.total_bales + ' bales' : null, h.acres!=null ? h.acres + ' acres' : null].filter(Boolean).join(' · ')}</div>
         ${h.notes ? `<div class="record-notes">${escapeHtml(h.notes)}</div>` : ''}
       `;
@@ -326,7 +326,7 @@
     document.getElementById('printListOutput').innerHTML = `
       <div style="padding:32px;font-family:Arial,sans-serif;color:#2B2620;max-width:600px;margin:0 auto;">
         <div style="text-align:center;border-bottom:3px solid #2B2620;padding-bottom:16px;margin-bottom:20px;">
-          <div style="font-family:Arial,sans-serif;font-size:24px;font-weight:500;color:#3F1D4D;margin:0 0 6px;">${escapeHtml(bill.farm_name||'')}</div>
+          <div style="font-family:Arial,sans-serif;font-size:24px;font-weight:500;color:#0C447C;margin:0 0 6px;">${escapeHtml(bill.farm_name||'')}</div>
           ${hasSplitAddress ? `
             ${bill.address_street ? `<div style="font-family:Arial,sans-serif;font-size:18px;font-weight:400;color:#2B2620;">${escapeHtml(bill.address_street)}</div>` : ''}
             ${bill.address_city_state ? `<div style="font-family:Arial,sans-serif;font-size:18px;font-weight:400;color:#2B2620;">${escapeHtml(bill.address_city_state)}</div>` : ''}
@@ -563,7 +563,7 @@
       <div class="modal-title">Bill History</div>
       <div id="billHistoryList" style="max-height:60vh;overflow-y:auto;margin-bottom:14px;"></div>
       <div class="modal-actions">
-        <button class="btn btn-barn btn-full" id="closeBillHistoryBtn">Close</button>
+        <button class="btn btn-profile-nav btn-full" id="closeBillHistoryBtn">Close</button>
       </div>
     `);
     const listEl = modal.querySelector('#billHistoryList');
@@ -745,7 +745,7 @@
           <div class="pay-actions" style="display:none;gap:8px;margin-top:8px;">
             ${done ? '' : '<button class="btn pay-paid" style="flex:1;justify-content:center;background:#3C9142;color:#fff;border-color:#3C9142;">✓ Mark Paid</button>'}
             <button class="btn btn-outline pay-edit" style="flex:1;justify-content:center;">✎ Edit</button>
-            <button class="btn btn-barn pay-del" style="flex:1;justify-content:center;">Delete</button>
+            <button class="btn btn-danger pay-del" style="flex:1;justify-content:center;">Delete</button>
           </div>`;
         const acts = row.querySelector('.pay-actions');
         row.addEventListener('click', ev=>{

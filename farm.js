@@ -24,7 +24,7 @@
     Lite.addStyles();
     Lite.setSubtitle('Farm Operations');
     root.innerHTML = '<div class="view" id="farmOperationsView">' +
-      HOME_BTN + 'style="padding:14px 16px;font-size:16px;margin-bottom:24px;"><span style="font-size:26px;">🏠</span>&nbsp;&nbsp;Home</button>' +
+      HOME_BTN + 'style="margin-bottom:16px;">🏠 Home</button>' +
       '<div class="section-label">Haying &amp; Billing</div>' +
       '<button class="btn btn-nav-tool btn-full" id="homeHayingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">🌾</span>&nbsp;&nbsp;Haying</button>' +
       '<button class="btn btn-nav-tool btn-full" id="homeBillCustomerBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">🧾</span>&nbsp;&nbsp;Bill Customer</button>' +
@@ -32,10 +32,10 @@
       '<button class="btn btn-nav-tool btn-full" id="homeCustomAIBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">🧪</span>&nbsp;&nbsp;Custom AI</button>' +
       '<button class="btn btn-nav-tool btn-full" id="homeSaleSheetsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:12px;"><span style="font-size:20px;">📋</span>&nbsp;&nbsp;Sale Sheets</button>' +
       '<div class="section-label">Other Tools</div>' +
-      '<button class="btn btn-outline btn-full" id="homeEquipmentBtn" style="padding:11px 14px;font-size:14px;margin-bottom:8px;"><span style="font-size:18px;">🔧</span>&nbsp;&nbsp;Equipment Maintenance</button>' +
-      '<button class="btn btn-outline btn-full" id="homeFarmNotesBtn" style="padding:11px 14px;font-size:14px;margin-bottom:8px;"><span style="font-size:18px;">📝</span>&nbsp;&nbsp;Farm Notes</button>' +
-      '<button class="btn btn-outline btn-full" id="homePaymentsBtn" style="padding:11px 14px;font-size:14px;margin-bottom:8px;"><span style="font-size:18px;">💵</span>&nbsp;&nbsp;Payments</button>' +
-      '<button class="btn btn-outline btn-full" id="homeLoanCalcBtn" style="padding:11px 14px;font-size:14px;"><span style="font-size:18px;">💰</span>&nbsp;&nbsp;Loan Calculator</button>'
+      '<button class="btn btn-nav-tool btn-full" id="homeEquipmentBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">🔧</span>&nbsp;&nbsp;Equipment Maintenance</button>' +
+      '<button class="btn btn-nav-tool btn-full" id="homeFarmNotesBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">📝</span>&nbsp;&nbsp;Farm Notes</button>' +
+      '<button class="btn btn-nav-tool btn-full" id="homePaymentsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">💵</span>&nbsp;&nbsp;Payments</button>' +
+      '<button class="btn btn-nav-tool btn-full" id="homeLoanCalcBtn" style="padding:12px 14px;font-size:15px;margin-bottom:0;"><span style="font-size:20px;">💰</span>&nbsp;&nbsp;Loan Calculator</button>'
     '</div>';
     wireHome();
     document.getElementById('homeEquipmentBtn').addEventListener('click', function(){ Lite.show('equipment'); });

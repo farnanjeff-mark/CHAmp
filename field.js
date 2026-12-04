@@ -448,7 +448,7 @@
     Lite.ensureCowData();
   }
   var MENU_HTML = `<div class="view" id="utilitiesView">
-    <button class="btn btn-outline btn-full" id="utilitiesHomeBtn" style="padding:14px 16px;font-size:16px;margin-bottom:24px;"><span style="font-size:26px;">🏠</span>&nbsp;&nbsp;Home</button>
+    <button class="btn btn-outline btn-full" id="utilitiesHomeBtn" style="margin-bottom:16px;">🏠 Home</button>
 
     <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Data</div>
     <button class="btn btn-nav-tool btn-full" id="exportEverythingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">📦</span>&nbsp;&nbsp;Export</button>
@@ -532,7 +532,7 @@
     </div>
     <div style="display:flex;gap:8px;margin-bottom:20px;">
       <button class="btn btn-barn" id="vetPregSaveBtn" style="flex:1;">Save &amp; Next</button>
-      <button class="btn btn-outline" id="vetPregOpenBtn" style="flex:1;border-color:#3F1D4D;color:#3F1D4D;">Mark Open</button>
+      <button class="btn btn-outline" id="vetPregOpenBtn" style="flex:1;border-color:#0274BA;color:#0274BA;">Mark Open</button>
     </div>
     <div class="section-label" style="margin-top:0;">This Session</div>
     <div id="vetPregTallyList"></div>

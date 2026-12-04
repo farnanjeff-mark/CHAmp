@@ -397,7 +397,7 @@
       }
       if(btn){
         btn.querySelectorAll('span')[1].textContent = 'Listening';
-        btn.style.background = '#3F1D4D';
+        btn.style.background = '#8B2E2E';
       }
       var heard = false;
       rec.onresult = function(ev){

@@ -743,7 +743,7 @@
     return `
       <div style="padding:32px;font-family:Arial,sans-serif;color:#2B2620;max-width:600px;margin:0 auto;">
         <div style="text-align:center;border-bottom:3px solid #2B2620;padding-bottom:16px;margin-bottom:20px;">
-          <div style="font-family:Arial,sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#3F1D4D;margin:0 0 6px;">${escapeHtml(farmName)}</div>
+          <div style="font-family:Arial,sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#0C447C;margin:0 0 6px;">${escapeHtml(farmName)}</div>
           ${farmStreet ? `<div style="font-family:Arial,sans-serif;font-size:14px;color:#6b6350;">${escapeHtml(farmStreet)}</div>` : ''}
           ${(farmCityState||farmZip) ? `<div style="font-family:Arial,sans-serif;font-size:14px;color:#6b6350;">${escapeHtml(farmCityState)}${farmCityState&&farmZip?' ':''}${escapeHtml(farmZip)}</div>` : ''}
           <h2 style="margin:10px 0 0;font-weight:500;font-size:20px;color:#0C5A8E;text-transform:uppercase;letter-spacing:.05em;">Custom A.I. Service Bill</h2>
@@ -769,7 +769,7 @@
         <div style="display:flex;justify-content:space-between;font-size:13px;color:#6b6350;font-family:Arial,sans-serif;margin-bottom:10px;"><span>Drugs and supplies</span><span>$${Number(job.supplies_total).toFixed(2)}</span></div>
         <div style="display:flex;justify-content:space-between;align-items:center;border-top:3px solid #2B2620;padding-top:14px;">
           <span style="font-family:Arial,sans-serif;font-size:15px;text-transform:uppercase;letter-spacing:.05em;">Total due</span>
-          <span style="font-size:26px;font-weight:700;color:#3F1D4D;">$${Number(job.job_total).toFixed(2)}</span>
+          <span style="font-size:26px;font-weight:700;color:#0C447C;">$${Number(job.job_total).toFixed(2)}</span>
         </div>
       </div>
     `;

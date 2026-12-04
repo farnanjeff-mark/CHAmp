@@ -25,7 +25,7 @@
     '#equipmentDetailHomeBtn, #equipmentBackBtn{min-height:0 !important;height:43px;box-sizing:border-box;}' +
     '#equipmentBackBtn{white-space:nowrap;justify-content:center;padding-left:6px;padding-right:6px;letter-spacing:.02em;}' +
     '#equipmentSearchBox{flex:1;font-family:Arial,sans-serif;font-size:16px;color:#2B2620;background:#F7F2E6;border:2px solid #2B2620;border-radius:10px;padding:10px 12px;box-sizing:border-box;min-width:0;width:100%;}' +
-    '#liteFabEquip{position:fixed;bottom:24px;left:50%;transform:translateX(calc(-50% + (min(480px,100vw) - 40px)/2 - 26px));width:56px;height:56px;border-radius:50%;background:#3F1D4D;color:#EFE8D8;border:none;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;}';
+    '#liteFabEquip{position:fixed;bottom:24px;left:50%;transform:translateX(calc(-50% + (min(480px,100vw) - 40px)/2 - 26px));width:56px;height:56px;border-radius:50%;background:#2E8B3D;color:#EFE8D8;border:none;font-size:28px;line-height:1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;}';
   (function(){ var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); })();
 
   var haveList = false, loadFailed = false, changes = 0, current = null, searchText = '';

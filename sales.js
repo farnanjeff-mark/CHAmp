@@ -594,7 +594,8 @@
     Lite.addStyles(); S.addFormStyles();
     Lite.setSubtitle('Sale Sheets');
     root.innerHTML = `<div class="view" id="saleSheetsView">
-    <button class="btn btn-outline btn-full" id="saleSheetsHomeBtn" style="padding:14px 16px;font-size:16px;margin-bottom:16px;"><span style="font-size:26px;">🏠</span>&nbsp;&nbsp;Home</button>
+    <button class="btn btn-outline btn-full" id="saleSheetsHomeBtn" style="margin-bottom:16px;">🏠 Home</button>
+    <div class="modal-title" style="margin-bottom:14px;">Sale Sheets</div>
     <button class="btn btn-nav-tool btn-full" id="newSaleSheetBtn" style="padding:12px 14px;font-size:15px;margin-bottom:16px;"><span style="font-size:20px;">＋</span>&nbsp;&nbsp;New Sale Sheet</button>
     <div id="saleSheetsList"></div>
   </div>`;

@@ -151,7 +151,7 @@
         <div id="settingsMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;margin-bottom:8px;"></div>
         <div class="modal-actions">
           <button class="btn btn-nav-tool" id="settingsUnlockBtn" style="justify-content:center;">Unlock</button>
-          <button class="btn btn-barn" id="settingsCancelBtn">Cancel</button>
+          <button class="btn btn-outline" id="settingsCancelBtn">Cancel</button>
         </div>
       </div>
       <div id="settingsBody" class="hidden">
@@ -163,7 +163,7 @@
         <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Use the arrows to move a button up or down. The switch shows (on) or hides (off) it on Home. Utilities always stays on, since Settings is inside it. Same on every device.</div>
         <div id="menuSetMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;"></div>
         <div id="menuSetList"></div>
-        <div class="modal-actions"><button class="btn btn-barn btn-full" id="settingsCloseBtn">Close</button></div>
+        <div class="modal-actions"><button class="btn btn-profile-nav btn-full" id="settingsCloseBtn">Close</button></div>
       </div>
     `);
     var pwEl = modal.querySelector('#settingsPw'), emailEl = modal.querySelector('#settingsEmail'), msgEl = modal.querySelector('#settingsMsg'), goBtn = modal.querySelector('#settingsUnlockBtn');

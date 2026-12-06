@@ -394,6 +394,19 @@
         }
       });
     }
+    // ---- Summary boxes shown across the top of report pop-ups ----
+    function herdTotal(){ return D.cows.filter(isActiveStatus).length; }
+    function pctOfHerd(n){ const t = herdTotal(); return t ? Math.round(n/t*100)+'% of herd' : ''; }
+    function tilesHtml(tiles){
+      if(!tiles || !tiles.length) return '';
+      return `<div class="report-tiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:12px;">${tiles.map(t=>`<div style="background:#E6F1FB;border-radius:6px;padding:8px 6px;text-align:center;font-family:Arial,sans-serif;"><div style="font-size:12px;color:#5b6b7a;">${escapeHtml(String(t.label))}</div><div style="font-size:24px;font-weight:700;color:#0274BA;line-height:1.2;">${escapeHtml(String(t.value))}</div>${t.sub?`<div style="font-size:11px;color:#5b6b7a;">${escapeHtml(String(t.sub))}</div>`:''}</div>`).join('')}</div>`;
+    }
+    function allCowsTile(n){ return { label:'All Cows', value:n, sub:pctOfHerd(n) }; }
+    function ownerTiles(cows){
+      const counts = {};
+      cows.forEach(c=>{ const o = c.owner || 'Unassigned'; counts[o] = (counts[o]||0)+1; });
+      return [allCowsTile(cows.length)].concat(Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([o,n])=>({ label:o, value:n, sub:pctOfHerd(n) })));
+    }
     function headcountByOwnerModal(){
       const counts = {};
       D.cows.filter(isActiveStatus).forEach(c=>{
@@ -407,6 +420,7 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Every active cow, grouped and counted by owner.</div>
+        ${tilesHtml(ownerTiles(D.cows.filter(isActiveStatus)))}
         <div style="overflow-x:auto;margin-bottom:16px;">
           <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;">
             <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th><th style="text-align:right;padding:9px 8px;font-size:12px;">Head</th></tr></thead>
@@ -438,6 +452,7 @@
             <option value="30">1 Month</option>
           </select>
         </div>
+        <div id="todaysActivityTiles"></div>
         <div id="todaysActivityCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;"></div>
         <div id="todaysActivityTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="todaysActivityResults" style="margin-bottom:14px;"></div>
@@ -504,6 +519,9 @@
         const tableEl = modal.querySelector('#todaysActivityTable');
         const resultsEl = modal.querySelector('#todaysActivityResults');
         countEl.textContent = `${entries.length} entr${entries.length!==1?'ies':'y'} matched`;
+        const byType = {};
+        entries.forEach(e=>{ byType[e.type] = (byType[e.type]||0)+1; });
+        modal.querySelector('#todaysActivityTiles').innerHTML = tilesHtml([{ label:'Entries', value:entries.length }].concat(Object.entries(byType).sort((x,y)=>y[1]-x[1]).map(([t,n])=>({ label:t, value:n }))));
         if(entries.length === 0){
           tableEl.innerHTML = '';
           resultsEl.innerHTML = '<p class="empty">No activity in this timeframe.</p>';
@@ -580,7 +598,11 @@
           : daysUntil;
         return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.cow.number)}</td><td style="padding:9px 8px;font-size:14px;">${fmtDateShort(e.breeding.expected_due_date)}</td><td style="padding:9px 8px;font-size:14px;">${daysUntilHtml}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(bredToText(e.breeding))}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(e.breeding.pregnancy_method||'')}</td></tr>`;
       }).join('');
-      reportCardModal('Due Soon (Next 14 Days)', entries.map(e=>e.cow), ['Cow #','Due Date','Days Until','Bred To','Method'], rows, dueSoonModal, 'Active, bred cows due to calve within 14 days, based on each cow\'s expected due date.');
+      reportCardModal('Due Soon (Next 14 Days)', entries.map(e=>e.cow), ['Cow #','Due Date','Days Until','Bred To','Method'], rows, dueSoonModal, 'Active, bred cows due to calve within 14 days, based on each cow\'s expected due date.', (()=>{
+        const wk = entries.filter(e=>Math.round((e.dueDate - today)/86400000) <= 7).length;
+        const m = k => entries.filter(e=>e.breeding.pregnancy_method===k).length;
+        return [allCowsTile(entries.length), { label:'Due This Week', value:wk }, { label:'AI', value:m('AI') }, { label:'BB', value:m('BB') }, { label:'ET', value:m('ET') }];
+      })());
     }
     function calvedSinceEntries(){
       if(!hss() || !hss().calved_since_date) return [];
@@ -631,6 +653,7 @@
           </div>
           <button class="btn btn-barn" id="calvedSinceUpdateBtn" style="padding:12px 18px;white-space:nowrap;flex-shrink:0;">Update</button>
         </div>
+        <div id="calvedSinceTiles"></div>
         <div id="calvedSinceCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin:10px 0;"></div>
         <div id="calvedSinceTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="calvedSinceResults" style="margin-bottom:14px;"></div>
@@ -643,13 +666,17 @@
         const countEl = modal.querySelector('#calvedSinceCount');
         const tableEl = modal.querySelector('#calvedSinceTable');
         const resultsEl = modal.querySelector('#calvedSinceResults');
+        const tilesEl = modal.querySelector('#calvedSinceTiles');
         if(!hss() || !hss().calved_since_date){
+          tilesEl.innerHTML = '';
           countEl.textContent = 'Pick a date and tap Update to see results.';
           tableEl.innerHTML = '';
           resultsEl.innerHTML = '';
           return;
         }
         countEl.textContent = `${entries.length} cow${entries.length!==1?'s':''} matched`;
+        const sx = k => entries.filter(e=>e.calving.calf_sex===k).length;
+        tilesEl.innerHTML = tilesHtml([allCowsTile(entries.length), { label:'Bulls', value:sx('B') }, { label:'Heifers', value:sx('H') }]);
         if(entries.length === 0){
           tableEl.innerHTML = '';
           resultsEl.innerHTML = '<p class="empty">No calvings recorded since that date.</p>';
@@ -682,7 +709,7 @@
         const bredTo = latest ? bredToText(latest) : '';
         return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(c.number)}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(c.owner||'')}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(bredTo)}</td></tr>`;
       }).join('');
-      reportCardModal('Calved Cows', list, ['Cow #','Owner','Bred To'], rows, calvedReportModal, 'Active cows currently marked Calved, with the sire from their most recent breeding record.');
+      reportCardModal('Calved Cows', list, ['Cow #','Owner','Bred To'], rows, calvedReportModal, 'Active cows currently marked Calved, with the sire from their most recent breeding record.', ownerTiles(list));
     }
     function openCowsReportModal(){
       const entries = [];
@@ -700,6 +727,7 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Active cows whose most recent breeding record is marked Open.</div>
+        ${tilesHtml(ownerTiles(entries.map(e=>e.cow)))}
         <div id="openCowsCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${entries.length} cow${entries.length!==1?'s':''} matched</div>
         <div id="openCowsTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="openCowsList" style="margin-bottom:14px;"></div>
@@ -756,6 +784,7 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Cows marked In Heat right now, with the date and time they were marked. A cow drops off this list when she is bred.</div>
+        ${tilesHtml(ownerTiles(list.map(e=>e.cow)))}
         <div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${list.length} cow${list.length!==1?'s':''} in heat</div>
         <div id="heatReportTable" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div class="modal-actions">
@@ -779,13 +808,14 @@
       modal.querySelector('#heatShowCardsBtn').addEventListener('click', ()=>{ closeModal(); Lite.show('cattle', { filter: 'heat:1' }); });
       addReportOutputRow(modal, 'In Heat Report', '#heatReportTable');
     }
-    function reportCardModal(title, cowList, headerCells, rowsHtml, reopenFn, note){
+    function reportCardModal(title, cowList, headerCells, rowsHtml, reopenFn, note, tiles){
       const modal = openModal(`
         <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
           <span>${title}</span>
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         ${note ? `<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">${escapeHtml(note)}</div>` : ''}
+        ${tilesHtml(tiles)}
         <div id="reportCardCount" style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">${cowList.length} cow${cowList.length!==1?'s':''} matched</div>
         <div id="reportTableWrap" style="overflow-x:auto;margin-bottom:14px;"></div>
         <div id="reportCardList" style="margin-bottom:14px;"></div>

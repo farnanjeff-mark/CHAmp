@@ -122,9 +122,11 @@
   }
   function isClaudeRow(r){ return r.report_type === 'claude_answer' || r.report_type === 'claude_question'; }
   function isSearchRow(r){ return r.report_type === 'report_search'; }
-  function isMineRow(r){ return isClaudeRow(r) || isSearchRow(r); }
+  function isPdfRow(r){ return r.report_type === 'pdf'; }
+  function isMineRow(r){ return isClaudeRow(r) || isSearchRow(r) || isPdfRow(r); }
   function savedSub(r, showFolder){
     var st = r.settings || {}, fol = savedFolders.filter(function(f){ return f.id === r.folder_id; })[0];
+    if(isPdfRow(r)) return (showFolder && fol ? '📁 ' + escapeHtml(fol.name) + ' — ' : '') + '📄 PDF' + (st.saved_on ? ' from ' + escapeHtml(fmtDateShort(st.saved_on)) : '') + (st.summary ? ' — ' + escapeHtml(st.summary) : '');
     if(isSearchRow(r)) return (showFolder && fol ? '📁 ' + escapeHtml(fol.name) + ' — ' : '') + '🔍 Report Search' + (st.saved_on ? ' from ' + escapeHtml(fmtDateShort(st.saved_on)) : '') + (st.summary ? ' — ' + escapeHtml(st.summary) : '');
     return (showFolder && fol ? '📁 ' + escapeHtml(fol.name) + ' — ' : '') +
       (r.report_type === 'claude_answer' ? '💬 Answer' + (st.saved_on ? ' from ' + escapeHtml(fmtDateShort(st.saved_on)) : '') + ' — ' : '💬 Question — ') +
@@ -200,6 +202,34 @@
       if(onSavedChange) onSavedChange();
       return true;
     }catch(e){ showToast('Could not save — try again'); return false; }
+  }
+
+  // A saved PDF report: Claude sends the finished PDF into Saved Reports (report_type 'pdf', the file kept in settings.pdf_base64).
+  // Tapping it shows the PDF with its colors. "Open PDF" opens it in its own tab (print or save from there).
+  function pdfBlobUrl(b64){
+    var bin = atob(b64), n = bin.length, bytes = new Uint8Array(n);
+    for(var i = 0; i < n; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  }
+  function openPdfViewer(row){
+    var st = row.settings || {};
+    if(!st.pdf_base64){ showToast('This PDF is empty'); return; }
+    var url;
+    try{ url = pdfBlobUrl(st.pdf_base64); }catch(e){ showToast('Could not open this PDF'); return; }
+    var wide = document.body.classList.contains('lite-wide');
+    var modal = openModal(
+      '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>📄 ' + escapeHtml(row.name) + '</span>' +
+        '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
+      (st.saved_on ? '<div style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin-bottom:10px;">Saved ' + escapeHtml(fmtDateShort(st.saved_on)) + (st.summary ? ' — ' + escapeHtml(st.summary) : '') + '</div>' : '') +
+      '<iframe src="' + url + '" title="' + escapeHtml(row.name) + '" style="width:100%;height:' + (wide ? '75vh' : '60vh') + ';border:2px solid #2E88C4;border-radius:8px;background:#fff;margin-bottom:12px;"></iframe>' +
+      '<div class="modal-actions"><button class="btn btn-nav-tool btn-full" id="pdfOpenBtn" style="justify-content:center;">Open PDF</button></div>' +
+      '<div class="modal-actions"><button class="btn btn-outline btn-full" id="pdfCloseBtn">Close</button></div>');
+    modal.querySelector('#pdfOpenBtn').addEventListener('click', function(){
+      var w = null; try{ w = window.open(url, '_blank'); }catch(e){}
+      if(!w) showToast('Your browser blocked the PDF. Allow pop-ups for this page and try again.');
+    });
+    modal.querySelector('#pdfCloseBtn').addEventListener('click', closeModal);
+    modal.querySelector('.modal-top-close-btn').addEventListener('click', closeModal);
   }
 
   function newFolderModal(after){
@@ -333,7 +363,8 @@
       var act = t.getAttribute('data-act'), id = t.getAttribute('data-id');
       if(act === 'toggle'){ if(foldersOpen.has(id)) foldersOpen.delete(id); else foldersOpen.add(id); render(); }
       else if(act === 'open'){ var r = savedReports.filter(function(x){ return x.id === id; })[0];
-        if(r && isSearchRow(r)){ closeModal(); Lite.loadExtra('reportsearch').then(function(){ Lite.reportSearch.openSaved(r); }).catch(function(){ showToast('Could not open it. Check your signal and try again.'); }); }
+        if(r && isPdfRow(r)){ closeModal(); openPdfViewer(r); }
+        else if(r && isSearchRow(r)){ closeModal(); Lite.loadExtra('reportsearch').then(function(){ Lite.reportSearch.openSaved(r); }).catch(function(){ showToast('Could not open it. Check your signal and try again.'); }); }
         else if(r){ closeModal(); onOpen(r); } }
       else if(act === 'star') toggleStar(id, render);
       else if(act === 'editreport') editSavedModal(id, render);
@@ -346,6 +377,7 @@
   }
 
   function askClaudeModal(startRow){
+    if(startRow && isPdfRow(startRow)){ Lite.addStyles(); openPdfViewer(startRow); return; }
     Lite.addStyles(); S.addFormStyles();
     var getPass = function(){ try{ return localStorage.getItem(PASS_KEY) || ''; }catch(e){ return ''; } };
     var setPass = function(v){ try{ if(v) localStorage.setItem(PASS_KEY, v); else localStorage.removeItem(PASS_KEY); }catch(e){} };

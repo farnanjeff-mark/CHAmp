@@ -557,7 +557,7 @@
       starBox.innerHTML = '<div style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:' + INK + ';margin:0 0 6px;">★ Starred</div>' +
         '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;margin-bottom:14px;overflow:hidden;">' + list.map(function(r, i){
           var st = r.settings || {};
-          return '<div data-rp-star="' + esc(r.id) + '" style="cursor:pointer;padding:10px 12px;font-family:Arial,sans-serif;' + (i ? 'border-top:1px solid #cfe0ee;' : '') + '"><div style="font-weight:700;font-size:15px;color:' + INK + ';">' + esc(r.name) + '</div><div style="font-size:12px;color:#6b6350;">' + (r.report_type === 'report_search' ? '🔍 Report Search' + (st.summary ? ' — ' + esc(st.summary) : '') : '💬 Ask Claude' + (st.question ? ' — ' + esc(st.question) : '')) + '</div></div>';
+          return '<div data-rp-star="' + esc(r.id) + '" style="cursor:pointer;padding:10px 12px;font-family:Arial,sans-serif;' + (i ? 'border-top:1px solid #cfe0ee;' : '') + '"><div style="font-weight:700;font-size:15px;color:' + INK + ';">' + esc(r.name) + '</div><div style="font-size:12px;color:#6b6350;">' + (r.report_type === 'pdf' ? '📄 PDF' + (st.summary ? ' — ' + esc(st.summary) : '') : r.report_type === 'report_search' ? '🔍 Report Search' + (st.summary ? ' — ' + esc(st.summary) : '') : '💬 Ask Claude' + (st.question ? ' — ' + esc(st.question) : '')) + '</div></div>';
         }).join('') + '</div>';
     }
     starBox.addEventListener('click', function(e){

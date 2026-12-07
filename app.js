@@ -46,7 +46,7 @@
   Lite.show = function(name, args){
     var wide = Lite.isWide();
     document.body.classList.toggle('lite-wide', wide);
-    document.body.classList.toggle('lite-white', !wide && (name === 'home' || name === 'cattle'));
+    document.body.classList.toggle('lite-white', !wide && (name === 'home' || name === 'cattle' || name === 'fieldcount'));
     if(!wide){
       if(left){ left = pane = null; root.innerHTML = ''; }
       return renderInto(name, args, root);

@@ -1153,6 +1153,7 @@
     function draw(){ herdTally = D.herd_tally; renderHerdTally(); }
     fieldCountHideSnapshot = null;
     openToolScreen(root, 'herdTallyView', HT_HTML, ['herd_tally','cows'], draw);
+    Lite.setSubtitle('Herd Tally');
     document.getElementById('herdTallyHomeBtn').addEventListener('click', function(){ Lite.show('home'); });
     document.getElementById('addHerdTallyLocationBtn').addEventListener('click', addHerdTallyLocationModal);
     document.getElementById('headcountByOwnerBtn').addEventListener('click', headcountByOwnerModal);

@@ -80,6 +80,16 @@
   body.lite-white #utilitiesView #vetPregCheckBtn,body.lite-white #utilitiesView #quickCalfWeightBtn,body.lite-white #utilitiesView #quickCowWeightBtn{border-top-color:#2E8B3D !important;color:#1f5e29 !important;}
   body.lite-white #utilitiesView .section-label{background:#0274BA !important;color:#fff !important;padding:8px 10px !important;font-size:14px !important;letter-spacing:.06em !important;margin:0 0 8px !important;border:0 !important;}
   body.lite-white #todaysActivityTimeframe{background-color:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;color:#0C447C !important;font-weight:700;font-size:22px !important;height:48px !important;min-height:48px !important;padding:0 36px 0 10px !important;box-sizing:border-box;width:100%;text-align:center;text-align-last:center;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' fill='none' stroke='%230C447C' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 12px center;}
+  body.lite-white #herdTallyView .modal-title{display:none !important;}
+  body.lite-white #herdTallyView .btn{background:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;font-weight:700;}
+  body.lite-white #herdTallyView #herdTallyPrintBtn,body.lite-white #herdTallyView #herdTallyTextBtn{border-top-color:#2E8B3D !important;color:#1f5e29 !important;}
+  body.lite-white #herdTallyView #addHerdTallyLocationBtn{background:#2E8B3D !important;color:#fff !important;border:0 !important;}
+  body.lite-white #herdTallyView .farm-tally-card{background:#E2E6EA !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:0 !important;margin-bottom:10px !important;overflow:hidden;}
+  body.lite-white #herdTallyView .farm-tally-name{background:#0274BA !important;color:#fff !important;padding:9px 44px 9px 10px !important;font-size:16px !important;margin:0 !important;border:0 !important;}
+  body.lite-white #herdTallyView .herd-tally-remove-btn{color:#fff !important;top:4px !important;right:6px !important;}
+  body.lite-white #herdTallyView .farm-tally-numbers{border:0 !important;margin:0 !important;padding:12px 0 !important;background:transparent !important;}
+  body.lite-white #herdTallyView .farm-tally-num{color:#0274BA !important;}
+  body.lite-white #herdTallyView .farm-tally-label{color:#555 !important;}
   #liteHeader{max-width:520px;margin:0 auto;padding:22px 28px 0;box-sizing:border-box;}
   #liteHeader:has(#liteSubtitle[style*="block"]){padding-bottom:4px;}
   body.printing-list #liteHeader{display:none !important;}
@@ -129,11 +139,11 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
   equipment: { file: 'equipment.js?v=3', screens: ['equipment'], data: ['equipment', 'equipment_maintenance'] }
 };</script>
 <script src="core.js?v=13"></script>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 <script src="home.js?v=31"></script>
 <script src="cows.js?v=23"></script>
 <script src="records.js?v=12"></script>
-<script src="reports.js?v=19"></script>
+<script src="reports.js?v=20"></script>
 <script>Lite.show('home');</script>
 <script>
   if('serviceWorker' in navigator){

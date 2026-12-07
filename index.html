@@ -109,6 +109,22 @@
   body.lite-white .modal.bk-look .bk-tx small{display:block;font-size:12px;font-weight:400;color:#555;margin-top:2px;}
   body.lite-white .modal.bk-look #bemEdit{flex-direction:row !important;justify-content:flex-start !important;gap:12px !important;text-align:left !important;padding:12px !important;border-top-color:#2E8B3D !important;color:#1f5e29 !important;margin-bottom:16px !important;}
   body.lite-white .modal.bk-look #bemEdit .bk-ic{font-size:30px;}
+  body.lite-white #utilitiesView .sq-grid{display:grid;gap:6px;margin-bottom:10px;}
+  body.lite-white #utilitiesView .sq-grid.sq4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  body.lite-white #utilitiesView .sq-grid.sq3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  body.lite-white #utilitiesView .sq-btn{aspect-ratio:1/1;display:flex !important;flex-direction:column;align-items:center !important;justify-content:center !important;gap:4px;padding:2px !important;margin:0 !important;text-align:center !important;font-size:11px !important;line-height:1.15;letter-spacing:0 !important;text-transform:none !important;white-space:normal !important;height:auto !important;min-width:0;min-height:0 !important;overflow:hidden;width:100%;}
+  body.lite-white #utilitiesView .sq-ic{font-size:24px !important;line-height:1;}
+  body.lite-white #utilitiesView .sq-tx{display:block;overflow-wrap:break-word;max-width:100%;}
+  body.lite-white #utilitiesView .sq3 .sq-ic{font-size:32px !important;}
+  body.lite-white #utilitiesView .sq3 .sq-btn{font-size:13px !important;padding:4px !important;}
+  body.lite-white #farmOperationsView .sq-grid{display:grid;gap:6px;margin-bottom:10px;}
+  body.lite-white #farmOperationsView .sq-grid.sq4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  body.lite-white #farmOperationsView .sq-grid.sq3{grid-template-columns:repeat(3,minmax(0,1fr));}
+  body.lite-white #farmOperationsView .sq-btn{aspect-ratio:1/1;display:flex !important;flex-direction:column;align-items:center !important;justify-content:center !important;gap:4px;padding:2px !important;margin:0 !important;text-align:center !important;font-size:11px !important;line-height:1.15;letter-spacing:0 !important;text-transform:none !important;white-space:normal !important;height:auto !important;min-width:0;min-height:0 !important;overflow:hidden;width:100%;}
+  body.lite-white #farmOperationsView .sq-ic{font-size:24px !important;line-height:1;}
+  body.lite-white #farmOperationsView .sq-tx{display:block;overflow-wrap:break-word;max-width:100%;}
+  body.lite-white #farmOperationsView .sq3 .sq-ic{font-size:32px !important;}
+  body.lite-white #farmOperationsView .sq3 .sq-btn{font-size:13px !important;padding:4px !important;}
   #liteHeader{max-width:520px;margin:0 auto;padding:22px 28px 0;box-sizing:border-box;}
   #liteHeader:has(#liteSubtitle[style*="block"]){padding-bottom:4px;}
   body.printing-list #liteHeader{display:none !important;}
@@ -139,9 +155,9 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
      downloads only that part. Everything else comes from the phone's saved copy. -->
 <!-- Extras: NOT loaded at startup. They load when first opened (and are quietly saved for no-signal use). -->
 <script>window.LITE_EXTRAS = {
-  farm: { file: 'farm.js?v=7', screens: ['farmOps', 'farmNotes'], data: ['farm_notes'] },
+  farm: { file: 'farm.js?v=8', screens: ['farmOps', 'farmNotes'], data: ['farm_notes'] },
   todo: { file: 'todo.js?v=2', screens: [] },
-  field: { file: 'field.js?v=6', screens: ['utilities', 'vetPreg', 'qcWeight', 'qcowWeight'], data: ['calf_weights'] },
+  field: { file: 'field.js?v=7', screens: ['utilities', 'vetPreg', 'qcWeight', 'qcowWeight'], data: ['calf_weights'] },
   bulk: { file: 'bulk.js?v=4', screens: [], data: ['locations', 'owners', 'cow_groups', 'medicines', 'med_reasons', 'bulls'] },
   lists: { file: 'lists.js?v=1', screens: ['manageBulls', 'manageMeds', 'manageLocations', 'manageOwners', 'manageGroups', 'manageReasons', 'recentlyDeleted'] },
   askclaude: { file: 'askclaude.js?v=9', screens: [] },

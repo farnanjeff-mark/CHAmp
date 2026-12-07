@@ -451,22 +451,28 @@
     <button class="btn btn-outline btn-full" id="utilitiesHomeBtn" style="margin-bottom:16px;">🏠 Home</button>
 
     <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Data</div>
-    <button class="btn btn-nav-tool btn-full" id="exportEverythingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">📦</span>&nbsp;&nbsp;Export</button>
-    <button class="btn btn-nav-tool btn-full" id="importDataBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">📥</span>&nbsp;&nbsp;Import</button>
-    <button class="btn btn-nav-tool btn-full" id="settingsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">⚙️</span>&nbsp;&nbsp;Settings</button>
-    <button class="btn btn-nav-tool btn-full" id="updateEpdBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">🧬</span>&nbsp;&nbsp;Update EPDs</button>
+    <div class="sq-grid sq4">
+      <button class="btn btn-nav-tool sq-btn" id="exportEverythingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📦</span><span class="sq-tx">Export</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="importDataBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📥</span><span class="sq-tx">Import</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="settingsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">⚙️</span><span class="sq-tx">Settings</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="updateEpdBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧬</span><span class="sq-tx">Update EPDs</span></button>
+    </div>
 
     <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Herd Tools</div>
-    <button class="btn btn-nav-tool btn-full" id="vetPregCheckBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">🩺</span>&nbsp;&nbsp;Vet Preg Check</button>
-    <button class="btn btn-nav-tool btn-full" id="quickCalfWeightBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span style="font-size:20px;">⚖️</span>&nbsp;&nbsp;Quick Calf Weight</button>
-    <button class="btn btn-nav-tool btn-full" id="quickCowWeightBtn" style="padding:12px 14px;font-size:15px;margin-bottom:12px;"><span style="font-size:20px;">⚖️</span>&nbsp;&nbsp;Quick Cow Weight</button>
+    <div class="sq-grid sq3">
+      <button class="btn btn-nav-tool sq-btn" id="vetPregCheckBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🩺</span><span class="sq-tx">Vet Preg Check</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="quickCalfWeightBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Calf Weight</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="quickCowWeightBtn" style="padding:12px 14px;font-size:15px;margin-bottom:12px;"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Cow Weight</span></button>
+    </div>
 
     <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Reference Lists</div>
+    <div class="sq-grid sq4">
+      <button class="btn btn-nav-tool sq-btn" id="manageBullsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">🐂</span><span class="sq-tx">Breed Lists</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageHayingFieldsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">🌾</span><span class="sq-tx">Haying Fields</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageMedsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">💊</span><span class="sq-tx">Meds</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageLocationsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">📍</span><span class="sq-tx">Locations</span></button>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-      <button class="btn" id="manageBullsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🐂</span>Breed Lists</button>
-      <button class="btn" id="manageHayingFieldsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🌾</span>Haying Fields</button>
-      <button class="btn" id="manageMedsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">💊</span>Meds</button>
-      <button class="btn" id="manageLocationsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">📍</span>Locations</button>
       <button class="btn" id="manageOwnersBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">👤</span>Owners</button>
       <button class="btn" id="manageBuyersBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🤝</span>Buyers</button>
       <button class="btn" id="manageGroupsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🐮</span>Groups</button>

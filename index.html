@@ -93,6 +93,14 @@
   body.lite-white #farmOperationsView .btn{background:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;font-weight:700;}
   body.lite-white #farmOperationsView #farmHomeBtn{justify-content:center;}
   body.lite-white #farmOperationsView .section-label{background:#0274BA !important;color:#fff !important;padding:8px 10px !important;font-size:14px !important;letter-spacing:.06em !important;margin:0 0 8px !important;border:0 !important;}
+  body.lite-white .modal.bk-look{background:#fff !important;border-top:0 !important;border-radius:0 !important;}
+  body.lite-white .modal.bk-look .modal-title{margin:-20px -18px 14px !important;padding:13px 18px !important;background:#0274BA !important;color:#fff !important;font-size:18px !important;}
+  body.lite-white .modal.bk-look .btn-nav-tool,body.lite-white .modal.bk-look #cancelBcp,body.lite-white .modal.bk-look #bcpSearch,body.lite-white .modal.bk-look #bcpFilter,body.lite-white .modal.bk-look #bcpNums{background-color:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;font-weight:700;}
+  body.lite-white .modal.bk-look #bcpSearch,body.lite-white .modal.bk-look #bcpFilter{height:48px !important;min-height:48px !important;padding:0 10px !important;box-sizing:border-box;}
+  body.lite-white .modal.bk-look #bcpNums{padding:10px !important;box-sizing:border-box;font-weight:400;}
+  body.lite-white .modal.bk-look .btn-nav-tool{text-align:left;}
+  body.lite-white .modal.bk-look #cancelBem{background:#0274BA !important;color:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white .modal.bk-look #nextBcp{background:#2E8B3D !important;color:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
   #liteHeader{max-width:520px;margin:0 auto;padding:22px 28px 0;box-sizing:border-box;}
   #liteHeader:has(#liteSubtitle[style*="block"]){padding-bottom:4px;}
   body.printing-list #liteHeader{display:none !important;}
@@ -126,7 +134,7 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
   farm: { file: 'farm.js?v=7', screens: ['farmOps', 'farmNotes'], data: ['farm_notes'] },
   todo: { file: 'todo.js?v=2', screens: [] },
   field: { file: 'field.js?v=6', screens: ['utilities', 'vetPreg', 'qcWeight', 'qcowWeight'], data: ['calf_weights'] },
-  bulk: { file: 'bulk.js?v=2', screens: [], data: ['locations', 'owners', 'cow_groups', 'medicines', 'med_reasons', 'bulls'] },
+  bulk: { file: 'bulk.js?v=3', screens: [], data: ['locations', 'owners', 'cow_groups', 'medicines', 'med_reasons', 'bulls'] },
   lists: { file: 'lists.js?v=1', screens: ['manageBulls', 'manageMeds', 'manageLocations', 'manageOwners', 'manageGroups', 'manageReasons', 'recentlyDeleted'] },
   askclaude: { file: 'askclaude.js?v=9', screens: [] },
   reportsearch: { file: 'reportsearch.js?v=13', screens: [], data: ['cows', 'calvings', 'breeding_records', 'treatments', 'weights', 'heat_log', 'general_notes', 'calf_treatments', 'calf_weights'] },

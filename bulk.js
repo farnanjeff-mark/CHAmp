@@ -91,6 +91,7 @@
         <button class="btn btn-outline btn-full" id="cancelBem">Cancel</button>
       </div>
     `);
+    try{ var bkBox = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(bkBox) bkBox.classList.add('bk-look'); }catch(e){}
     modal.querySelector('#cancelBem').addEventListener('click', closeModal);
     modal.querySelector('#bemEdit').addEventListener('click', ()=>{ closeModal(); bulkEditModal(); });
     modal.querySelector('#bemMed').addEventListener('click', ()=>{ closeModal(); bulkCowPickerModal('Bulk Log Med', bulkMedFormModal); });
@@ -119,6 +120,7 @@
         <button class="btn btn-barn" id="nextBcp">Next</button>
       </div>
     `);
+    try{ var bkBox2 = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(bkBox2) bkBox2.classList.add('bk-look'); }catch(e){}
     populateLocationGroupFilter('bcpFilterRow', 'bcpFilter');
     function hasChoice(){
       return !!(modal.querySelector('#bcpNums').value.trim() || modal.querySelector('#bcpSearch').value.trim() || modal.querySelector('#bcpFilter').value);

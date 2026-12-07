@@ -126,7 +126,7 @@
   var tileBox = greyBox;
   var numStyle = 'font-size:30px;font-weight:400;line-height:1;';
   var lblStyle = 'font-size:14px;font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.1;';
-  var keyStyle = 'background:#fff;color:#0C5A8E;border:2px solid #2E88C4;border-radius:10px;font-family:Arial,sans-serif;font-size:24px;font-weight:400;height:56px;padding:0;letter-spacing:.05em;cursor:pointer;';
+  var keyStyle = 'background:#fff;color:#0C5A8E;border:2px solid #2E88C4;border-radius:10px;font-family:Arial,sans-serif;font-size:28px;font-weight:400;height:70px;padding:0;letter-spacing:.05em;cursor:pointer;';
 
   function countTile(key, label, more){
     return '<div class="lite-tile" data-tile="' + key + '" role="button" style="' + boxFor(key) + (more || '') + '">' +
@@ -207,7 +207,7 @@
   function topRowHtml(){
     var lay = layout(), build = {}; TILE_DEFS.forEach(function(d){ build[d[0]] = d[2]; });
     return '<div id="liteProfile" role="button" style="' + tileBox + 'font-size:14px;font-weight:700;letter-spacing:.02em;"><span style="font-size:24px;line-height:1;">&#128046;</span>Profile</div>' +
-      lay.order.filter(function(k){ return lay.top.indexOf(k) !== -1; }).map(function(k){ return build[k](''); }).join('');
+      lay.order.filter(function(k){ return lay.top.indexOf(k) !== -1; }).map(function(k){ return build[k]('').split(navBox).join(greyBox); }).join('');
   }
   function topRowCols(){ return 'repeat(' + (1 + layout().top.length) + ',minmax(0,1fr))'; }
   // The More / Back arrows live inside the white "Farnan Cattle Company" box, like CHAmp on a phone (right end = More, left end = back to Main).
@@ -243,15 +243,15 @@
     '<div id="liteHome" style="font-family:Arial,sans-serif;position:relative;padding:0 14px;">' +
       '<style>#liteTiles.more .lite-tile{min-height:104px !important;gap:6px;}#liteTiles.more .lite-tile span:first-child{font-size:42px !important;line-height:1;}#liteTiles.more .lite-tile span:last-child{font-size:16px !important;}</style>' +
       '<div id="liteTopRow" style="display:grid;grid-template-columns:' + topRowCols() + ';gap:6px;margin:14px 0 12px;">' + topRowHtml() + '</div>' +
-      '<div id="litePad" style="position:relative;max-width:236px;margin:0 auto 18px;padding:12px 12px 6px;background:' + BLUE + ';border:2px solid #fff;border-radius:20px;">' +
+      '<div id="litePad" style="position:relative;max-width:280px;margin:0 auto 18px;padding:16px 16px 8px;background:' + BLUE + ';border:2px solid #fff;border-radius:20px;">' +
         '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:8px;">' +
-          '<div id="liteDisplay" style="grid-column:span 2;background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:0 4px;min-height:56px;box-sizing:border-box;font-size:26px;font-weight:700;color:#0C5A8E;text-align:center;display:flex;align-items:center;justify-content:center;">&nbsp;</div>' +
+          '<div id="liteDisplay" style="grid-column:span 2;background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:0 4px;min-height:70px;box-sizing:border-box;font-size:30px;font-weight:700;color:#0C5A8E;text-align:center;display:flex;align-items:center;justify-content:center;">&nbsp;</div>' +
           '<button type="button" id="liteBack" style="' + keyStyle + 'font-size:28px;">&#9003;</button>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;">' + digits +
           '<div id="liteAddCow" role="button" style="background:#2E8B3D;border:2px solid #fff;border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;"><span style="font-size:26px;font-weight:700;line-height:1;">+</span><span style="font-size:14px;font-weight:700;">Add Cow</span></div>' +
           '<button type="button" class="lite-digit" data-digit="0" style="' + keyStyle + '">0</button>' +
-          '<button type="button" id="liteGo" style="background:#2E8B3D;color:#fff;border:2px solid #fff;border-radius:10px;font-family:Arial,sans-serif;font-size:22px;height:56px;padding:0;letter-spacing:.05em;cursor:pointer;">Go</button>' +
+          '<button type="button" id="liteGo" style="background:#2E8B3D;color:#fff;border:2px solid #fff;border-radius:10px;font-family:Arial,sans-serif;font-size:26px;height:70px;padding:0;letter-spacing:.05em;cursor:pointer;">Go</button>' +
         '</div>' +
       '</div>' +
       '<div id="liteTiles">' + tilesHtml('main') + '</div>' +
@@ -395,15 +395,15 @@
       rec.interimResults = false;
       rec.maxAlternatives = 3;
       if(btn && VOICE_TILE_HTML === null) VOICE_TILE_HTML = btn.innerHTML;
-      var savedBg = btn ? btn.style.background : '';
+      var savedBg = btn ? btn.style.background : '', savedColor = btn ? btn.style.color : '';
       function reset(){
         voiceRec = null;
         var b = home.querySelector('[data-tile="voice"]');
-        if(b && VOICE_TILE_HTML !== null){ b.innerHTML = VOICE_TILE_HTML; b.style.background = savedBg; }
+        if(b && VOICE_TILE_HTML !== null){ b.innerHTML = VOICE_TILE_HTML; b.style.background = savedBg; b.style.color = savedColor; }
       }
       if(btn){
         btn.querySelectorAll('span')[1].textContent = 'Listening';
-        btn.style.background = '#8B2E2E';
+        btn.style.background = '#8B2E2E'; btn.style.color = '#fff';
       }
       var heard = false;
       rec.onresult = function(ev){

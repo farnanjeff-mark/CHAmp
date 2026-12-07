@@ -601,7 +601,7 @@
       reportCardModal('Due Soon (Next 14 Days)', entries.map(e=>e.cow), ['Cow #','Due Date','Days Until','Bred To','Method'], rows, dueSoonModal, 'Active, bred cows due to calve within 14 days, based on each cow\'s expected due date.', (()=>{
         const wk = entries.filter(e=>Math.round((e.dueDate - today)/86400000) <= 7).length;
         const m = k => entries.filter(e=>e.breeding.pregnancy_method===k).length;
-        return [allCowsTile(entries.length), { label:'Due This Week', value:wk }, { label:'AI', value:m('AI') }, { label:'BB', value:m('BB') }, { label:'ET', value:m('ET') }];
+        return [allCowsTile(entries.length), { label:'Due Soon', value:wk }, { label:'AI', value:m('AI') }, { label:'BB', value:m('BB') }, { label:'ET', value:m('ET') }];
       })());
     }
     function calvedSinceEntries(){

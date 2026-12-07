@@ -12,7 +12,7 @@
   function saveOfflineCache(){ Lite.saveCopy('cows'); }
   function renderList(){ document.dispatchEvent(new CustomEvent('lite:bulk')); }
   // Report pop-ups share one look: white page, blue title bar, grey summary boxes and heading strip with a blue bar on top,
-  // each cow on its own outlined line, Print outlined and a blue Close. It is applied after the pop-up draws (and again if it redraws).
+  // rows alternating white and light grey under a solid blue heading strip, Print outlined and a blue Close. It is applied after the pop-up draws (and again if it redraws).
   var RP_BLUE = '#0274BA', RP_LINE = '#D5D9DD', RP_GREY = '#F1F3F5';
   function reportLook(modal){
     var box = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal');
@@ -32,24 +32,12 @@
           var head = t.querySelector('thead tr'); if(!head) return;
           if(t.getAttribute('data-rp') === '1') return;
           t.setAttribute('data-rp', '1');
-          t.style.borderCollapse = 'separate'; t.style.borderSpacing = '0 5px';
-          head.style.background = RP_GREY; head.style.color = '#0C447C';
-          var ths = head.querySelectorAll('th');
-          ths.forEach(function(th, i){
-            th.style.background = RP_GREY; th.style.color = '#0C447C'; th.style.borderTop = '4px solid ' + RP_BLUE;
-            if(i === 0) th.style.borderBottomLeftRadius = '8px';
-            if(i === ths.length - 1) th.style.borderBottomRightRadius = '8px';
-          });
-          t.querySelectorAll('tbody tr').forEach(function(tr){
-            var bg = (tr.style.background || '').toLowerCase().replace(/\s/g, '');
-            if(!bg || bg.indexOf('#fff') === 0 || bg.indexOf('#e6f1fb') === 0) tr.style.background = '#fff';
-            var tds = tr.children;
-            for(var i = 0; i < tds.length; i++){
-              var td = tds[i]; if(td.colSpan > 1 && tds.length === 1){ td.style.border = '1px solid ' + RP_LINE; td.style.borderRadius = '8px'; continue; }
-              td.style.borderTop = td.style.borderBottom = '1px solid ' + RP_LINE;
-              if(i === 0){ td.style.borderLeft = '1px solid ' + RP_LINE; td.style.borderTopLeftRadius = td.style.borderBottomLeftRadius = '8px'; }
-              if(i === tds.length - 1){ td.style.borderRight = '1px solid ' + RP_LINE; td.style.borderTopRightRadius = td.style.borderBottomRightRadius = '8px'; }
-            }
+          t.style.borderCollapse = 'collapse'; t.style.borderSpacing = '0';
+          head.style.background = RP_BLUE; head.style.color = '#fff';
+          head.querySelectorAll('th').forEach(function(th){ th.style.background = RP_BLUE; th.style.color = '#fff'; th.style.border = '0'; });
+          t.querySelectorAll('tbody tr').forEach(function(tr, n){
+            tr.style.background = (n % 2 === 0) ? '#fff' : RP_GREY;
+            for(var i = 0; i < tr.children.length; i++){ var td = tr.children[i]; td.style.border = '0'; td.style.background = 'transparent'; }
           });
         });
         box.querySelectorAll('.modal-actions button').forEach(function(b){

@@ -399,7 +399,7 @@
     function pctOfHerd(n){ const t = herdTotal(); return t ? Math.round(n/t*100)+'% of herd' : ''; }
     function tilesHtml(tiles){
       if(!tiles || !tiles.length) return '';
-      return `<div class="report-tiles" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:12px;">${tiles.map(t=>`<div style="background:#E6F1FB;border-radius:6px;padding:8px 6px;text-align:center;font-family:Arial,sans-serif;"><div style="font-size:12px;color:#5b6b7a;">${escapeHtml(String(t.label))}</div><div style="font-size:24px;font-weight:700;color:#0274BA;line-height:1.2;">${escapeHtml(String(t.value))}</div>${t.sub?`<div style="font-size:11px;color:#5b6b7a;">${escapeHtml(String(t.sub))}</div>`:''}</div>`).join('')}</div>`;
+      return `<div class="report-tiles" style="display:grid;grid-template-columns:repeat(${tiles.length},minmax(0,1fr));gap:6px;margin-bottom:12px;">${tiles.map(t=>`<div style="background:#E6F1FB;border-radius:6px;padding:8px 3px;text-align:center;font-family:Arial,sans-serif;min-width:0;"><div style="font-size:11px;color:#5b6b7a;line-height:1.2;overflow-wrap:anywhere;">${escapeHtml(String(t.label))}</div><div style="font-size:22px;font-weight:700;color:#0274BA;line-height:1.2;">${escapeHtml(String(t.value))}</div>${t.sub?`<div style="font-size:10px;color:#5b6b7a;">${escapeHtml(String(t.sub))}</div>`:''}</div>`).join('')}</div>`;
     }
     function allCowsTile(n){ return { label:'All Cows', value:n, sub:pctOfHerd(n) }; }
     function ownerTiles(cows){

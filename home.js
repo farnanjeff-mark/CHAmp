@@ -117,18 +117,24 @@
 
   // ---------- look ----------
   var BLUE = 'linear-gradient(135deg,#2E88C4,#0C5A8E)';
-  var tileBox = 'background:' + BLUE + ';border:2px solid #fff;border-radius:10px;min-height:70px;padding:8px 2px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;cursor:pointer;min-width:0;';
+  var tileCommon = 'min-height:70px;padding:8px 2px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0;';
+  // Grey tile with a blue bar on top for lists and counts; solid blue for the buttons that open a screen.
+  var greyBox = 'background:#F1F3F5;border:0;border-top:4px solid #0274BA;border-radius:0;color:#0C447C;' + tileCommon;
+  var navBox = 'background:#0274BA;border:0;border-radius:6px;color:#fff;' + tileCommon;
+  var NAV_KEYS = ['bulk', 'askClaude', 'utilities', 'voice', 'vault', 'checkbook'];
+  function boxFor(key){ return NAV_KEYS.indexOf(key) !== -1 ? navBox : greyBox; }
+  var tileBox = greyBox;
   var numStyle = 'font-size:30px;font-weight:400;line-height:1;';
   var lblStyle = 'font-size:14px;font-weight:700;letter-spacing:.02em;text-align:center;line-height:1.1;';
-  var keyStyle = 'background:#fff;color:#0C5A8E;border:2px solid #2E88C4;border-radius:10px;font-family:Arial,sans-serif;font-size:28px;font-weight:400;height:70px;padding:0;letter-spacing:.05em;cursor:pointer;';
+  var keyStyle = 'background:#fff;color:#0C5A8E;border:2px solid #2E88C4;border-radius:10px;font-family:Arial,sans-serif;font-size:24px;font-weight:400;height:56px;padding:0;letter-spacing:.05em;cursor:pointer;';
 
   function countTile(key, label, more){
-    return '<div class="lite-tile" data-tile="' + key + '" role="button" style="' + tileBox + (more || '') + '">' +
+    return '<div class="lite-tile" data-tile="' + key + '" role="button" style="' + boxFor(key) + (more || '') + '">' +
       '<span id="n-' + key + '" style="' + numStyle + '">&ndash;</span>' +
       '<span id="l-' + key + '" style="' + lblStyle + '">' + label + '</span></div>';
   }
   function iconTile(key, icon, label, more){
-    return '<div class="lite-tile" data-tile="' + key + '" role="button" style="' + tileBox + (more || '') + '">' +
+    return '<div class="lite-tile" data-tile="' + key + '" role="button" style="' + boxFor(key) + (more || '') + '">' +
       '<span style="font-size:24px;line-height:1;">' + icon + '</span>' +
       '<span style="' + lblStyle + 'letter-spacing:normal;white-space:nowrap;">' + label + '</span></div>';
   }
@@ -207,7 +213,7 @@
   // The More / Back arrows live inside the white "Farnan Cattle Company" box, like CHAmp on a phone (right end = More, left end = back to Main).
   function tabSvg(dir){
     return '<svg viewBox="0 0 22 44" width="30" height="44" aria-hidden="true"><path d="' + (dir === 'r' ? 'M2 3 L19 22 L2 41 Z' : 'M20 3 L3 22 L20 41 Z') +
-      '" fill="#0C5A8E" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+      '" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
   }
   var nav = { more: null, back: null };
   function hdrArrow(id, dir, label){
@@ -236,16 +242,16 @@
     return '' +
     '<div id="liteHome" style="font-family:Arial,sans-serif;position:relative;padding:0 14px;">' +
       '<style>#liteTiles.more .lite-tile{min-height:104px !important;gap:6px;}#liteTiles.more .lite-tile span:first-child{font-size:42px !important;line-height:1;}#liteTiles.more .lite-tile span:last-child{font-size:16px !important;}</style>' +
-      '<div id="liteTopRow" style="display:grid;grid-template-columns:' + topRowCols() + ';gap:6px;margin:9px 0 12px;">' + topRowHtml() + '</div>' +
-      '<div id="litePad" style="position:relative;max-width:280px;margin:0 auto 18px;padding:16px 16px 8px;background:' + BLUE + ';border:2px solid #fff;border-radius:20px;">' +
+      '<div id="liteTopRow" style="display:grid;grid-template-columns:' + topRowCols() + ';gap:6px;margin:14px 0 12px;">' + topRowHtml() + '</div>' +
+      '<div id="litePad" style="position:relative;max-width:236px;margin:0 auto 18px;padding:12px 12px 6px;background:' + BLUE + ';border:2px solid #fff;border-radius:20px;">' +
         '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:8px;">' +
-          '<div id="liteDisplay" style="grid-column:span 2;background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:0 4px;min-height:70px;box-sizing:border-box;font-size:30px;font-weight:700;color:#0C5A8E;text-align:center;display:flex;align-items:center;justify-content:center;">&nbsp;</div>' +
+          '<div id="liteDisplay" style="grid-column:span 2;background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:0 4px;min-height:56px;box-sizing:border-box;font-size:26px;font-weight:700;color:#0C5A8E;text-align:center;display:flex;align-items:center;justify-content:center;">&nbsp;</div>' +
           '<button type="button" id="liteBack" style="' + keyStyle + 'font-size:28px;">&#9003;</button>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:8px;">' + digits +
-          '<div id="liteAddCow" role="button" style="background:#3C9142;border:2px solid #fff;border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;"><span style="font-size:26px;font-weight:700;line-height:1;">+</span><span style="font-size:14px;font-weight:700;">Add Cow</span></div>' +
+          '<div id="liteAddCow" role="button" style="background:#2E8B3D;border:2px solid #fff;border-radius:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;"><span style="font-size:26px;font-weight:700;line-height:1;">+</span><span style="font-size:14px;font-weight:700;">Add Cow</span></div>' +
           '<button type="button" class="lite-digit" data-digit="0" style="' + keyStyle + '">0</button>' +
-          '<button type="button" id="liteGo" style="background:#3C9142;color:#fff;border:2px solid #fff;border-radius:10px;font-family:Arial,sans-serif;font-size:26px;height:70px;padding:0;letter-spacing:.05em;cursor:pointer;">Go</button>' +
+          '<button type="button" id="liteGo" style="background:#2E8B3D;color:#fff;border:2px solid #fff;border-radius:10px;font-family:Arial,sans-serif;font-size:22px;height:56px;padding:0;letter-spacing:.05em;cursor:pointer;">Go</button>' +
         '</div>' +
       '</div>' +
       '<div id="liteTiles">' + tilesHtml('main') + '</div>' +
@@ -365,7 +371,7 @@
         '<div style="font-family:Arial,sans-serif;font-size:16px;margin-bottom:14px;">' + (cmd.value ? 'Check' : 'Uncheck') + ' <b>' + m.label + '</b> for cow #' + H(cow.number) + '?</div>' +
         '<div class="modal-actions">' +
           '<button class="btn btn-outline" id="voiceMarkNo">No</button>' +
-          '<button class="btn" id="voiceMarkYes" style="background:#3C9142;color:#fff;border-color:#3C9142;">Yes</button>' +
+          '<button class="btn" id="voiceMarkYes" style="background:#2E8B3D;color:#fff;border-color:#3C9142;">Yes</button>' +
         '</div>');
       modal.querySelector('#voiceMarkNo').addEventListener('click', Lite.closeModal);
       modal.querySelector('#voiceMarkYes').addEventListener('click', function(){

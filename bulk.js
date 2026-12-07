@@ -82,11 +82,13 @@
     const modal = openModal(`
       <div class="modal-title">Bulk Entry</div>
       <div style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin-bottom:16px;">Choose what to do for a group of cows at once:</div>
-      <button class="btn btn-nav-tool btn-full" id="bemEdit" style="margin-bottom:10px;">🔧 Bulk Edit — Owner, Location, Group, Season</button>
-      <button class="btn btn-nav-tool btn-full" id="bemMed" style="margin-bottom:10px;">🐄 Med — log for a group</button>
-      <button class="btn btn-nav-tool btn-full" id="bemNote" style="margin-bottom:10px;">📝 Note — log for a group</button>
-      <button class="btn btn-nav-tool btn-full" id="bemBreeding" style="margin-bottom:10px;">🐂 Breeding — log for a group</button>
-      <button class="btn btn-nav-tool btn-full" id="bemTurnIn" style="margin-bottom:16px;">🐂 Turn Bull In — by location / group</button>
+      <div class="bk-grid">
+        <button class="btn btn-nav-tool btn-full bk-sq" id="bemMed" style="margin-bottom:10px;"><span class="bk-ic">🐄</span><span class="bk-tx"><b>Med</b><small>log for a group</small></span></button>
+        <button class="btn btn-nav-tool btn-full bk-sq" id="bemNote" style="margin-bottom:10px;"><span class="bk-ic">📝</span><span class="bk-tx"><b>Note</b><small>log for a group</small></span></button>
+        <button class="btn btn-nav-tool btn-full bk-sq" id="bemBreeding" style="margin-bottom:10px;"><span class="bk-ic">🐂</span><span class="bk-tx"><b>Breeding</b><small>log for a group</small></span></button>
+        <button class="btn btn-nav-tool btn-full bk-sq" id="bemTurnIn" style="margin-bottom:10px;"><span class="bk-ic">🐂</span><span class="bk-tx"><b>Turn Bull In</b><small>by location or group</small></span></button>
+      </div>
+      <button class="btn btn-nav-tool btn-full bk-sq" id="bemEdit" style="margin-bottom:16px;"><span class="bk-ic">🔧</span><span class="bk-tx"><b>Bulk Edit</b><small>Owner, Location, Group, Season</small></span></button>
       <div class="modal-actions">
         <button class="btn btn-outline btn-full" id="cancelBem">Cancel</button>
       </div>

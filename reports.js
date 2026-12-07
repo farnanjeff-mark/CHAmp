@@ -11,7 +11,62 @@
   var queuePendingWrite = Lite.queueWrite, makeLocalId = Lite.makeLocalId;
   function saveOfflineCache(){ Lite.saveCopy('cows'); }
   function renderList(){ document.dispatchEvent(new CustomEvent('lite:bulk')); }
-  function openModal(html){ return Lite.openModal(html); }
+  // Report pop-ups share one look: white page, blue title bar, grey summary boxes and heading strip with a blue bar on top,
+  // each cow on its own outlined line, Print outlined and a blue Close. It is applied after the pop-up draws (and again if it redraws).
+  var RP_BLUE = '#0274BA', RP_LINE = '#D5D9DD', RP_GREY = '#F1F3F5';
+  function reportLook(modal){
+    var box = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal');
+    if(!box) return;
+    var busy = false;
+    function apply(){
+      if(busy) return; busy = true;
+      try{
+        box.style.background = '#fff'; box.style.borderTop = '0';
+        var title = box.querySelector('.modal-title');
+        if(title){
+          title.style.cssText += ';margin:-20px -18px 14px;padding:13px 18px;background:' + RP_BLUE + ';color:#fff;font-size:18px;';
+          title.querySelectorAll('span').forEach(function(x){ x.style.color = '#fff'; });
+          var x = title.querySelector('.modal-top-close-btn'); if(x) x.style.color = '#fff';
+        }
+        box.querySelectorAll('table').forEach(function(t){
+          var head = t.querySelector('thead tr'); if(!head) return;
+          if(t.getAttribute('data-rp') === '1') return;
+          t.setAttribute('data-rp', '1');
+          t.style.borderCollapse = 'separate'; t.style.borderSpacing = '0 5px';
+          head.style.background = RP_GREY; head.style.color = '#0C447C';
+          var ths = head.querySelectorAll('th');
+          ths.forEach(function(th, i){
+            th.style.background = RP_GREY; th.style.color = '#0C447C'; th.style.borderTop = '4px solid ' + RP_BLUE;
+            if(i === 0) th.style.borderBottomLeftRadius = '8px';
+            if(i === ths.length - 1) th.style.borderBottomRightRadius = '8px';
+          });
+          t.querySelectorAll('tbody tr').forEach(function(tr){
+            var bg = (tr.style.background || '').toLowerCase().replace(/\s/g, '');
+            if(!bg || bg.indexOf('#fff') === 0 || bg.indexOf('#e6f1fb') === 0) tr.style.background = '#fff';
+            var tds = tr.children;
+            for(var i = 0; i < tds.length; i++){
+              var td = tds[i]; if(td.colSpan > 1 && tds.length === 1){ td.style.border = '1px solid ' + RP_LINE; td.style.borderRadius = '8px'; continue; }
+              td.style.borderTop = td.style.borderBottom = '1px solid ' + RP_LINE;
+              if(i === 0){ td.style.borderLeft = '1px solid ' + RP_LINE; td.style.borderTopLeftRadius = td.style.borderBottomLeftRadius = '8px'; }
+              if(i === tds.length - 1){ td.style.borderRight = '1px solid ' + RP_LINE; td.style.borderTopRightRadius = td.style.borderBottomRightRadius = '8px'; }
+            }
+          });
+        });
+        box.querySelectorAll('.modal-actions button').forEach(function(b){
+          var txt = (b.textContent || '').trim().toLowerCase();
+          if(txt === 'close'){ b.style.background = RP_BLUE; b.style.color = '#fff'; b.style.borderColor = RP_BLUE; }
+          else if(b.classList.contains('btn-outline')){ b.style.border = '1.5px solid #B8BEC4'; b.style.color = RP_BLUE; b.style.background = '#fff'; }
+        });
+      } finally { busy = false; }
+    }
+    apply();
+    try{ new MutationObserver(apply).observe(box, { childList: true, subtree: true }); }catch(e){}
+  }
+  function openModal(html){
+    var m = Lite.openModal(html);
+    try{ if(typeof html === 'string' && html.indexOf('modal-top-close-btn') >= 0 && html.indexOf('modal-title') >= 0 && m) reportLook(m); }catch(e){}
+    return m;
+  }
   function closeModal(){ Lite.closeModal(); }
   function escapeHtml(s){ return Lite.escapeHtml(s); }
   function daysAgo(iso){
@@ -399,7 +454,7 @@
     function pctOfHerd(n){ const t = herdTotal(); return t ? Math.round(n/t*100)+'% of herd' : ''; }
     function tilesHtml(tiles){
       if(!tiles || !tiles.length) return '';
-      return `<div class="report-tiles" style="display:grid;grid-template-columns:repeat(${tiles.length},minmax(0,1fr));gap:6px;margin-bottom:12px;">${tiles.map(t=>`<div style="background:#E6F1FB;border-radius:6px;padding:8px 3px;text-align:center;font-family:Arial,sans-serif;min-width:0;"><div style="font-size:11px;color:#5b6b7a;line-height:1.2;overflow-wrap:anywhere;">${escapeHtml(String(t.label))}</div><div style="font-size:22px;font-weight:700;color:#0274BA;line-height:1.2;">${escapeHtml(String(t.value))}</div>${t.sub?`<div style="font-size:10px;color:#5b6b7a;">${escapeHtml(String(t.sub))}</div>`:''}</div>`).join('')}</div>`;
+      return `<div class="report-tiles" style="display:grid;grid-template-columns:repeat(${tiles.length},minmax(0,1fr));gap:6px;margin-bottom:12px;">${tiles.map(t=>`<div style="background:#F1F3F5;border-top:4px solid #0274BA;border-radius:0 0 8px 8px;padding:6px 3px 8px;text-align:center;font-family:Arial,sans-serif;min-width:0;"><div style="font-size:11px;color:#5b6b7a;line-height:1.2;overflow-wrap:anywhere;">${escapeHtml(String(t.label))}</div><div style="font-size:22px;font-weight:700;color:#0274BA;line-height:1.2;">${escapeHtml(String(t.value))}</div>${t.sub?`<div style="font-size:10px;color:#5b6b7a;">${escapeHtml(String(t.sub))}</div>`:''}</div>`).join('')}</div>`;
     }
     function allCowsTile(n){ return { label:'All Cows', value:n, sub:pctOfHerd(n) }; }
     function ownerTiles(cows){
@@ -1045,7 +1100,7 @@
     var list = D.cows.filter(function(c){ return c.needs_entry; }).sort(function(a,b){ return Lite.cowNumCmp(a.number, b.number); });
     var td = 'padding:9px 8px;font-family:Arial,sans-serif;';
     var body = list.map(function(c,i){ return '<tr data-flag-open="' + escapeHtml(c.number) + '" style="background:' + (i%2===0?'#fff':'#E6F1FB') + ';cursor:pointer;"><td style="' + td + 'font-size:16px;color:#0C447C;"><b>#' + escapeHtml(c.number) + '</b></td><td style="' + td + 'font-size:14px;">' + escapeHtml(c.lot || '') + '</td><td style="' + td + 'font-size:15px;">' + escapeHtml(c.flag_note || '') + '</td></tr>'; }).join('');
-    var modal = Lite.openModal(
+    var modal = openModal(
       '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Flagged Cows</span>' +
         '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
       '<div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">' + list.length + ' flagged cow' + (list.length !== 1 ? 's' : '') + '. Tap a cow to open her card.</div>' +

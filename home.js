@@ -119,7 +119,7 @@
   var BLUE = 'linear-gradient(135deg,#2E88C4,#0C5A8E)';
   var tileCommon = 'min-height:70px;padding:8px 2px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;min-width:0;';
   // Grey tile with a blue bar on top for lists and counts; solid blue for the buttons that open a screen.
-  var greyBox = 'background:#F1F3F5;border:0;border-top:4px solid #0274BA;border-radius:0;color:#0C447C;' + tileCommon;
+  var greyBox = 'background:#E2E6EA;border:0;border-top:4px solid #0274BA;border-radius:0;color:#0C447C;' + tileCommon;
   var navBox = 'background:#0274BA;border:0;border-radius:6px;color:#fff;' + tileCommon;
   var NAV_KEYS = ['bulk', 'askClaude', 'utilities', 'voice', 'vault', 'checkbook'];
   function boxFor(key){ return NAV_KEYS.indexOf(key) !== -1 ? navBox : greyBox; }
@@ -199,7 +199,7 @@
       var span = isMore ? (row.length === 1 ? 2 : 1) : (row.length === 2 ? 2 : (row.length === 1 ? 4 : 1));
       var m = span > 1 ? 'grid-column:span ' + span + ';' : '';
       var last = i + per >= show.length;
-      out += '<div style="' + (isMore ? 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;' : (row.length === 3 ? ROW.replace('repeat(4', 'repeat(3') : ROW)) + (last ? '' : 'margin-bottom:6px;') + '">' + row.map(function(k){ return build[k](m); }).join('') + '</div>';
+      out += '<div style="' + (isMore ? 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;' : (row.length === 3 ? ROW.replace('repeat(4', 'repeat(3') : ROW)) + (last ? '' : 'margin-bottom:6px;') + '">' + row.map(function(k){ var t = build[k](m); return isMore ? t.split(navBox).join(greyBox) : t; }).join('') + '</div>';
     }
     return out;
   }

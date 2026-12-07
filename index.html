@@ -62,6 +62,19 @@
   body.lite-white #calvedSinceDateInput::-webkit-date-and-time-value{text-align:center;}
   body.lite-white #calvedSinceDateInput::-webkit-datetime-edit{display:inline-block;padding:0;}
   body.lite-white #calvedSinceUpdateBtn{background:#2E8B3D !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;color:#fff !important;height:48px;padding:0 18px !important;}
+  body.lite-white .modal.rp-menu{background:#fff !important;border-top:0 !important;border-radius:0 !important;}
+  body.lite-white .modal.rp-menu .modal-title{margin:-20px -18px 14px !important;padding:13px 18px !important;background:#0274BA !important;color:#fff !important;font-size:18px !important;}
+  body.lite-white .modal.rp-menu .modal-title span,body.lite-white .modal.rp-menu .modal-top-close-btn{color:#fff !important;}
+  body.lite-white .modal.rp-menu #rpAsk,body.lite-white .modal.rp-menu #rpSaved{background:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white .modal.rp-menu #rpAsk div:first-child,body.lite-white .modal.rp-menu #rpSaved div:first-child{color:#0C447C !important;}
+  body.lite-white .modal.rp-menu #rpAsk div + div,body.lite-white .modal.rp-menu #rpSaved div + div{color:#555 !important;}
+  body.lite-white .modal.rp-menu #rpStarred > div:nth-child(2){border:1px solid #cfd6dc !important;border-radius:0 !important;}
+  body.lite-white .modal.rp-menu #rpClose,body.lite-white .modal.rp-menu #srClose{background:#0274BA !important;color:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white .modal.rp-menu #srNewFolder,body.lite-white .modal.rp-menu #srManage{background:#2E8B3D !important;color:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white .modal.rp-menu .section-label{background:#0274BA !important;color:#fff !important;padding:7px 10px !important;font-size:12px !important;margin:0 0 8px !important;border:0 !important;}
+  body.lite-white .modal.rp-menu #srContent > div:has(> div > [data-act="toggle"]){border:1px solid #cfd6dc !important;border-radius:0 !important;}
+  body.lite-white .modal.rp-menu #srContent div:has(> [data-act="toggle"]){background:#E2E6EA !important;border-top:4px solid #0274BA !important;}
+  body.lite-white .modal.rp-menu #srContent .empty{color:#555;}
   #liteHeader{max-width:520px;margin:0 auto;padding:22px 28px 0;box-sizing:border-box;}
   #liteHeader:has(#liteSubtitle[style*="block"]){padding-bottom:4px;}
   body.printing-list #liteHeader{display:none !important;}
@@ -97,8 +110,8 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
   field: { file: 'field.js?v=6', screens: ['utilities', 'vetPreg', 'qcWeight', 'qcowWeight'], data: ['calf_weights'] },
   bulk: { file: 'bulk.js?v=2', screens: [], data: ['locations', 'owners', 'cow_groups', 'medicines', 'med_reasons', 'bulls'] },
   lists: { file: 'lists.js?v=1', screens: ['manageBulls', 'manageMeds', 'manageLocations', 'manageOwners', 'manageGroups', 'manageReasons', 'recentlyDeleted'] },
-  askclaude: { file: 'askclaude.js?v=8', screens: [] },
-  reportsearch: { file: 'reportsearch.js?v=12', screens: [], data: ['cows', 'calvings', 'breeding_records', 'treatments', 'weights', 'heat_log', 'general_notes', 'calf_treatments', 'calf_weights'] },
+  askclaude: { file: 'askclaude.js?v=9', screens: [] },
+  reportsearch: { file: 'reportsearch.js?v=13', screens: [], data: ['cows', 'calvings', 'breeding_records', 'treatments', 'weights', 'heat_log', 'general_notes', 'calf_treatments', 'calf_weights'] },
   tools: { file: 'tools.js?v=2', screens: ['importData'] },
   settings: { file: 'settings.js?v=3', screens: ['appInfo'] },
   customai: { file: 'customai.js?v=2', screens: ['customAI', 'manageCustomAI'], data: ['custom_ai_straws', 'custom_ai_supplies', 'custom_ai_settings', 'custom_ai_customers', 'custom_ai_jobs', 'custom_ai_job_straw_entries', 'custom_ai_job_supply_entries', 'haying_bill_settings'] },

@@ -326,6 +326,7 @@
       '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;"><button class="btn btn-nav-tool" id="srNewFolder">+ New Folder</button><button class="btn btn-nav-tool" id="srManage">&#9998; Manage</button></div>' +
       '<div id="srContent"></div>' +
       '<div class="modal-actions"><button class="btn btn-outline btn-full" id="srClose">Close</button></div>');
+    try{ var srBox = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(srBox) srBox.classList.add('rp-menu'); }catch(e){}
     var content = modal.querySelector('#srContent');
     function row(r, showFolder){
       return '<div style="' + SR_CSS.row + '">' +

@@ -1316,6 +1316,17 @@
     }
     if(!Lite.data.cows) emptyEl.innerHTML = 'Loading cattle…';
     document.getElementById('profileListHomeBtn').addEventListener('click', function(){ Lite.show('home'); });
+    if(document.body.classList.contains('lite-white')){
+      // phone look: search gets its own row with a clear (x); sort and filter sit side by side
+      var wrap = document.createElement('div'); wrap.id = 'profileSearchWrap';
+      profileSearchBox.parentNode.insertBefore(wrap, profileSearchBox); wrap.appendChild(profileSearchBox);
+      var clr = document.createElement('button'); clr.type = 'button'; clr.id = 'profileSearchClear'; clr.setAttribute('aria-label', 'Clear search'); clr.innerHTML = '&times;';
+      wrap.appendChild(clr);
+      var syncClr = function(){ clr.style.display = profileSearchBox.value ? 'block' : 'none'; };
+      clr.addEventListener('click', function(){ profileSearchBox.value = ''; listState.search = ''; syncClr(); renderProfileList(); profileSearchBox.focus(); });
+      profileSearchBox.addEventListener('input', syncClr); syncClr();
+      var frow = document.getElementById('profileLotFilterRow'); if(frow) frow.insertBefore(sortEl, filterEl);
+    }
     profileSearchBox.addEventListener('input', function(){ listState.search = profileSearchBox.value; renderProfileList(); });
     sortEl.addEventListener('change', function(){ listState.sort = sortEl.value; renderProfileList(); });
     filterEl.addEventListener('change', function(){ listState.filter = filterEl.value; renderProfileList(); });

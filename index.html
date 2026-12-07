@@ -14,10 +14,20 @@
 <style>
   html,body{margin:0;padding:0;background:#CBBFAE;font-family:Arial,sans-serif;color:#0C5A8E;}
   html,body{touch-action:manipulation;}
-  body.lite-home,html:has(body.lite-home){background:#fff !important;}
-  body.lite-home #liteHeader{padding:40px 0 0 !important;max-width:none !important;}
-  body.lite-home #liteHeader > div{background:#0274BA !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:14px 18px !important;}
-  body.lite-home #liteHeader p{color:#fff !important;}
+  body.lite-white,html:has(body.lite-white){background:#fff !important;}
+  body.lite-white #liteHeader{padding:40px 0 0 !important;max-width:none !important;}
+  body.lite-white #liteHeader > div{background:#0274BA !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:14px 18px !important;}
+  body.lite-white #liteHeader p{color:#fff !important;}
+  body.lite-white #profileListHomeBtn,body.lite-white #profilePrintListBtn{box-shadow:none !important;border-radius:0 !important;min-height:44px;}
+  body.lite-white #profileListHomeBtn{background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;color:#0C447C !important;}
+  body.lite-white #profilePrintListBtn{background:#fff !important;border:1.5px solid #B8BEC4 !important;border-radius:6px !important;color:#0274BA !important;}
+  body.lite-white #profileSearchBox,body.lite-white #profileSortBy,body.lite-white #profileLocationGroupFilter{background-color:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;height:44px;padding:0 12px !important;color:#0C447C !important;width:100%;min-width:0;box-sizing:border-box;}
+  body.lite-white #profileSearchBox{padding-right:40px !important;}
+  body.lite-white #profileSearchBox::placeholder{color:#44627F;}
+  body.lite-white #profileSearchWrap{position:relative;flex:1;min-width:0;}
+  body.lite-white #profileSearchClear{position:absolute;right:4px;top:4px;bottom:0;width:36px;border:0;background:transparent;color:#0274BA;font-size:22px;cursor:pointer;display:none;}
+  body.lite-white #profileLotFilterRow{gap:6px;}
+  body.lite-white #profileLotFilterRow > *{flex:1;min-width:0;}
   #liteHeader{max-width:520px;margin:0 auto;padding:22px 28px 0;box-sizing:border-box;}
   #liteHeader:has(#liteSubtitle[style*="block"]){padding-bottom:4px;}
   body.printing-list #liteHeader{display:none !important;}
@@ -67,9 +77,9 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
   equipment: { file: 'equipment.js?v=3', screens: ['equipment'], data: ['equipment', 'equipment_maintenance'] }
 };</script>
 <script src="core.js?v=13"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 <script src="home.js?v=31"></script>
-<script src="cows.js?v=21"></script>
+<script src="cows.js?v=22"></script>
 <script src="records.js?v=12"></script>
 <script src="reports.js?v=16"></script>
 <script>Lite.show('home');</script>

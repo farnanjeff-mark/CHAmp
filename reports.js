@@ -466,7 +466,6 @@
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
         <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Every active cow, grouped and counted by owner.</div>
-        ${tilesHtml(ownerTiles(D.cows.filter(isActiveStatus)))}
         <div style="overflow-x:auto;margin-bottom:16px;">
           <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;">
             <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th><th style="text-align:right;padding:9px 8px;font-size:12px;">Head</th></tr></thead>

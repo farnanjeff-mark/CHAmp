@@ -454,31 +454,31 @@
     <div class="sq-grid sq4">
       <button class="btn btn-nav-tool sq-btn" id="exportEverythingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📦</span><span class="sq-tx">Export</span></button>
       <button class="btn btn-nav-tool sq-btn" id="importDataBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📥</span><span class="sq-tx">Import</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="settingsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">⚙️</span><span class="sq-tx">Settings</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="updateEpdBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧬</span><span class="sq-tx">Update EPDs</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="settingsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">⚙️</span><span class="sq-tx">Setup</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="updateEpdBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧬</span><span class="sq-tx">EPDs</span></button>
     </div>
 
     <div class="section-label">Herd Tools</div>
     <div class="sq-grid sq4">
-      <button class="btn btn-nav-tool sq-btn" id="vetPregCheckBtn"><span class="sq-ic">🩺</span><span class="sq-tx">Vet Preg Check</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="quickCalfWeightBtn"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Calf Weight</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="quickCowWeightBtn"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Cow Weight</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="recentlyDeletedBtn"><span class="sq-ic">🗑️</span><span class="sq-tx">Recently Deleted</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="vetPregCheckBtn"><span class="sq-ic">🩺</span><span class="sq-tx">Preg Check</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="quickCalfWeightBtn"><span class="sq-ic">⚖️</span><span class="sq-tx">Calf Weight</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="quickCowWeightBtn"><span class="sq-ic">⚖️</span><span class="sq-tx">Cow Weight</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="recentlyDeletedBtn"><span class="sq-ic">🗑️</span><span class="sq-tx">Deleted</span></button>
     </div>
 
     <div class="section-label">Lists and Help</div>
     <div class="sq-grid sq4">
-      <button class="btn btn-nav-tool sq-btn" id="manageBullsBtn"><span class="sq-ic">🐂</span><span class="sq-tx">Breed Lists</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="manageHayingFieldsBtn"><span class="sq-ic">🌾</span><span class="sq-tx">Haying Fields</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageBullsBtn"><span class="sq-ic">🐂</span><span class="sq-tx">Breeds</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageHayingFieldsBtn"><span class="sq-ic">🌾</span><span class="sq-tx">Fields</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageMedsBtn"><span class="sq-ic">💊</span><span class="sq-tx">Meds</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="manageLocationsBtn"><span class="sq-ic">📍</span><span class="sq-tx">Locations</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageLocationsBtn"><span class="sq-ic">📍</span><span class="sq-tx">Location</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageOwnersBtn"><span class="sq-ic">👤</span><span class="sq-tx">Owners</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageBuyersBtn"><span class="sq-ic">🤝</span><span class="sq-tx">Buyers</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageGroupsBtn"><span class="sq-ic">🐮</span><span class="sq-tx">Groups</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageReasonsBtn"><span class="sq-ic">📋</span><span class="sq-tx">Reasons</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageCustomAIBtn"><span class="sq-ic">🧪</span><span class="sq-tx">Custom AI</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="textListEntryBtn"><span class="sq-ic">✉️</span><span class="sq-tx">Text a List</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="appInfoBtn"><span class="sq-ic">📄</span><span class="sq-tx">App Info</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="textListEntryBtn"><span class="sq-ic">✉️</span><span class="sq-tx">Text List</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="appInfoBtn"><span class="sq-ic">📄</span><span class="sq-tx">Info</span></button>
       <button class="btn btn-nav-tool sq-btn" id="utilitiesHomeTileBtn"><span class="sq-ic">🏠</span><span class="sq-tx">Home</span></button>
     </div>
   </div>

@@ -450,7 +450,7 @@
   var MENU_HTML = `<div class="view" id="utilitiesView">
     <button class="btn btn-outline btn-full" id="utilitiesHomeBtn" style="margin-bottom:16px;">🏠 Home</button>
 
-    <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Data</div>
+    <div class="section-label">Data</div>
     <div class="sq-grid sq4">
       <button class="btn btn-nav-tool sq-btn" id="exportEverythingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📦</span><span class="sq-tx">Export</span></button>
       <button class="btn btn-nav-tool sq-btn" id="importDataBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📥</span><span class="sq-tx">Import</span></button>
@@ -458,34 +458,29 @@
       <button class="btn btn-nav-tool sq-btn" id="updateEpdBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧬</span><span class="sq-tx">Update EPDs</span></button>
     </div>
 
-    <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Herd Tools</div>
-    <div class="sq-grid sq3">
-      <button class="btn btn-nav-tool sq-btn" id="vetPregCheckBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🩺</span><span class="sq-tx">Vet Preg Check</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="quickCalfWeightBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Calf Weight</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="quickCowWeightBtn" style="padding:12px 14px;font-size:15px;margin-bottom:12px;"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Cow Weight</span></button>
-    </div>
-
-    <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Reference Lists</div>
+    <div class="section-label">Herd Tools</div>
     <div class="sq-grid sq4">
-      <button class="btn btn-nav-tool sq-btn" id="manageBullsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">🐂</span><span class="sq-tx">Breed Lists</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="manageHayingFieldsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">🌾</span><span class="sq-tx">Haying Fields</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="manageMedsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">💊</span><span class="sq-tx">Meds</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="manageLocationsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span class="sq-ic">📍</span><span class="sq-tx">Locations</span></button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-      <button class="btn" id="manageOwnersBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">👤</span>Owners</button>
-      <button class="btn" id="manageBuyersBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🤝</span>Buyers</button>
-      <button class="btn" id="manageGroupsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🐮</span>Groups</button>
-      <button class="btn" id="manageReasonsBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">📋</span>Reasons</button>
-      <button class="btn" id="manageCustomAIBtn" style="background:#fff;border:1.5px solid #2E88C4;color:#0C5A8E;display:flex;align-items:center;gap:8px;text-align:left;padding:10px 10px;font-size:12px;"><span style="font-size:20px;">🧪</span>Custom AI</button>
+      <button class="btn btn-nav-tool sq-btn" id="vetPregCheckBtn"><span class="sq-ic">🩺</span><span class="sq-tx">Vet Preg Check</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="quickCalfWeightBtn"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Calf Weight</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="quickCowWeightBtn"><span class="sq-ic">⚖️</span><span class="sq-tx">Quick Cow Weight</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="recentlyDeletedBtn"><span class="sq-ic">🗑️</span><span class="sq-tx">Recently Deleted</span></button>
     </div>
 
-    <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Records</div>
-    <button class="btn btn-outline btn-full" id="recentlyDeletedBtn" style="text-align:left;display:flex;align-items:center;gap:10px;padding:11px 14px;font-size:14px;margin-bottom:12px;"><span style="font-size:18px;">🗑️</span>Recently Deleted</button>
-
-    <div class="section-label" style="font-size:22px;letter-spacing:.02em;">Help</div>
-    <button class="btn btn-outline btn-full" id="textListEntryBtn" style="padding:11px 14px;font-size:14px;margin-bottom:8px;"><span style="font-size:18px;">✉️</span>&nbsp;&nbsp;Text a List</button>
-    <button class="btn btn-outline btn-full" id="appInfoBtn" style="padding:11px 14px;font-size:14px;"><span style="font-size:18px;">📄</span>&nbsp;&nbsp;App Info / Handoff Guide</button>
+    <div class="section-label">Lists and Help</div>
+    <div class="sq-grid sq4">
+      <button class="btn btn-nav-tool sq-btn" id="manageBullsBtn"><span class="sq-ic">🐂</span><span class="sq-tx">Breed Lists</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageHayingFieldsBtn"><span class="sq-ic">🌾</span><span class="sq-tx">Haying Fields</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageMedsBtn"><span class="sq-ic">💊</span><span class="sq-tx">Meds</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageLocationsBtn"><span class="sq-ic">📍</span><span class="sq-tx">Locations</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageOwnersBtn"><span class="sq-ic">👤</span><span class="sq-tx">Owners</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageBuyersBtn"><span class="sq-ic">🤝</span><span class="sq-tx">Buyers</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageGroupsBtn"><span class="sq-ic">🐮</span><span class="sq-tx">Groups</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageReasonsBtn"><span class="sq-ic">📋</span><span class="sq-tx">Reasons</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="manageCustomAIBtn"><span class="sq-ic">🧪</span><span class="sq-tx">Custom AI</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="textListEntryBtn"><span class="sq-ic">✉️</span><span class="sq-tx">Text a List</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="appInfoBtn"><span class="sq-ic">📄</span><span class="sq-tx">App Info</span></button>
+      <button class="btn btn-nav-tool sq-btn" id="utilitiesHomeTileBtn"><span class="sq-ic">🏠</span><span class="sq-tx">Home</span></button>
+    </div>
   </div>
 `;
   // parts that open a pop-up are fetched when tapped
@@ -500,6 +495,7 @@
     Lite.setSubtitle('Utilities');
     root.innerHTML = MENU_HTML;
     home('utilitiesHomeBtn');
+    home('utilitiesHomeTileBtn');
     var on = function(id, run){ el(id).addEventListener('click', run); };
     [['vetPregCheckBtn','vetPreg'],['quickCalfWeightBtn','qcWeight'],['quickCowWeightBtn','qcowWeight'],['importDataBtn','importData'],
      ['manageBullsBtn','manageBulls'],['manageMedsBtn','manageMeds'],['manageLocationsBtn','manageLocations'],['manageOwnersBtn','manageOwners'],

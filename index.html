@@ -46,15 +46,17 @@
   body.lite-white #fieldCountView #fieldCountList{gap:6px !important;}
   body.lite-white #fieldCountView .fc-head{background:#0274BA !important;border:0 !important;border-radius:0 !important;margin:0 !important;color:#fff !important;}
   body.lite-white #fieldCountView .fc-head span{color:#fff !important;}
-  body.lite-white #fieldCountView .fc-row{background:#fff !important;border:1px solid #cfd6dc !important;border-radius:0 !important;padding:10px 12px !important;gap:12px !important;}
+  body.lite-white #fieldCountView .fc-row{background:#fff !important;border:2px solid #9aa5af !important;border-radius:0 !important;padding:10px 12px !important;gap:12px !important;}
   body.lite-white #fieldCountView .fc-row.fc-checked{background:#EAF3DE !important;border-color:#2E8B3D !important;}
+  body.lite-white #fieldCountView .fc-addrow:has(.hidden){display:none !important;}
+  body.lite-white #fieldCountView #fieldCountPrintBtn{margin-bottom:10px !important;}
   body.lite-white #fieldCountView .fc-row input{display:none !important;}
-  body.lite-white #fieldCountView .fc-num{font-size:17px !important;font-weight:700;color:#333 !important;}
+  body.lite-white #fieldCountView .fc-num{font-size:24px !important;font-weight:700;color:#333 !important;}
   body.lite-white #fieldCountView .fc-row.fc-checked .fc-num{color:#27500A !important;}
   body.lite-white #fieldCountView .fc-note{flex:1;color:#555 !important;}
   body.lite-white #fieldCountView .fc-row.fc-checked .fc-note{color:#2c6a34 !important;}
-  body.lite-white #fieldCountView .fc-box{order:-1;width:26px;height:26px;box-sizing:border-box;border:2px solid #0274BA;background:#fff;color:#fff;text-align:center;line-height:22px;font-size:17px;flex:none;}
-  body.lite-white #fieldCountView .fc-row.fc-checked .fc-box{background:#2E8B3D;border-color:#2E8B3D;line-height:22px;}
+  body.lite-white #fieldCountView .fc-box{order:-1;width:32px;height:32px;box-sizing:border-box;border:3px solid #0274BA;background:#fff;color:#fff;text-align:center;line-height:26px;font-size:22px;flex:none;}
+  body.lite-white #fieldCountView .fc-row.fc-checked .fc-box{background:#2E8B3D;border-color:#2E8B3D;line-height:26px;}
   #liteHeader{max-width:520px;margin:0 auto;padding:22px 28px 0;box-sizing:border-box;}
   #liteHeader:has(#liteSubtitle[style*="block"]){padding-bottom:4px;}
   body.printing-list #liteHeader{display:none !important;}
@@ -108,7 +110,7 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
 <script src="home.js?v=31"></script>
 <script src="cows.js?v=23"></script>
 <script src="records.js?v=12"></script>
-<script src="reports.js?v=17"></script>
+<script src="reports.js?v=18"></script>
 <script>Lite.show('home');</script>
 <script>
   if('serviceWorker' in navigator){

@@ -184,7 +184,7 @@
         row.style.cssText = `display:flex;align-items:center;gap:10px;background:${isChecked ? '#EAF3DE' : '#fff'};border:1px solid ${isChecked ? '#C0DD97' : '#ddd'};border-radius:10px;padding:10px 12px;cursor:pointer;`;
         row.innerHTML = `
           <input type="checkbox" ${isChecked ? 'checked' : ''} style="width:20px;height:20px;accent-color:${isChecked ? '#27500A' : '#0274BA'};pointer-events:none;">
-          <span class="fc-num" style="font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:${isChecked ? '#27500A' : '#333'};">#${escapeHtml(cow.number)}</span>
+          <span class="fc-num" style="font-family:Arial,sans-serif;font-size:16px;font-weight:700;color:${isChecked ? '#27500A' : '#333'};">${escapeHtml(cow.number)}</span>
           ${calf ? `<span class="fc-note" style="font-family:Arial,sans-serif;font-size:12px;color:${isChecked ? '#6b8f4a' : '#6b6350'};">— ${calfSexLabel(calf.calf_sex).charAt(0)} calf, born ${fmtDateShort(calf.calving_date)}</span>` : ''}
           <span class="fc-box">${isChecked ? '&#10003;' : ''}</span>
         `;

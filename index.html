@@ -91,6 +91,29 @@
   body.lite-white #app .view[id^="manage"] .cow-card button{font-size:26px !important;}
   body.lite-white #app #recentlyDeletedView .banner-note{font-size:15px !important;}
   body.lite-white #app #recentlyDeletedView table{font-size:15px !important;}
+  /* cow cards: new look (square, blue strip, owner colour bar, grey tiles, green when on) */
+  .card-ownbar{display:none;}
+  body.lite-white .cow-card-v2{border:2px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;margin-bottom:14px !important;}
+  body.lite-white .cow-card-v2 .card-head{background:#0274BA !important;}
+  body.lite-white .cow-card-v2 .card-ownbar{display:block;height:8px;}
+  body.lite-white .cow-card-v2 .card-ownbar.white{background:#fff !important;border-bottom:1px solid #B8C4CE;}
+  body.lite-white .cow-card-v2 .card-tagbox{background:transparent !important;color:#fff !important;text-shadow:none !important;border-radius:0 !important;font-size:26px !important;font-weight:500 !important;width:auto !important;min-width:0;padding:0;justify-content:flex-start !important;}
+  body.lite-white .cow-card-v2 .card-tagbox.long{font-size:18px !important;}
+  body.lite-white .cow-card-v2 .card-head .card-reg,body.lite-white .cow-card-v2 .card-head .card-reg.has,body.lite-white .cow-card-v2 .card-head .card-reg.none{background:transparent !important;color:#fff !important;border-radius:0 !important;box-shadow:none !important;font-weight:400 !important;font-size:14px !important;padding:0 6px;}
+  body.lite-white .cow-card-v2 .card-head .card-reg.has{box-shadow:inset 0 0 0 1.5px #fff !important;}
+  body.lite-white .cow-card-v2 .status-badge{border-radius:0 !important;}
+  body.lite-white .cow-card-v2 .card-head .card-tap{font-size:14px !important;font-weight:400 !important;}
+  body.lite-white .cow-card-v2 .card-body{background:#fff !important;}
+  body.lite-white .cow-card-v2 .flag-row{background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;color:#0C447C !important;height:46px !important;font-size:14px !important;font-weight:700 !important;}
+  body.lite-white .cow-card-v2 .flag-row .rc-check{border-radius:0 !important;}
+  body.lite-white .cow-card-v2 .flag-row:has(.rc-check:checked){background:#2E8B3D !important;border-top-color:#2E8B3D !important;color:#fff !important;}
+  body.lite-white .cow-card-v2 .card-info .ci-row{border-radius:0 !important;background:#fff !important;}
+  body.lite-white .cow-card-v2 .card-info .ci-row:nth-child(odd){background:#E2E6EA !important;}
+  body.lite-white .cow-card-v2 .card-info .ci-t{color:#44627F !important;font-weight:500 !important;}
+  body.lite-white .cow-card-v2 .card-btns{background:#fff !important;padding:0 12px 12px !important;}
+  body.lite-white .cow-card-v2 .profile-quick-add-btn{background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;padding:12px 0 !important;min-width:0;overflow:hidden;}
+  body.lite-white .cow-card-v2 .profile-quick-add-btn span{font-size:12px !important;font-weight:700 !important;color:#0C447C !important;letter-spacing:0;}
+  body.lite-white .cow-card-v2 .profile-quick-add-btn[data-type="calf"]{border-top-color:#2E8B3D !important;}
   body.lite-white #liteHeader{padding:40px 0 0 !important;max-width:none !important;}
   body.lite-white #liteHeader > div{background:#0274BA !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:14px 18px !important;}
   body.lite-white #liteHeader p{color:#fff !important;}
@@ -251,7 +274,7 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
 <script src="core.js?v=13"></script>
 <script src="app.js?v=18"></script>
 <script src="home.js?v=31"></script>
-<script src="cows.js?v=23"></script>
+<script src="cows.js?v=24"></script>
 <script src="records.js?v=12"></script>
 <script src="reports.js?v=21"></script>
 <script>Lite.show('home');</script>

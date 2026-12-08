@@ -10,11 +10,31 @@
 <meta name="apple-mobile-web-app-title" content="CHAmp">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#285D3C">
+<meta name="theme-color" content="#0274BA">
 <style>
   html,body{margin:0;padding:0;background:#CBBFAE;font-family:Arial,sans-serif;color:#0C5A8E;}
   html,body{touch-action:manipulation;}
   body.lite-white,html:has(body.lite-white){background:#fff !important;}
+  /* every phone screen: new look. :where keeps these low so the per-screen looks above still win */
+  body.lite-white{--ink:#0C447C;--paper:#fff;--paper-raised:#EAF3FB;--line:#C5D9EC;--muted:#44627F;--muted2:#44627F;--muted3:#44627F;--barn:#A32D2D;--pasture:#2E8B3D;--tag:#2E88C4;}
+  body.lite-white :where(#app .view input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),#app .view select,#app .view textarea){background:#fff !important;border:1.5px solid #2E88C4 !important;border-radius:0 !important;color:#0C447C !important;box-shadow:none !important;}
+  body.lite-white :where(#app .view input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),#app .view select){min-height:44px;}
+  body.lite-white :where(#app .view .field label){color:#44627F !important;}
+  body.lite-white :where(#app .view .btn){border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white :where(#app .view .btn:not(.btn-pasture):not(.btn-barn):not(.btn-danger):not(.btn-profile-tool)){background:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;}
+  body.lite-white :where(#app .view .btn-pasture,#app .view .btn-barn,#app .view .btn-profile-tool){background:#2E8B3D !important;color:#fff !important;border:0 !important;}
+  body.lite-white :where(#app .view .btn-danger){background:#A32D2D !important;color:#fff !important;border:0 !important;}
+  body.lite-white :where(#app .view .section-label){background:transparent !important;color:#0274BA !important;font-size:16px !important;font-weight:500 !important;letter-spacing:.02em !important;text-transform:none !important;border:0 !important;border-bottom:2px solid #0274BA !important;padding:2px 0 3px !important;}
+  body.lite-white :where(#app .view .modal-title){color:#0274BA !important;font-size:20px !important;font-weight:500 !important;}
+  body.lite-white :where(#app .view .record,#app .view .cow-card,#app .view .banner-note){background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white :where(#app .view .banner){border-radius:0 !important;}
+  body.lite-white :where(#app .view .status-badge){border-radius:0 !important;}
+  body.lite-white #app [style*="color:#6b6350" i],body.lite-white #app [style*="color:#8a8163" i],body.lite-white #app [style*="color:#a08f6b" i]{color:#44627F !important;}
+  body.lite-white #app [style*="color:#2B2620" i]{color:#0C447C !important;}
+  body.lite-white #app [style*="color:#6F2E24" i]{color:#A32D2D !important;}
+  body.lite-white #app [style*="background:#F7F2E6" i],body.lite-white #app [style*="background:#EFE8D8" i]{background:#EAF3FB !important;}
+  body.lite-white #app [style*="solid #2B2620" i]{border-color:#2E88C4 !important;}
+  body.lite-white #app [style*="solid #c9bfa4" i]{border-color:#C5D9EC !important;}
   /* phone pop-ups: new look (white, square, blue). :where() keeps these low so the earlier pop-up looks still win */
   body.lite-white .modal-backdrop{--ink:#0C447C;--paper:#fff;--paper-raised:#EAF3FB;--line:#C5D9EC;--muted:#44627F;--muted2:#44627F;--muted3:#44627F;--barn:#A32D2D;--pasture:#2E8B3D;background:rgba(12,68,124,.35);}
   body.lite-white :where(.modal-backdrop .modal){background:#fff !important;border-top:4px solid #0274BA !important;border-radius:0 !important;color:#0C447C;}
@@ -34,6 +54,18 @@
   body.lite-white .modal-backdrop .modal [style*="background:#F7F2E6" i],body.lite-white .modal-backdrop .modal [style*="background:#EFE8D8" i]{background:#EAF3FB !important;}
   body.lite-white .modal-backdrop .modal [style*="solid #2B2620" i]{border-color:#2E88C4 !important;}
   body.lite-white .modal-backdrop .modal [style*="solid #c9bfa4" i]{border-color:#C5D9EC !important;}
+  /* no brown anywhere on the phone: recolour the shared colours, then the leftovers */
+  body.lite-white{--ink:#0C447C;--paper:#fff;--paper-raised:#EAF3FB;--line:#C5D9EC;--muted:#44627F;--muted2:#44627F;--muted3:#44627F;--barn:#A32D2D;--pasture:#2E8B3D;}
+  body.lite-white .banner-note,body.lite-white .banner-note *{color:#0C447C !important;}
+  body.lite-white .ci-e{color:#44627F !important;}
+  body.lite-white .card-reg.none{color:#44627F !important;}
+  body.lite-white #liteFabEquip{color:#fff !important;}
+  body.lite-white #app [style*="color:#6b6350" i],body.lite-white #app [style*="color:#8a8163" i],body.lite-white #app [style*="color:#a08f6b" i]{color:#44627F !important;}
+  body.lite-white #app [style*="color:#2B2620" i]{color:#0C447C !important;}
+  body.lite-white #app [style*="color:#6F2E24" i]{color:#A32D2D !important;}
+  body.lite-white #app [style*="background:#F7F2E6" i],body.lite-white #app [style*="background:#EFE8D8" i]{background:#EAF3FB !important;}
+  body.lite-white #app [style*="solid #2B2620" i]{border-color:#2E88C4 !important;}
+  body.lite-white #app [style*="solid #c9bfa4" i]{border-color:#C5D9EC !important;}
   body.lite-white #liteHeader{padding:40px 0 0 !important;max-width:none !important;}
   body.lite-white #liteHeader > div{background:#0274BA !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:14px 18px !important;}
   body.lite-white #liteHeader p{color:#fff !important;}

@@ -3,8 +3,8 @@
   "short_name": "CHAMP",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#EFE8D8",
-  "theme_color": "#3F1D4D",
+  "background_color": "#FFFFFF",
+  "theme_color": "#0274BA",
   "icons": [
     {
       "src": "icon-192.png",

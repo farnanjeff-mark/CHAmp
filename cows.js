@@ -8,7 +8,7 @@
 
   // ---- Lite connections (stand in for CHAmp's own globals) ----
   var cows = [], treatments = [], calvings = [], generalNotes = [], weights = [], breedingRecords = [], cowPhotos = [],
-      calfTreatments = [], calfWeights = [], locationsList = [], ownersList = [], groupsList = [], saleSheets = [], heatLog = [];
+      calfTreatments = [], calfWeights = [], locationsList = [], ownersList = [], groupsList = [], saleSheets = [];
   var currentProfileCow = null, profileReturnLabel = '← All Cattle', pendingProfileFilterOverride = null, lastFilteredProfileCows = [];
   var profileSearchBox = { value: '' };
   var HEADERS = Lite.HEADERS, api = Lite.api, queuePendingWrite = Lite.queueWrite, makeLocalId = Lite.makeLocalId;
@@ -21,7 +21,9 @@
     locationsList = d.locations || []; ownersList = d.owners || []; groupsList = d.cow_groups || [];
   }
   function saveOfflineCache(){ Lite.saveCopy('cows'); Lite.saveCopy('breeding_records'); }
-  function saveHeatLogCache(){}
+  // The In Heat list reads this same copy, so a new time shows right away.
+  function heatLogList(){ Lite.need(['heat_log']); return Lite.data.heat_log; }
+  function saveHeatLogCache(){ Lite.saveCopy('heat_log'); }
   // CHAmp refreshes badges on its home screen; Lite's home works its counts out fresh each time it opens.
   function updateFlaggedBadge(){} function updateCalvedBadge(){} function updateOpenBadge(){} function updatePregBtBadge(){}
   function updateSellBadge(){} function updateInHeatBadge(){ if(Lite.homeRefresh) Lite.homeRefresh(); } function updateSyncHoldBadge(){} function renderList(){}
@@ -700,13 +702,14 @@
     async function logHeatTick(num){
       const iso = new Date().toISOString();
       const tempId = makeLocalId('tmp');
-      heatLog.unshift({ id: tempId, cow_number: num, heated_at: iso });
+      heatLogList().unshift({ id: tempId, cow_number: num, heated_at: iso });
       saveHeatLogCache();
       const body = { cow_number: num, heated_at: iso };
       try{
         const rows = await api('/heat_log', { method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'return=representation'}), body: JSON.stringify(body) });
-        const idx = heatLog.findIndex(h=>h.id===tempId);
-        if(idx !== -1 && rows && rows[0]) heatLog[idx] = rows[0];
+        const list = heatLogList();
+        const idx = list.findIndex(h=>h.id===tempId);
+        if(idx !== -1 && rows && rows[0]) list[idx] = rows[0];
         saveHeatLogCache();
       }catch(e){
         if(e && e.isNetworkFailure){

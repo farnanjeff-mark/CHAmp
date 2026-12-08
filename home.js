@@ -255,7 +255,7 @@
         '</div>' +
       '</div>' +
       '<div id="liteTiles">' + tilesHtml('main') + '</div>' +
-      '<div id="liteStatus" style="margin-top:14px;text-align:center;font-size:12px;color:#0C5A8E;min-height:16px;"></div>' +
+      '<div id="liteStatus" style="margin-top:14px;text-align:center;font-size:18px;color:#0C5A8E;min-height:16px;"></div>' +
     '</div>';
   }
 

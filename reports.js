@@ -55,6 +55,30 @@
     try{ if(typeof html === 'string' && html.indexOf('modal-top-close-btn') >= 0 && html.indexOf('modal-title') >= 0 && m) reportLook(m); }catch(e){}
     return m;
   }
+  // Bigger, regular-weight writing inside the Calved, Due Soon, Flagged, Activity, In Heat and Open lists (phone and computer).
+  var BIG_CSS = 'body .modal.rp-big,body .modal.rp-big *{font-weight:400 !important;}' +
+    'body .modal.rp-big table th{font-size:14px !important;}' +
+    'body .modal.rp-big table td,body .modal.rp-big table td *{font-size:17px !important;}' +
+    'body .modal.rp-big table td.rp-num,body .modal.rp-big table td.rp-num *{font-size:19px !important;}' +
+    'body .modal.rp-big > div:not([class]):not([id]),body .modal.rp-big #reportCardCount,body .modal.rp-big #openCowsCount,body .modal.rp-big #todaysActivityCount,body .modal.rp-big .card-tap-hint{font-size:15px !important;}' +
+    'body.lite-white .modal.rp-big #todaysActivityTimeframe{font-weight:400 !important;}';
+  function bigText(modal){
+    var box = modal.classList.contains('modal') ? modal : modal.querySelector('.modal');
+    if(!box) return;
+    if(!document.getElementById('lite-rpbig-css')){
+      var st = document.createElement('style'); st.id = 'lite-rpbig-css'; st.textContent = BIG_CSS; document.head.appendChild(st);
+    }
+    box.classList.add('rp-big');
+    function markNumbers(){
+      box.querySelectorAll('table').forEach(function(t){
+        var col = -1;
+        t.querySelectorAll('thead th').forEach(function(th, i){ if(/^(cow|tag) #/i.test(th.textContent.trim())) col = i; });
+        if(col >= 0) t.querySelectorAll('tbody tr').forEach(function(tr){ if(tr.children[col]) tr.children[col].classList.add('rp-num'); });
+      });
+    }
+    markNumbers();
+    new MutationObserver(markNumbers).observe(box, { childList: true, subtree: true });
+  }
   function closeModal(){ Lite.closeModal(); }
   function escapeHtml(s){ return Lite.escapeHtml(s); }
   function daysAgo(iso){
@@ -505,6 +529,7 @@
           <button class="btn btn-barn btn-full" id="closeTodaysActivityBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
+      bigText(modal);
       function currentEntries(){
         const days = parseInt(modal.querySelector('#todaysActivityTimeframe').value, 10);
         const entries = [];
@@ -780,6 +805,7 @@
           <button class="btn btn-barn btn-full" id="closeOpenCowsBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
+      bigText(modal);
       const tableEl = modal.querySelector('#openCowsTable');
       const listEl = modal.querySelector('#openCowsList');
       if(entries.length === 0){
@@ -837,6 +863,7 @@
           <button class="btn btn-outline btn-full" id="closeHeatReportBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
+      bigText(modal);
       const tableEl = modal.querySelector('#heatReportTable');
       if(!list.length){
         tableEl.innerHTML = '<p class="empty">No cows are marked In Heat.</p>';
@@ -871,6 +898,7 @@
           <button class="btn btn-barn btn-full" id="closeReportBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button>
         </div>
       `);
+      bigText(modal);
       const tableEl = modal.querySelector('#reportTableWrap');
       const listEl = modal.querySelector('#reportCardList');
       if(cowList.length === 0){
@@ -1096,6 +1124,7 @@
       '<div style="font-family:Arial,sans-serif;font-size:13px;color:#0C447C;margin-bottom:10px;">' + list.length + ' flagged cow' + (list.length !== 1 ? 's' : '') + '. Tap a cow to open her card.</div>' +
       (list.length ? '<div id="flaggedTableWrap" style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#0274BA;color:#fff;"><th style="' + td + 'text-align:left;font-size:12px;">Tag #</th><th style="' + td + 'text-align:left;font-size:12px;">Location</th><th style="' + td + 'text-align:left;font-size:12px;">Note</th></tr></thead><tbody>' + body + '</tbody></table></div>' : '<p class="empty">No cows are flagged.</p>') +
       '<div class="modal-actions"><button class="btn btn-outline btn-full" id="closeFlaggedBtn" style="background:#0274BA;color:#fff;border-color:#0274BA;">Close</button></div>');
+    bigText(modal);
     modal.querySelector('.modal-top-close-btn').addEventListener('click', Lite.closeModal);
     modal.querySelector('#closeFlaggedBtn').addEventListener('click', Lite.closeModal);
     if(list.length) addReportOutputRow(modal, 'Flagged Cows', '#flaggedTableWrap');

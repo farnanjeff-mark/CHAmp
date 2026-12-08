@@ -141,20 +141,9 @@
 
   function openSettings(){
     Lite.need(['app_settings']);
-    var known = savedEmail();
     var modal = openModal(`
       <div class="modal-title">Settings</div>
-      <div id="settingsLock">
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:12px;">Enter your Vault password to open Settings.</div>
-        ${known ? '' : '<div class="field"><label>Sign-in email (asked once, kept on this phone only)</label><input type="email" id="settingsEmail" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"/></div>'}
-        <div class="field"><label>Password</label><input type="text" id="settingsPw" name="settings-code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" style="-webkit-text-security:disc;text-security:disc;" readonly onfocus="this.removeAttribute('readonly')"/></div>
-        <div id="settingsMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;margin-bottom:8px;"></div>
-        <div class="modal-actions">
-          <button class="btn btn-nav-tool" id="settingsUnlockBtn" style="justify-content:center;">Unlock</button>
-          <button class="btn btn-outline" id="settingsCancelBtn">Cancel</button>
-        </div>
-      </div>
-      <div id="settingsBody" class="hidden">
+      <div id="settingsBody">
         <label class="setting-row" for="showLaBreedingToggle">
           <span>Hide LA breeding activity<span class="setting-sub">On hides breedings of cows owned by LA from the Activity report and its count.</span></span>
           <span class="switch"><input type="checkbox" id="showLaBreedingToggle"/><span class="slider"></span></span>
@@ -166,39 +155,13 @@
         <div class="modal-actions"><button class="btn btn-profile-nav btn-full" id="settingsCloseBtn">Close</button></div>
       </div>
     `);
-    var pwEl = modal.querySelector('#settingsPw'), emailEl = modal.querySelector('#settingsEmail'), msgEl = modal.querySelector('#settingsMsg'), goBtn = modal.querySelector('#settingsUnlockBtn');
-    var working = false;
-    async function tryUnlock(){
-      if(working) return;
-      var pw = pwEl.value, email = known || (emailEl ? emailEl.value.trim() : '');
-      if(!email){ msgEl.textContent = 'Enter your sign-in email.'; return; }
-      if(!pw){ msgEl.textContent = 'Enter your Vault password.'; return; }
-      working = true; goBtn.disabled = true; goBtn.textContent = 'Checking…'; msgEl.textContent = '';
-      var result = 'error';
-      try{ result = await checkVaultPassword(email, pw); }catch(e){ result = 'error'; }
-      working = false; goBtn.disabled = false; goBtn.textContent = 'Unlock';
-      pwEl.value = '';
-      if(result === 'ok'){
-        if(!known){ try{ localStorage.setItem(EMAIL_KEY, email); }catch(e){} known = email; }
-        modal.querySelector('#settingsLock').classList.add('hidden');
-        modal.querySelector('#settingsBody').classList.remove('hidden');
-        var t = modal.querySelector('#showLaBreedingToggle');
-        t.checked = hideLaNow();
-        var redraw = wireHomeLayout(modal);
-        // pick up a change made on another device
-        Lite.load(['app_settings']).then(function(){ if(t.isConnected){ t.checked = hideLaNow(); redraw(); } }).catch(function(){});
-        t.addEventListener('change', function(e){ saveLaBreedingSetting(e.target.checked, t); });
-      } else {
-        msgEl.textContent = result === 'toomany' ? 'Too many tries. Wait a few minutes and try again.'
-          : result === 'wrong' ? 'That password or email is not right.'
-          : 'Could not check the password. Check your signal and try again.';
-      }
-    }
-    goBtn.addEventListener('click', tryUnlock);
-    pwEl.addEventListener('keydown', function(e){ if(e.key === 'Enter') tryUnlock(); });
-    modal.querySelector('#settingsCancelBtn').addEventListener('click', Lite.closeModal);
+    var t = modal.querySelector('#showLaBreedingToggle');
+    t.checked = hideLaNow();
+    var redraw = wireHomeLayout(modal);
+    // pick up a change made on another device
+    Lite.load(['app_settings']).then(function(){ if(t.isConnected){ t.checked = hideLaNow(); redraw(); } }).catch(function(){});
+    t.addEventListener('change', function(e){ saveLaBreedingSetting(e.target.checked, t); });
     modal.querySelector('#settingsCloseBtn').addEventListener('click', Lite.closeModal);
-    setTimeout(function(){ try{ (emailEl || pwEl).focus(); }catch(e){} }, 50);
   }
   Lite.settings = { open: openSettings };
 

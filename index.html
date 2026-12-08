@@ -15,6 +15,25 @@
   html,body{margin:0;padding:0;background:#CBBFAE;font-family:Arial,sans-serif;color:#0C5A8E;}
   html,body{touch-action:manipulation;}
   body.lite-white,html:has(body.lite-white){background:#fff !important;}
+  /* phone pop-ups: new look (white, square, blue). :where() keeps these low so the earlier pop-up looks still win */
+  body.lite-white .modal-backdrop{--ink:#0C447C;--paper:#fff;--paper-raised:#EAF3FB;--line:#C5D9EC;--muted:#44627F;--muted2:#44627F;--muted3:#44627F;--barn:#A32D2D;--pasture:#2E8B3D;background:rgba(12,68,124,.35);}
+  body.lite-white :where(.modal-backdrop .modal){background:#fff !important;border-top:4px solid #0274BA !important;border-radius:0 !important;color:#0C447C;}
+  body.lite-white :where(.modal-backdrop .modal .modal-title){background:transparent !important;color:#0274BA !important;font-size:18px !important;font-weight:500 !important;padding:2px 0 3px !important;margin:0 0 14px !important;border:0 !important;border-bottom:2px solid #0274BA !important;}
+  body.lite-white :where(.modal-backdrop .modal .modal-title *){color:#0274BA !important;}
+  body.lite-white :where(.modal-backdrop .modal .field label){color:#44627F !important;}
+  body.lite-white :where(.modal-backdrop .modal input:not([type=checkbox]):not([type=radio]):not([type=range]),.modal-backdrop .modal select,.modal-backdrop .modal textarea){background:#fff !important;border:1.5px solid #2E88C4 !important;border-radius:0 !important;color:#0C447C !important;box-shadow:none !important;}
+  body.lite-white :where(.modal-backdrop .modal input:not([type=checkbox]):not([type=radio]):not([type=range]),.modal-backdrop .modal select){min-height:44px;}
+  body.lite-white :where(.modal-backdrop .modal .btn){border-radius:0 !important;box-shadow:none !important;}
+  body.lite-white :where(.modal-backdrop .modal .btn:not(.btn-pasture):not(.btn-barn):not(.btn-danger):not(.btn-profile-tool)){background:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;}
+  body.lite-white :where(.modal-backdrop .modal .btn-pasture,.modal-backdrop .modal .btn-barn,.modal-backdrop .modal .btn-profile-tool){background:#2E8B3D !important;color:#fff !important;border:0 !important;}
+  body.lite-white :where(.modal-backdrop .modal .btn-danger){background:#A32D2D !important;color:#fff !important;border:0 !important;}
+  body.lite-white :where(.modal-backdrop .modal .banner){border-radius:0 !important;}
+  body.lite-white .modal-backdrop .modal [style*="color:#6b6350" i],body.lite-white .modal-backdrop .modal [style*="color:#8a8163" i],body.lite-white .modal-backdrop .modal [style*="color:#a08f6b" i]{color:#44627F !important;}
+  body.lite-white .modal-backdrop .modal [style*="color:#2B2620" i]{color:#0C447C !important;}
+  body.lite-white .modal-backdrop .modal [style*="color:#6F2E24" i]{color:#A32D2D !important;}
+  body.lite-white .modal-backdrop .modal [style*="background:#F7F2E6" i],body.lite-white .modal-backdrop .modal [style*="background:#EFE8D8" i]{background:#EAF3FB !important;}
+  body.lite-white .modal-backdrop .modal [style*="solid #2B2620" i]{border-color:#2E88C4 !important;}
+  body.lite-white .modal-backdrop .modal [style*="solid #c9bfa4" i]{border-color:#C5D9EC !important;}
   body.lite-white #liteHeader{padding:40px 0 0 !important;max-width:none !important;}
   body.lite-white #liteHeader > div{background:#0274BA !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;padding:14px 18px !important;}
   body.lite-white #liteHeader p{color:#fff !important;}
@@ -63,8 +82,8 @@
   body.lite-white #calvedSinceDateInput::-webkit-datetime-edit{display:inline-block;padding:0;}
   body.lite-white #calvedSinceUpdateBtn{background:#2E8B3D !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;color:#fff !important;height:48px;padding:0 18px !important;}
   body.lite-white .modal.rp-menu{background:#fff !important;border-top:0 !important;border-radius:0 !important;}
-  body.lite-white .modal.rp-menu .modal-title{margin:-20px -18px 14px !important;padding:13px 18px !important;background:#0274BA !important;color:#fff !important;font-size:18px !important;}
-  body.lite-white .modal.rp-menu .modal-title span,body.lite-white .modal.rp-menu .modal-top-close-btn{color:#fff !important;}
+  body.lite-white .modal.rp-menu .modal-title{margin:0 0 14px !important;padding:2px 0 3px !important;background:transparent !important;color:#0274BA !important;font-size:18px !important;font-weight:500 !important;border:0 !important;border-bottom:2px solid #0274BA !important;}
+  body.lite-white .modal.rp-menu .modal-title span,body.lite-white .modal.rp-menu .modal-top-close-btn{color:#0274BA !important;}
   body.lite-white .modal.rp-menu #rpAsk,body.lite-white .modal.rp-menu #rpSaved{background:#E2E6EA !important;color:#0C447C !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;}
   body.lite-white .modal.rp-menu #rpAsk div:first-child,body.lite-white .modal.rp-menu #rpSaved div:first-child{color:#0C447C !important;}
   body.lite-white .modal.rp-menu #rpAsk div + div,body.lite-white .modal.rp-menu #rpSaved div + div{color:#555 !important;}

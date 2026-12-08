@@ -28,17 +28,17 @@
       '<div class="section-label">Haying &amp; Billing</div>' +
       '<div class="sq-grid sq4">' +
         '<button class="btn btn-nav-tool sq-btn" id="homeHayingBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🌾</span><span class="sq-tx">Haying</span></button>' +
-        '<button class="btn btn-nav-tool sq-btn" id="homeBillCustomerBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧾</span><span class="sq-tx">Bill Customer</span></button>' +
+        '<button class="btn btn-nav-tool sq-btn" id="homeBillCustomerBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧾</span><span class="sq-tx">Billing</span></button>' +
         '<button class="btn btn-nav-tool sq-btn" id="homeBillHistoryBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📜</span><span class="sq-tx">Bill History</span></button>' +
         '<button class="btn btn-nav-tool sq-btn" id="homeCustomAIBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🧪</span><span class="sq-tx">Custom AI</span></button>' +
       '</div>' +
       '<button class="btn btn-nav-tool btn-full" id="homeSaleSheetsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:12px;"><span style="font-size:20px;">📋</span>&nbsp;&nbsp;Sale Sheets</button>' +
       '<div class="section-label">Other Tools</div>' +
       '<div class="sq-grid sq4">' +
-        '<button class="btn btn-nav-tool sq-btn" id="homeEquipmentBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🔧</span><span class="sq-tx">Equipment Maintenance</span></button>' +
+        '<button class="btn btn-nav-tool sq-btn" id="homeEquipmentBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">🔧</span><span class="sq-tx">Equipment</span></button>' +
         '<button class="btn btn-nav-tool sq-btn" id="homeFarmNotesBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">📝</span><span class="sq-tx">Farm Notes</span></button>' +
         '<button class="btn btn-nav-tool sq-btn" id="homePaymentsBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">💵</span><span class="sq-tx">Payments</span></button>' +
-        '<button class="btn btn-nav-tool sq-btn" id="homeLoanCalcBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">💰</span><span class="sq-tx">Loan Calculator</span></button>' +
+        '<button class="btn btn-nav-tool sq-btn" id="homeLoanCalcBtn" style="padding:12px 14px;font-size:15px;margin-bottom:8px;"><span class="sq-ic">💰</span><span class="sq-tx">Loan Calc</span></button>' +
       '</div>' +
     '</div>';
     wireHome();

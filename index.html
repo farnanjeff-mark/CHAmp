@@ -233,6 +233,8 @@
   html:has(body.lite-wide){background:#F1F3F5;}
   body.lite-wide{background:#F1F3F5;--paper:#FFFFFF;--paper-raised:#EAF3FB;--line:#C5D9EC;--muted:#44627F;}
   body.lite-wide #liteHeader{max-width:none;margin:0 0 0 388px;padding:22px 16px 0 16px;}
+  /* the More / Back arrows are white; on the computer the title box is white, so make them blue there */
+  body.lite-wide #liteToMore path,body.lite-wide #liteToMain path{fill:#0274BA !important;stroke:#0274BA !important;}
   body.lite-wide #app{max-width:none;margin:0;padding:0;}
   body.lite-wide #liteLeft{position:fixed;left:0;top:0;bottom:0;width:385px;box-sizing:border-box;overflow-y:auto;background:#fff;border-right:2px solid #0274BA;padding:0 0 30px;z-index:5;}
   body.lite-wide #litePane{margin-left:388px;padding:16px 16px 40px;box-sizing:border-box;}

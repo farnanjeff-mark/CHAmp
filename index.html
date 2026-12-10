@@ -127,6 +127,25 @@
   /* cow profile Back button: grey tile with a green top bar (phone and computer) */
   body.lite-white #profileBackBtn,body.lite-wide #profileBackBtn{background:#E2E6EA !important;border:0 !important;border-top:4px solid #2E8B3D !important;border-radius:0 !important;box-shadow:none !important;color:#0C447C !important;font-size:17px !important;font-weight:400 !important;}
   body.lite-white #profileSearchBox::placeholder{color:#44627F;}
+  /* cow profile top: grey tiles, blue top bars, square corners, boxed info rows */
+body.lite-white #profileView #profileHomeBtn,body.lite-wide #profileView #profileHomeBtn{background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;color:#0C447C !important;font-size:17px !important;font-weight:400 !important;text-transform:none !important;letter-spacing:0 !important;}
+body.lite-white #profileView #profileBanner,body.lite-wide #profileView #profileBanner{background:#E2E6EA !important;border-top:4px solid #0274BA !important;border-radius:0 !important;box-shadow:none !important;padding:12px 14px !important;}
+body.lite-white #profileView #profileNumTag,body.lite-wide #profileView #profileNumTag{background:transparent !important;padding:0 !important;border-radius:0 !important;}
+body.lite-white #profileView #profileNum,body.lite-wide #profileView #profileNum{color:#0274BA !important;font-size:30px !important;font-weight:400 !important;}
+body.lite-white #profileView #profileStatusBadge,body.lite-wide #profileView #profileStatusBadge{border-radius:0 !important;font-size:15px !important;font-weight:400 !important;letter-spacing:0 !important;text-transform:none !important;padding:6px 14px !important;}
+body.lite-white #profileView #profileInfoRows,body.lite-wide #profileView #profileInfoRows{border:1px solid #0274BA !important;margin-top:10px !important;}
+body.lite-white #profileView #profileInfoRows .profile-info-row,body.lite-wide #profileView #profileInfoRows .profile-info-row{padding:9px 10px !important;border-bottom:0 !important;background:#fff;}
+body.lite-white #profileView #profileInfoRows .profile-info-row:nth-child(even),body.lite-wide #profileView #profileInfoRows .profile-info-row:nth-child(even){background:#E2E6EA;}
+body.lite-white #profileView #profileInfoRows .profile-info-row > div:nth-child(1),body.lite-wide #profileView #profileInfoRows .profile-info-row > div:nth-child(1){color:#0C447C !important;font-size:17px !important;font-weight:400 !important;letter-spacing:0 !important;text-transform:none !important;}
+body.lite-white #profileView #profileInfoRows .profile-info-row > div:nth-child(2),body.lite-wide #profileView #profileInfoRows .profile-info-row > div:nth-child(2){color:#1a2a3a !important;font-size:17px !important;font-weight:400 !important;}
+body.lite-white #profileView #profileInfoRows .profile-chev,body.lite-wide #profileView #profileInfoRows .profile-chev{color:#0274BA !important;}
+body.lite-white #profileView #profileTiles > div > div:first-child,body.lite-wide #profileView #profileTiles > div > div:first-child{background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-radius:0 !important;}
+body.lite-white #profileView #profileTiles > div:has(button[data-type="calf"]) > div:first-child,body.lite-wide #profileView #profileTiles > div:has(button[data-type="calf"]) > div:first-child{border-top-color:#2E8B3D !important;}
+body.lite-white #profileView #profileTiles > div > div:first-child > div:nth-child(1),body.lite-wide #profileView #profileTiles > div > div:first-child > div:nth-child(1){color:#0C447C !important;font-size:17px !important;font-weight:400 !important;letter-spacing:0 !important;text-transform:none !important;}
+body.lite-white #profileView #profileTiles > div > div:first-child > div:nth-child(2),body.lite-wide #profileView #profileTiles > div > div:first-child > div:nth-child(2){color:#1a2a3a !important;font-size:17px !important;font-weight:400 !important;}
+body.lite-white #profileView #profileTiles > div > div:first-child > div:nth-child(3),body.lite-wide #profileView #profileTiles > div > div:first-child > div:nth-child(3){color:#5a6672 !important;font-size:14px !important;}
+body.lite-white #profileView #profileTiles .profile-tile-btn,body.lite-wide #profileView #profileTiles .profile-tile-btn{align-self:stretch;}
+body.lite-white #profileView #profileTiles .profile-tile-btn button,body.lite-wide #profileView #profileTiles .profile-tile-btn button{background:#2E8B3D !important;color:#fff !important;border:0 !important;border-radius:0 !important;box-shadow:none !important;height:100% !important;font-size:17px !important;font-weight:400 !important;text-transform:none !important;letter-spacing:0 !important;}
   body.lite-white #profileSearchWrap{position:relative;flex:1;min-width:0;}
   body.lite-white #profileSearchClear{position:absolute;right:4px;top:4px;bottom:0;width:36px;border:0;background:transparent;color:#0274BA;font-size:22px;cursor:pointer;display:none;}
   body.lite-white #profileLotFilterRow{gap:6px;}
@@ -281,7 +300,7 @@ document.addEventListener('touchmove', function(e){ if(e.touches && e.touches.le
 <script src="core.js?v=13"></script>
 <script src="app.js?v=18"></script>
 <script src="home.js?v=32"></script>
-<script src="cows.js?v=26"></script>
+<script src="cows.js?v=27"></script>
 <script src="records.js?v=12"></script>
 <script src="reports.js?v=22"></script>
 <script>Lite.show('home');</script>

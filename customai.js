@@ -25,6 +25,8 @@
     return m;
   }
 
+  var AI_BILL_NAME = 'Farnan Custom AI';   // the heading on A.I. bills (haying bills keep their own)
+
   // ---- the lists (same names as CHAmp's variables) ----
   var TABLES = ['custom_ai_straws', 'custom_ai_supplies', 'custom_ai_settings', 'custom_ai_customers', 'custom_ai_jobs', 'custom_ai_job_straw_entries', 'custom_ai_job_supply_entries', 'haying_bill_settings'];
   let customAIStraws = [], customAISupplies = [], customAISettings = null, customAICustomers = [], customAIJobs = [], customAIJobStrawEntries = [], customAIJobSupplyEntries = [], hayingBillSettings = null;
@@ -77,7 +79,7 @@
     });
   }
 
-  function addCustomAIStrawModal(){
+  function addCustomAIStrawModal(onAdded){
     const modal = openModal(`
       <div class="modal-title">Add Straw</div>
       <div class="field">
@@ -107,8 +109,8 @@
           body: JSON.stringify({ name, price })
         });
         customAIStraws.push(inserted[0]);
-        closeModal();
-        renderCustomAIStrawsList();
+        if(modal.isConnected) closeModal();
+        if(onAdded) onAdded(inserted[0]); else renderCustomAIStrawsList();
         showToast('Straw added');
       }catch(e){ btn.disabled = false; showToast('Could not add — try again'); }
     });
@@ -190,7 +192,7 @@
     });
   }
 
-  function addCustomAISupplyModal(){
+  function addCustomAISupplyModal(onAdded){
     const modal = openModal(`
       <div class="modal-title">Add Drug or Supply</div>
       <div class="field">
@@ -220,8 +222,8 @@
           body: JSON.stringify({ name, price })
         });
         customAISupplies.push(inserted[0]);
-        closeModal();
-        renderCustomAISuppliesList();
+        if(modal.isConnected) closeModal();
+        if(onAdded) onAdded(inserted[0]); else renderCustomAISuppliesList();
         showToast('Item added');
       }catch(e){ btn.disabled = false; showToast('Could not add — try again'); }
     });
@@ -451,6 +453,19 @@
     const strawRowsEl = modal.querySelector('#jobStrawRows');
     const supplyRowsEl = modal.querySelector('#jobSupplyRows');
 
+    // "+ Add new ..." in a straw or supply box: add it on top of the job, put it in every box of that kind, and pick it here
+    function wireAddNew(select, role, addModal){
+      let picked = select.value;
+      select.addEventListener('change', ()=>{
+        if(select.value !== '__new__'){ picked = select.value; recalc(); return; }
+        select.value = picked;
+        addModal(item=>{
+          modal.querySelectorAll('[data-role="' + role + '"]').forEach(s=>s.add(new Option(item.name, item.name)));
+          select.value = picked = item.name;
+          recalc();
+        });
+      });
+    }
     function strawRow(existingEntry){
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;gap:8px;margin-bottom:8px;align-items:center;';
@@ -458,12 +473,12 @@
         .concat(existingEntry && !customAIStraws.some(s=>s.name===existingEntry.straw_name) ? [existingEntry.straw_name] : [])
         .map(n=>`<option value="${escapeHtml(n)}" ${existingEntry && existingEntry.straw_name===n ? 'selected':''}>${escapeHtml(n)}</option>`).join('');
       row.innerHTML = `
-        <select style="flex:2;" data-role="straw-name"><option value="">Straw...</option>${options}</select>
+        <select style="flex:2;" data-role="straw-name"><option value="">Straw...</option><option value="__new__">+ Add new straw</option>${options}</select>
         <input type="number" min="1" step="1" placeholder="Qty" style="flex:1;" data-role="straw-qty" value="${existingEntry ? existingEntry.quantity : ''}"/>
         <span data-role="remove" style="color:#6F2E24;font-family:Arial,sans-serif;font-weight:700;font-size:20px;cursor:pointer;padding:0 6px;">&times;</span>
       `;
       row.querySelector('[data-role="remove"]').addEventListener('click', ()=>{ row.remove(); recalc(); });
-      row.querySelector('[data-role="straw-name"]').addEventListener('change', recalc);
+      wireAddNew(row.querySelector('[data-role="straw-name"]'), 'straw-name', addCustomAIStrawModal);
       row.querySelector('[data-role="straw-qty"]').addEventListener('input', recalc);
       return row;
     }
@@ -474,12 +489,12 @@
         .concat(existingEntry && !customAISupplies.some(s=>s.name===existingEntry.item_name) ? [existingEntry.item_name] : [])
         .map(n=>`<option value="${escapeHtml(n)}" ${existingEntry && existingEntry.item_name===n ? 'selected':''}>${escapeHtml(n)}</option>`).join('');
       row.innerHTML = `
-        <select style="flex:2;" data-role="supply-name"><option value="">Select...</option>${options}</select>
+        <select style="flex:2;" data-role="supply-name"><option value="">Select...</option><option value="__new__">+ Add new drug or supply</option>${options}</select>
         <input type="number" min="1" step="1" placeholder="Qty" style="flex:1;" data-role="supply-qty" value="${existingEntry ? existingEntry.quantity : ''}"/>
         <span data-role="remove" style="color:#6F2E24;font-family:Arial,sans-serif;font-weight:700;font-size:20px;cursor:pointer;padding:0 6px;">&times;</span>
       `;
       row.querySelector('[data-role="remove"]').addEventListener('click', ()=>{ row.remove(); recalc(); });
-      row.querySelector('[data-role="supply-name"]').addEventListener('change', recalc);
+      wireAddNew(row.querySelector('[data-role="supply-name"]'), 'supply-name', addCustomAISupplyModal);
       row.querySelector('[data-role="supply-qty"]').addEventListener('input', recalc);
       return row;
     }
@@ -739,7 +754,7 @@
     }
     const strawRows = strawLines.map(l=> lineItemRow(l.straw_name, l.quantity, l.price_locked)).join('');
     const supplyRows = supplyLines.map(l=> lineItemRow(l.item_name, l.quantity, l.price_locked)).join('');
-    const farmName = (hayingBillSettings && hayingBillSettings.farm_name) || '';
+    const farmName = AI_BILL_NAME;
     const farmStreet = (hayingBillSettings && hayingBillSettings.address_street) || '';
     const farmCityState = (hayingBillSettings && hayingBillSettings.address_city_state) || '';
     const farmZip = (hayingBillSettings && hayingBillSettings.address_zip) || '';
@@ -790,6 +805,7 @@
     const supplyLines = customAIJobSupplyEntries.filter(e=>e.job_id===job.id);
     const headCount = strawLines.reduce((s,l)=>s+l.quantity,0);
     let lines = [];
+    lines.push(AI_BILL_NAME);
     lines.push('Custom A.I. Service Bill');
     lines.push('Billed to: ' + (job.customer_name_cache||''));
     lines.push('Date: ' + fmtDate(job.job_date));
@@ -875,8 +891,8 @@
     <div id="manageCustomAISuppliesEmptyState" class="empty hidden">No drugs or supplies in the list yet.</div>
   </div>`;
     homeBtn('manageCustomAIHomeBtn');
-    document.getElementById('addCustomAIStrawBtn').addEventListener('click', addCustomAIStrawModal);
-    document.getElementById('addCustomAISupplyBtn').addEventListener('click', addCustomAISupplyModal);
+    document.getElementById('addCustomAIStrawBtn').addEventListener('click', ()=>addCustomAIStrawModal());
+    document.getElementById('addCustomAISupplyBtn').addEventListener('click', ()=>addCustomAISupplyModal());
     document.getElementById('saveArmServiceRateBtn').addEventListener('click', saveArmServiceRate);
     var view = root.firstElementChild, names = TABLES;
     function fill(){

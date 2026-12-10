@@ -132,7 +132,7 @@
     function ownerNumHtml(num, owner){
       const oColor = ownerColor(owner);
       const style = oColor ? `style="color:${oColor};${oColor==='#FFFFFF' ? 'text-shadow:0 0 2px #000,0 0 1px #000;' : ''}"` : '';
-      return `<span ${style}>#${escapeHtml(num)}</span>`;
+      return `<span ${style}>${escapeHtml(num)}</span>`;
     }
     function getOwnerOptions(){
       return ownersList.map(o=>o.name);

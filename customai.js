@@ -338,47 +338,50 @@
         });
       });
     }
-    modal.querySelector('#addCustomAICustomerBtn').addEventListener('click', ()=>{
-      const inner = openModal(`
-        <div class="modal-title">Add Customer</div>
-        <div class="field">
-          <label>Name</label>
-          <input type="text" id="newCustomerName" placeholder="e.g. Farmer Smith" autofocus/>
-        </div>
-        <div class="field">
-          <label>Email (optional)</label>
-          <input type="email" id="newCustomerEmail" placeholder="name@example.com"/>
-        </div>
-        <div class="field">
-          <label>Phone (optional)</label>
-          <input type="tel" id="newCustomerPhone" placeholder="(816) 555-0134"/>
-        </div>
-        <div class="modal-actions">
-          <button class="btn btn-outline" id="cancelAddCustomer">Cancel</button>
-          <button class="btn btn-profile-tool" id="confirmAddCustomer">Add Customer</button>
-        </div>
-      `);
-      inner.querySelector('#cancelAddCustomer').addEventListener('click', closeModal);
-      inner.querySelector('#confirmAddCustomer').addEventListener('click', async ()=>{
-        const name = inner.querySelector('#newCustomerName').value.trim();
-        const email = inner.querySelector('#newCustomerEmail').value.trim();
-        const phone = inner.querySelector('#newCustomerPhone').value.trim();
-        if(!name){ showToast('Enter a customer name'); return; }
-        const btn = inner.querySelector('#confirmAddCustomer');
-        btn.disabled = true;
-        try{
-          const inserted = await api('/custom_ai_customers', {
-            method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'return=representation'}),
-            body: JSON.stringify({ name, email: email||null, phone: phone||null })
-          });
-          customAICustomers.push(inserted[0]);
-          closeModal();
-          refresh();
-          showToast('Customer added');
-        }catch(e){ btn.disabled = false; showToast('Could not add — try again'); }
-      });
-    });
+    modal.querySelector('#addCustomAICustomerBtn').addEventListener('click', ()=>addCustomAICustomerModal(refresh));
     refresh();
+  }
+
+  // the Add Customer window, used by Manage Customers and by the Customer box on a job
+  function addCustomAICustomerModal(onAdded){
+    const inner = openModal(`
+      <div class="modal-title">Add Customer</div>
+      <div class="field">
+        <label>Name</label>
+        <input type="text" id="newCustomerName" placeholder="e.g. Farmer Smith" autofocus/>
+      </div>
+      <div class="field">
+        <label>Email (optional)</label>
+        <input type="email" id="newCustomerEmail" placeholder="name@example.com"/>
+      </div>
+      <div class="field">
+        <label>Phone (optional)</label>
+        <input type="tel" id="newCustomerPhone" placeholder="(816) 555-0134"/>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="cancelAddCustomer">Cancel</button>
+        <button class="btn btn-profile-tool" id="confirmAddCustomer">Add Customer</button>
+      </div>
+    `);
+    inner.querySelector('#cancelAddCustomer').addEventListener('click', closeModal);
+    inner.querySelector('#confirmAddCustomer').addEventListener('click', async ()=>{
+      const name = inner.querySelector('#newCustomerName').value.trim();
+      const email = inner.querySelector('#newCustomerEmail').value.trim();
+      const phone = inner.querySelector('#newCustomerPhone').value.trim();
+      if(!name){ showToast('Enter a customer name'); return; }
+      const btn = inner.querySelector('#confirmAddCustomer');
+      btn.disabled = true;
+      try{
+        const inserted = await api('/custom_ai_customers', {
+          method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'return=representation'}),
+          body: JSON.stringify({ name, email: email||null, phone: phone||null })
+        });
+        customAICustomers.push(inserted[0]);
+        if(inner.isConnected) closeModal();   // she may already have been cancelled while saving
+        onAdded(inserted[0]);
+        showToast('Customer added');
+      }catch(e){ btn.disabled = false; showToast('Could not add — try again'); }
+    });
   }
 
   function customAIStrawPrice(name, snapshot){
@@ -403,23 +406,13 @@
     const existingStrawRows = isEdit ? customAIJobStrawEntries.filter(e=>e.job_id===existingJob.id) : [];
     const existingSupplyRows = isEdit ? customAIJobSupplyEntries.filter(e=>e.job_id===existingJob.id) : [];
 
-    if(!isEdit && customAICustomers.length===0){
-      openModal(`
-        <div class="modal-title">New Job</div>
-        <p class="empty">No Custom AI customers yet. Add one first from Manage Customers.</p>
-        <div class="modal-actions">
-          <button class="btn btn-outline btn-full" id="closeNoCustomerModal">Close</button>
-        </div>
-      `).querySelector('#closeNoCustomerModal').addEventListener('click', closeModal);
-      return;
-    }
-
     const modal = openModal(`
       <div class="modal-title">${isEdit ? 'Edit Job' : 'New Custom AI Job'}</div>
       <div class="field" style="background:#2E88C4;border-radius:6px;padding:10px 12px;">
         <label style="color:#fff;">Customer</label>
         <select id="jobCustomerSelect">
           <option value="">Select customer...</option>
+          <option value="__new__">+ Add new customer</option>
           ${customAICustomers.map(c=>`<option value="${escapeHtml(c.id)}" ${isEdit && existingJob.customer_id===c.id ? 'selected':''}>${escapeHtml(c.name)}</option>`).join('')}
         </select>
       </div>
@@ -541,6 +534,17 @@
       const hasSupply = [...supplyRowsEl.querySelectorAll('[data-role="supply-name"]')].some(el=>el.value);
       if((hasStraw || hasSupply) && !confirm('Discard this job? Any entries you\'ve added will be lost.')) return;
       closeModal();
+    });
+    // "+ Add new customer" opens the window on top of the job, then picks the new name; Cancel goes back to what was picked
+    const custSelect = modal.querySelector('#jobCustomerSelect');
+    let pickedCustomer = custSelect.value;
+    custSelect.addEventListener('change', ()=>{
+      if(custSelect.value !== '__new__'){ pickedCustomer = custSelect.value; return; }
+      custSelect.value = pickedCustomer;
+      addCustomAICustomerModal(c=>{
+        custSelect.add(new Option(c.name, c.id));
+        custSelect.value = pickedCustomer = String(c.id);
+      });
     });
     modal.querySelector('#saveJobBtn').addEventListener('click', async ()=>{
       const customerId = modal.querySelector('#jobCustomerSelect').value;

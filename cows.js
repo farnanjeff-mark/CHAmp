@@ -447,7 +447,7 @@
       const oc = ownerColor(cow.owner) || '#0C5A8E';
       const shadow = oc === '#FFFFFF' ? 'text-shadow:0 0 2px #000,0 0 1px #000;' : '';
       const lg = String(cow.number).length > 6 ? ' long' : '';
-      return `<div class="card-tagbox${lg}" style="background:#FFFFFF;color:${oc};${shadow}">${escapeHtml(cow.number)}</div>`;
+      return `<div class="card-tagbox${lg}" style="background:#FFFFFF;color:${oc};${shadow}"><span>${escapeHtml(cow.number)}</span></div>`;
     }
     function statusBadgeHtml(cow){
       if(!cow.status || cow.status === 'Active') return '';
@@ -862,7 +862,7 @@
       return `
         <div class="cow-card-v2" style="background:#fff;border:2px solid #0C5A8E;border-radius:18px;box-shadow:0 1px 2px rgba(43,38,32,.10), 0 6px 16px rgba(43,38,32,.14);overflow:hidden;margin-bottom:18px;${inactiveStyle}">
           <div data-open-num="${escapeHtml(cow.number)}" style="cursor:pointer;">
-            ${(function(){ var oc = ownerColor(cow.owner); if(oc==='#D4B93C') oc = '#B8960F'; return '<div class="card-head'+(oc==='#FFFFFF'?' own-white':'')+'"'+(oc?' style="--oc:'+oc+';"':'')+'>'; })()}
+            ${(function(){ var oc = ownerColor(cow.owner); if(oc==='#D4B93C') oc = '#B8960F'; var rl = String(cow.reg_number||'').trim().length; var rs = rl>10?' rs16':rl>8?' rs18':''; return '<div class="card-head'+(oc==='#FFFFFF'?' own-white':'')+rs+'"'+(oc?' style="--oc:'+oc+';"':'')+'>'; })()}
               <div style="display:flex;align-items:center;gap:8px;min-width:0;">${cardTagBoxHtml(cow)}${cardRegBoxHtml(cow)}${statusBadgeHtml(cow)}</div>
               <div class="card-tap">Tap for Profile &rsaquo;</div>
             </div>

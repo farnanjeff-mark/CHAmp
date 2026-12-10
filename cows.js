@@ -862,8 +862,7 @@
       return `
         <div class="cow-card-v2" style="background:#fff;border:2px solid #0C5A8E;border-radius:18px;box-shadow:0 1px 2px rgba(43,38,32,.10), 0 6px 16px rgba(43,38,32,.14);overflow:hidden;margin-bottom:18px;${inactiveStyle}">
           <div data-open-num="${escapeHtml(cow.number)}" style="cursor:pointer;">
-            <div class="card-head">
-              ${(function(){ var oc = ownerColor(cow.owner); return oc ? '<div class="card-ownbar'+(oc==='#FFFFFF'?' white':'')+'" style="background:'+oc+';"></div>' : ''; })()}
+            ${(function(){ var oc = ownerColor(cow.owner); if(oc==='#D4B93C') oc = '#B8960F'; return '<div class="card-head'+(oc==='#FFFFFF'?' own-white':'')+'"'+(oc?' style="--oc:'+oc+';"':'')+'>'; })()}
               <div style="display:flex;align-items:center;gap:8px;min-width:0;">${cardTagBoxHtml(cow)}${cardRegBoxHtml(cow)}${statusBadgeHtml(cow)}</div>
               <div class="card-tap">Tap for Profile &rsaquo;</div>
             </div>

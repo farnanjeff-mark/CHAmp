@@ -27,6 +27,14 @@
     pane = document.createElement('div'); pane.id = 'litePane';
     root.appendChild(left); root.appendChild(pane);
   }
+  // Utilities and Farm Operations are menus: on a computer their buttons take over the left side, and what you pick opens on the right
+  var MENUS = { utilities: true, farmOps: true };
+  var menuBox = null;
+  function closeMenu(){
+    if(menuBox){ menuBox.remove(); menuBox = null; }
+    var h = left && left.querySelector('#liteHome'); if(h) h.style.display = '';
+    document.body.classList.remove('lite-menu-open');
+  }
   function renderInto(name, args, into){
     var fn = Lite.screens[name];
     var extra = fn ? null : extraFor(name);
@@ -48,12 +56,23 @@
     document.body.classList.toggle('lite-wide', wide);
     document.body.classList.toggle('lite-white', !wide);
     if(!wide){
-      if(left){ left = pane = null; root.innerHTML = ''; }
+      if(left){ left = pane = menuBox = null; root.innerHTML = ''; document.body.classList.remove('lite-menu-open'); }
       return renderInto(name, args, root);
     }
     ensureWide();
     if(!left.querySelector('#liteHome') && Lite.screens.home) renderInto('home', {}, left);
     else if(Lite.homeRefresh) Lite.homeRefresh();
+    if(MENUS[name]){
+      closeMenu();
+      var h = left.querySelector('#liteHome'); if(h) h.style.display = 'none';
+      menuBox = document.createElement('div'); menuBox.id = 'liteMenu';
+      left.appendChild(menuBox);
+      document.body.classList.add('lite-menu-open');
+      pane.innerHTML = '<p style="text-align:center;font:16px Arial,sans-serif;color:#44627F;margin:46px 0 0;">Pick a button on the left.</p>';
+      left.scrollTop = 0;
+      return renderInto(name, args, menuBox);
+    }
+    if(name === 'home') closeMenu();
     if(name === 'home'){ showCount++; pane.innerHTML = PLACEHOLDER; Lite.setSubtitle(''); window.scrollTo(0, 0); return; }
     renderInto(name, args, pane);
   };

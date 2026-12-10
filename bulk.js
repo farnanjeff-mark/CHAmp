@@ -93,7 +93,7 @@
         <button class="btn btn-outline btn-full" id="cancelBem">Cancel</button>
       </div>
     `);
-    try{ var bkBox = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(bkBox) bkBox.classList.add('bk-look'); }catch(e){}
+    try{ var bkBox = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(bkBox){ bkBox.classList.add('bk-look'); bkBox.parentNode.classList.add('lite-left'); } }catch(e){}
     modal.querySelector('#cancelBem').addEventListener('click', closeModal);
     modal.querySelector('#bemEdit').addEventListener('click', ()=>{ closeModal(); bulkEditModal(); });
     modal.querySelector('#bemMed').addEventListener('click', ()=>{ closeModal(); bulkCowPickerModal('Bulk Log Med', bulkMedFormModal); });

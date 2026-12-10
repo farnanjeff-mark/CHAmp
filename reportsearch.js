@@ -542,7 +542,7 @@
       '<button type="button" id="rpSaved" style="display:block;width:100%;text-align:left;background:' + LINE + ';color:#fff;border:none;border-radius:10px;padding:14px;margin-bottom:14px;cursor:pointer;font-family:Arial,sans-serif;"><div style="font-weight:700;font-size:15px;">⭐ Saved Reports</div><div style="font-size:12px;margin-top:2px;">Open, star, rename, move or delete your saved reports.</div></button>' +
       '<div id="rpStarred"></div>' +
       '<div class="modal-actions"><button class="btn btn-full" id="rpClose" style="' + BTN_BLUE + '">Close</button></div>');
-    try{ var rpBox = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(rpBox) rpBox.classList.add('rp-menu'); }catch(e){}
+    try{ var rpBox = modal.classList && modal.classList.contains('modal') ? modal : modal.querySelector('.modal'); if(rpBox){ rpBox.classList.add('rp-menu'); rpBox.parentNode.classList.add('lite-left'); } }catch(e){}
     modal.querySelector('.modal-top-close-btn').addEventListener('click', Lite.closeModal);
     modal.querySelector('#rpClose').addEventListener('click', Lite.closeModal);
     if(modal.querySelector('#rpSearch')) modal.querySelector('#rpSearch').addEventListener('click', function(){ Lite.closeModal(); openSearch(); });

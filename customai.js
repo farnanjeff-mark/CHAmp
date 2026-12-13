@@ -879,7 +879,7 @@
         <label>$ per head</label>
         <input type="number" step="0.01" min="0" id="armServiceRateInput" placeholder="e.g. 9.00"/>
       </div>
-      <button class="btn btn-profile-tool" id="saveArmServiceRateBtn" style="margin-bottom:12px;">Save</button>
+      <button class="btn btn-profile-tool" id="saveArmServiceRateBtn" style="margin-bottom:0;height:46px;padding-top:0;padding-bottom:0;">Save</button>
     </div>
 
     <div class="section-label">Straws</div>

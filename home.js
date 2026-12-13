@@ -121,7 +121,7 @@
   // Grey tile with a blue bar on top for lists and counts; solid blue for the buttons that open a screen.
   var greyBox = 'background:#E2E6EA;border:0;border-top:4px solid #0274BA;border-radius:0;color:#0C447C;' + tileCommon;
   var navBox = 'background:#0274BA;border:0;border-radius:6px;color:#fff;' + tileCommon;
-  var NAV_KEYS = ['bulk', 'askClaude', 'utilities', 'voice', 'vault', 'checkbook'];
+  var NAV_KEYS = ['bulk', 'askClaude', 'utilities', 'voice'];
   function boxFor(key){ return NAV_KEYS.indexOf(key) !== -1 ? navBox : greyBox; }
   var tileBox = greyBox;
   var numStyle = 'font-size:30px;font-weight:400;line-height:1;';
@@ -157,13 +157,10 @@
     ['bulk', 'Bulk', function(m){ return iconTile('bulk', '&#128295;', 'Bulk', m); }],
     ['askClaude', 'Reports', function(m){ return iconTile('askClaude', '&#128202;', 'Reports', m); }],
     ['utilities', 'Utilities', function(m){ return iconTile('utilities', '&#128736;&#65039;', 'Utilities', m); }],
-    ['voice', 'Voice', function(m){ return iconTile('voice', '&#127908;', 'Voice', m); }],
-    ['vault', 'Vault', function(m){ return iconTile('vault', '&#128272;', 'Vault', m); }],
-    ['checkbook', 'Register', function(m){ return iconTile('checkbook', '&#128210;', 'Register', m); }]
+    ['voice', 'Voice', function(m){ return iconTile('voice', '&#127908;', 'Voice', m); }]
   ];
-  // Like CHAmp, the Register only shows on a computer screen (wide, with a mouse). On a phone it is left out of Main, More and the
-  // Settings list; nothing about its saved place is lost, because the layout fix-up puts any missing tile back at the end.
-  var WIDE_ONLY = ['checkbook'];
+  // Tiles that only show on a computer screen (none right now).
+  var WIDE_ONLY = [];
   function isComputer(){ return window.innerWidth >= 1000 && !!(window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches); }
   function availKeys(){ return TILE_DEFS.map(function(d){ return d[0]; }).filter(function(k){ return WIDE_ONLY.indexOf(k) === -1 || isComputer(); }); }
   var LAYOUT_KEY = 'champlite_home_layout';
@@ -459,18 +456,6 @@
         if(kind === 'farmOps'){ Lite.show('farmOps'); return; }
         if(kind === 'utilities'){ Lite.show('utilities'); return; }
         if(kind === 'voice'){ voiceSearch(); return; }
-        if(kind === 'checkbook'){
-          if(!Lite.checkbook) Lite.toast('Opening Register\u2026');
-          Lite.loadExtra('checkbook').then(function(){ if(alive() && !document.querySelector('.modal-backdrop')) Lite.checkbook.open(); })
-            .catch(function(){ Lite.toast('Register could not be loaded. Check your signal and try again.'); });
-          return;
-        }
-        if(kind === 'vault'){
-          if(!Lite.vault) Lite.toast('Opening Vault\u2026');
-          Lite.loadExtra('vault').then(function(){ if(alive() && !document.querySelector('.modal-backdrop')) Lite.vault.open(); })
-            .catch(function(){ Lite.toast('Vault could not be loaded. Check your signal and try again.'); });
-          return;
-        }
         if(kind === 'askClaude'){
           if(!Lite.reportsMenu) Lite.toast('Opening Reports\u2026');
           Lite.loadExtra('reportsearch').then(function(){ if(alive() && !document.querySelector('.modal-backdrop')) Lite.reportsMenu.open(); })

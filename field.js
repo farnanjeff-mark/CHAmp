@@ -476,7 +476,6 @@
       <button class="btn btn-nav-tool sq-btn" id="manageBuyersBtn"><span class="sq-ic">🤝</span><span class="sq-tx">Buyers</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageGroupsBtn"><span class="sq-ic">🐮</span><span class="sq-tx">Groups</span></button>
       <button class="btn btn-nav-tool sq-btn" id="manageReasonsBtn"><span class="sq-ic">📋</span><span class="sq-tx">Reasons</span></button>
-      <button class="btn btn-nav-tool sq-btn" id="manageCustomAIBtn"><span class="sq-ic">🧪</span><span class="sq-tx">Custom AI</span></button>
       <button class="btn btn-nav-tool sq-btn" id="textListEntryBtn"><span class="sq-ic">✉️</span><span class="sq-tx">Text List</span></button>
       <button class="btn btn-nav-tool sq-btn" id="appInfoBtn"><span class="sq-ic">📄</span><span class="sq-tx">Info</span></button>
       <button class="btn btn-nav-tool sq-btn" id="utilitiesHomeTileBtn"><span class="sq-ic">🏠</span><span class="sq-tx">Home</span></button>
@@ -499,7 +498,7 @@
     var on = function(id, run){ el(id).addEventListener('click', run); };
     [['vetPregCheckBtn','vetPreg'],['quickCalfWeightBtn','qcWeight'],['quickCowWeightBtn','qcowWeight'],['importDataBtn','importData'],
      ['manageBullsBtn','manageBulls'],['manageMedsBtn','manageMeds'],['manageLocationsBtn','manageLocations'],['manageOwnersBtn','manageOwners'],
-     ['manageGroupsBtn','manageGroups'],['manageHayingFieldsBtn','manageHayingFields'],['manageCustomAIBtn','manageCustomAI'],['appInfoBtn','appInfo'],['manageReasonsBtn','manageReasons'],['recentlyDeletedBtn','recentlyDeleted']
+     ['manageGroupsBtn','manageGroups'],['manageHayingFieldsBtn','manageHayingFields'],['appInfoBtn','appInfo'],['manageReasonsBtn','manageReasons'],['recentlyDeletedBtn','recentlyDeleted']
     ].forEach(function(p){ on(p[0], function(){ Lite.show(p[1]); }); });
     on('exportEverythingBtn', function(){ withPart('tools', 'Export', function(t){ t.exportAll(); }); });
     on('updateEpdBtn', function(){ withPart('tools', 'Update EPDs', function(t){ t.epd(); }); });

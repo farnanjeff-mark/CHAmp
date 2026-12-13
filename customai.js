@@ -851,7 +851,8 @@
     <button class="btn btn-outline btn-full" id="customAIHomeBtn" style="margin-bottom:16px;">🏠 Home</button>
     <div class="modal-title" style="margin-bottom:14px;">Custom AI</div>
     <button class="btn btn-nav-tool btn-full" id="addCustomAIJobBtn" style="margin-bottom:8px;"><span style="font-size:20px;">➕</span>&nbsp;&nbsp;New Job</button>
-    <button class="btn btn-outline btn-full" id="manageCustomAICustomersBtn" style="margin-bottom:14px;"><span style="font-size:18px;">👤</span>&nbsp;&nbsp;Manage Customers</button>
+    <button class="btn btn-outline btn-full" id="manageCustomAICustomersBtn" style="margin-bottom:8px;"><span style="font-size:18px;">👤</span>&nbsp;&nbsp;Manage Customers</button>
+    <button class="btn btn-outline btn-full" id="manageCustomAISettingsBtn" style="margin-bottom:14px;"><span style="font-size:18px;">🧪</span>&nbsp;&nbsp;Straws, Supplies and Rate</button>
     <div class="section-label" style="margin-top:0;">Job History</div>
     <div id="customAIJobsList"></div>
     <div id="customAIJobsEmptyState" class="empty hidden">No custom AI jobs logged yet.</div>
@@ -859,6 +860,7 @@
     homeBtn('customAIHomeBtn');
     document.getElementById('addCustomAIJobBtn').addEventListener('click', function(){ customAIJobModal(null); });
     document.getElementById('manageCustomAICustomersBtn').addEventListener('click', manageCustomAICustomersModal);
+    document.getElementById('manageCustomAISettingsBtn').addEventListener('click', function(){ Lite.show('manageCustomAI'); });
     var view = root.firstElementChild, names = TABLES;
     use(names); renderCustomAIJobsList();
     use(names).then(function(){ if(view.isConnected) renderCustomAIJobsList(); });

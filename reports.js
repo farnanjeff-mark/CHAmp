@@ -93,7 +93,7 @@
     var cow = D.cows.find(function(c){ return c.number === num; });
     return !!(cow && cow.owner === 'LA');
   }
-  // Entries on the "Hidden from Activity" list (Settings) are left out; devices with Show hidden on see everything
+  // Entries on the "Hidden from Activity" list (Settings) are left out; the Hide switch in Settings (all devices) turns it off
   function hidFor(table, rec){ return !!(Lite.hiddenActivity && Lite.hiddenActivity.isHidden(table, rec)); }
   function hss(){ return D.home_stats_settings[0] || null; }
   function setHss(row){ D.home_stats_settings = [row]; Lite.saveCopy('home_stats_settings'); document.dispatchEvent(new CustomEvent('lite:report-date')); }

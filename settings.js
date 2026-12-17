@@ -156,9 +156,9 @@
           <button type="button" class="btn btn-danger" id="hiddenClearBtn" style="flex:1;height:46px;">Clear all</button>
         </div>
         <div id="hiddenMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;margin-bottom:6px;"></div>
-        <label class="setting-row" for="showHiddenToggle">
-          <span>Show hidden on this device<span class="setting-sub">On shows everything on this phone or computer. Off keeps the list hidden.</span></span>
-          <span class="switch"><input type="checkbox" id="showHiddenToggle"/><span class="slider"></span></span>
+        <label class="setting-row" for="hideHiddenToggle">
+          <span>Hide these from Activity<span class="setting-sub">On hides them on every phone and computer. Off shows everything, to everyone, until you turn it back on.</span></span>
+          <span class="switch"><input type="checkbox" id="hideHiddenToggle"/><span class="slider"></span></span>
         </label>
         <div style="font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#0C5A8E;margin:14px 0 4px;">Home screen buttons</div>
         <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Use the arrows to move a button up or down. The switch shows (on) or hides (off) it on Home. Utilities always stays on, since Settings is inside it. Same on every device.</div>
@@ -196,12 +196,22 @@
       saveHidden(box.value.split(',').map(function(x){ return x.trim(); }).filter(Boolean).join(', '));
     });
     modal.querySelector('#hiddenClearBtn').addEventListener('click', function(){ saveHidden(''); });
-    var sh = modal.querySelector('#showHiddenToggle');
-    sh.checked = Lite.hiddenActivity.showOnThisDevice();
-    sh.addEventListener('change', function(){
-      try{ if(sh.checked) localStorage.setItem(Lite.hiddenActivity.showKey, '1'); else localStorage.removeItem(Lite.hiddenActivity.showKey); }catch(e){}
+    var sh = modal.querySelector('#hideHiddenToggle'), SKEY = Lite.hiddenActivity.switchKey;
+    sh.checked = Lite.hiddenActivity.switchOn();
+    sh.addEventListener('change', async function(){
+      hmsg.textContent = '';
+      var on = sh.checked;
+      try{
+        await Lite.api('/app_settings', {
+          method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'resolution=merge-duplicates,return=representation'}),
+          body: JSON.stringify({ key: SKEY, value: on ? 'true' : 'false', updated_at: new Date().toISOString() })
+        });
+        var rows = (D.app_settings || []).filter(function(r){ return r.key !== SKEY; });
+        rows.push({ key: SKEY, value: on ? 'true' : 'false' });
+        D.app_settings = rows; Lite.saveCopy('app_settings');
+      }catch(e){ sh.checked = Lite.hiddenActivity.switchOn(); hmsg.textContent = 'Could not save \u2014 check your signal and try again.'; }
     });
-    Lite.load(['app_settings']).then(function(){ if(box.isConnected && document.activeElement !== box) box.value = hiddenNow(); }).catch(function(){});
+    Lite.load(['app_settings']).then(function(){ if(box.isConnected && document.activeElement !== box){ box.value = hiddenNow(); sh.checked = Lite.hiddenActivity.switchOn(); } }).catch(function(){});
   }
 
   // ---------- PIN in front of Settings ----------

@@ -35,8 +35,8 @@
 
   // ---------- "Hidden from Activity" list (set in Settings, behind the PIN) ----------
   // An entry is hidden from the Activity report and its count when ANY of its words (cow number, bred to, notes, sire...)
-  // contains a listed number or word (whole words, any capitals). Devices with "Show hidden" on see everything.
-  var HID_KEY = 'hidden_from_activity', SHOW_KEY = 'champ_show_hidden_v1';
+  // contains a listed number or word (whole words, any capitals). The "Hide" switch in Settings turns this on or off for every device.
+  var HID_KEY = 'hidden_from_activity';
   var HID_FIELDS = {
     treatments: ['cow_number', 'medicine', 'reason', 'notes'],
     calvings: ['cow_number', 'sire', 'birth_mother', 'notes', 'promoted_to_cow_number'],
@@ -57,7 +57,13 @@
     }
     return hidMemo.terms;
   }
-  function hidShowOnThisDevice(){ try{ return localStorage.getItem(SHOW_KEY) === '1'; }catch(e){ return false; } }
+  // One switch for every device (saved in the database like the LA switch): on (the default) hides the list, off shows everything.
+  var HIDE_ON_KEY = 'hide_hidden_activity';
+  function hidSwitchOn(){
+    var on = true;
+    (Lite.data.app_settings || []).forEach(function(r){ if(r.key === HIDE_ON_KEY) on = (r.value !== 'false'); });
+    return on;
+  }
   function hidText(table, rec){
     var f = HID_FIELDS[table] || [], t = '';
     f.forEach(function(k){ if(rec[k] != null) t += ' ' + rec[k]; });
@@ -68,11 +74,10 @@
     return hidNorm(t);
   }
   Lite.hiddenActivity = {
-    key: HID_KEY, showKey: SHOW_KEY,
-    showOnThisDevice: hidShowOnThisDevice,
+    key: HID_KEY, switchKey: HIDE_ON_KEY, switchOn: hidSwitchOn,
     isHidden: function(table, rec){
       var terms = hidTerms();
-      if(!terms.length || hidShowOnThisDevice()) return false;
+      if(!terms.length || !hidSwitchOn()) return false;
       var text = hidText(table, rec);
       for(var i = 0; i < terms.length; i++){ if(text.indexOf(terms[i]) !== -1) return true; }
       return false;

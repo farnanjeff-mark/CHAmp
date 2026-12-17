@@ -139,7 +139,7 @@
     return draw;
   }
 
-  function openSettings(){
+  function openSettingsReal(){
     Lite.need(['app_settings']);
     var modal = openModal(`
       <div class="modal-title">Settings</div>
@@ -147,6 +147,18 @@
         <label class="setting-row" for="showLaBreedingToggle">
           <span>Hide LA breeding activity<span class="setting-sub">On hides breedings of cows owned by LA from the Activity report and its count.</span></span>
           <span class="switch"><input type="checkbox" id="showLaBreedingToggle"/><span class="slider"></span></span>
+        </label>
+        <div style="font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#0C5A8E;margin:14px 0 4px;">Hidden from Activity</div>
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Any entry that mentions one of these numbers or words is left out of the daily Activity report and its count. Separate them with commas.</div>
+        <textarea id="hiddenListBox" rows="3" style="width:100%;box-sizing:border-box;border:1.5px solid #2E88C4;border-radius:10px;padding:10px 12px;font-family:Arial,sans-serif;font-size:15px;color:#2B2620;background:#fff;resize:vertical;"></textarea>
+        <div style="display:flex;gap:8px;margin:10px 0 12px;">
+          <button type="button" class="btn btn-pasture" id="hiddenSaveBtn" style="flex:1;height:46px;">Save</button>
+          <button type="button" class="btn btn-danger" id="hiddenClearBtn" style="flex:1;height:46px;">Clear all</button>
+        </div>
+        <div id="hiddenMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;margin-bottom:6px;"></div>
+        <label class="setting-row" for="showHiddenToggle">
+          <span>Show hidden on this device<span class="setting-sub">On shows everything on this phone or computer. Off keeps the list hidden.</span></span>
+          <span class="switch"><input type="checkbox" id="showHiddenToggle"/><span class="slider"></span></span>
         </label>
         <div style="font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#0C5A8E;margin:14px 0 4px;">Home screen buttons</div>
         <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Use the arrows to move a button up or down. The switch shows (on) or hides (off) it on Home. Utilities always stays on, since Settings is inside it. Same on every device.</div>
@@ -162,6 +174,69 @@
     Lite.load(['app_settings']).then(function(){ if(t.isConnected){ t.checked = hideLaNow(); redraw(); } }).catch(function(){});
     t.addEventListener('change', function(e){ saveLaBreedingSetting(e.target.checked, t); });
     modal.querySelector('#settingsCloseBtn').addEventListener('click', Lite.closeModal);
+
+    // Hidden-from-Activity list: saved for every device; the Show hidden switch is for this device only.
+    var HKEY = Lite.hiddenActivity.key, box = modal.querySelector('#hiddenListBox'), hmsg = modal.querySelector('#hiddenMsg');
+    function hiddenNow(){ var v = ''; (D.app_settings || []).forEach(function(r){ if(r.key === HKEY) v = r.value || ''; }); return v; }
+    box.value = hiddenNow();
+    async function saveHidden(text){
+      hmsg.textContent = '';
+      try{
+        await Lite.api('/app_settings', {
+          method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'resolution=merge-duplicates,return=representation'}),
+          body: JSON.stringify({ key: HKEY, value: text, updated_at: new Date().toISOString() })
+        });
+        var rows = (D.app_settings || []).filter(function(r){ return r.key !== HKEY; });
+        rows.push({ key: HKEY, value: text });
+        D.app_settings = rows; Lite.saveCopy('app_settings');
+        box.value = text; Lite.toast('Saved');
+      }catch(e){ hmsg.textContent = 'Could not save \u2014 check your signal and try again.'; }
+    }
+    modal.querySelector('#hiddenSaveBtn').addEventListener('click', function(){
+      saveHidden(box.value.split(',').map(function(x){ return x.trim(); }).filter(Boolean).join(', '));
+    });
+    modal.querySelector('#hiddenClearBtn').addEventListener('click', function(){ saveHidden(''); });
+    var sh = modal.querySelector('#showHiddenToggle');
+    sh.checked = Lite.hiddenActivity.showOnThisDevice();
+    sh.addEventListener('change', function(){
+      try{ if(sh.checked) localStorage.setItem(Lite.hiddenActivity.showKey, '1'); else localStorage.removeItem(Lite.hiddenActivity.showKey); }catch(e){}
+    });
+    Lite.load(['app_settings']).then(function(){ if(box.isConnected && document.activeElement !== box) box.value = hiddenNow(); }).catch(function(){});
+  }
+
+  // ---------- PIN in front of Settings ----------
+  // The PIN is kept scrambled (not as the plain number). Once it is typed right, Settings stays open for this visit until the app is closed.
+  // Honest limit: this keeps out someone tapping around; it is not bank-grade security.
+  var PIN_HASH = '68ddb9cafbc297925f77a798845bbbf50aa13c548b73a6ba38042aa913ac063a';
+  var PIN_OK_KEY = 'champ_settings_ok_v1';
+  async function pinHash(p){
+    var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('champ-settings-pin-v1:' + p));
+    return Array.prototype.map.call(new Uint8Array(b), function(x){ return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  function pinOk(){ try{ return sessionStorage.getItem(PIN_OK_KEY) === '1'; }catch(e){ return false; } }
+  function openSettings(){
+    if(pinOk()){ openSettingsReal(); return; }
+    var m = openModal(`
+      <div class="modal-title">Settings</div>
+      <div style="font-family:Arial,sans-serif;font-size:14px;color:#44627F;margin-bottom:10px;">Enter the PIN to open Settings.</div>
+      <input id="settingsPin" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="12" style="width:100%;box-sizing:border-box;border:1.5px solid #2E88C4;border-radius:10px;padding:12px;font-family:Arial,sans-serif;font-size:22px;letter-spacing:.3em;text-align:center;color:#2B2620;background:#fff;"/>
+      <div id="settingsPinMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:20px;margin:8px 0;"></div>
+      <div class="modal-actions" style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-pasture" id="settingsPinGo" style="flex:1;height:46px;">Open</button>
+        <button type="button" class="btn btn-profile-nav" id="settingsPinCancel" style="flex:1;height:46px;">Cancel</button>
+      </div>`);
+    var inp = m.querySelector('#settingsPin'), msg = m.querySelector('#settingsPinMsg');
+    async function go(){
+      var ok = false;
+      try{ ok = (await pinHash(inp.value.trim())) === PIN_HASH; }catch(e){ msg.textContent = 'Could not check the PIN here.'; return; }
+      if(!ok){ msg.textContent = 'Wrong PIN.'; inp.value = ''; inp.focus(); return; }
+      try{ sessionStorage.setItem(PIN_OK_KEY, '1'); }catch(e){}
+      Lite.closeModal(); openSettingsReal();
+    }
+    m.querySelector('#settingsPinGo').addEventListener('click', go);
+    m.querySelector('#settingsPinCancel').addEventListener('click', Lite.closeModal);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+    setTimeout(function(){ inp.focus(); }, 50);
   }
   Lite.settings = { open: openSettings };
 

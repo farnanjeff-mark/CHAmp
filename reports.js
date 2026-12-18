@@ -93,8 +93,6 @@
     var cow = D.cows.find(function(c){ return c.number === num; });
     return !!(cow && cow.owner === 'LA');
   }
-  // Entries on the "Hidden from Activity" list (Settings) are left out; the Hide switch in Settings (all devices) turns it off
-  function hidFor(table, rec){ return !!(Lite.hiddenActivity && Lite.hiddenActivity.isHidden(table, rec)); }
   function hss(){ return D.home_stats_settings[0] || null; }
   function setHss(row){ D.home_stats_settings = [row]; Lite.saveCopy('home_stats_settings'); document.dispatchEvent(new CustomEvent('lite:report-date')); }
   function closeAllModals(){ while(document.querySelector('.modal-backdrop')) Lite.closeModal(); }
@@ -540,37 +538,37 @@
           return cow ? isActiveStatus(cow) : true;
         }
         D.treatments.forEach(t=>{
-          if(daysAgo(t.date) <= days && daysAgo(t.date) >= 0 && cowIsActive(t.cow_number) && !hidFor('treatments', t)){
+          if(daysAgo(t.date) <= days && daysAgo(t.date) >= 0 && cowIsActive(t.cow_number)){
             const desc = t.medicine ? `${t.medicine}${t.reason ? ' / '+t.reason : ''}` : (t.notes||'note');
             entries.push({ date: t.date, num: t.cow_number, type: 'Med', details: desc });
           }
         });
         D.calvings.forEach(c=>{
-          if(daysAgo(c.calving_date) <= days && daysAgo(c.calving_date) >= 0 && cowIsActive(c.cow_number) && !hidFor('calvings', c)){
+          if(daysAgo(c.calving_date) <= days && daysAgo(c.calving_date) >= 0 && cowIsActive(c.cow_number)){
             const parts = [`${calfSexLabel(c.calf_sex)} calf`];
             if(c.birth_weight!=null) parts.push(c.birth_weight+' lbs');
             entries.push({ date: c.calving_date, num: c.cow_number, type: 'Calving', details: parts.join(', ') });
           }
         });
         D.general_notes.forEach(n=>{
-          if(daysAgo(n.note_date) <= days && daysAgo(n.note_date) >= 0 && cowIsActive(n.cow_number) && !hidFor('general_notes', n)){
+          if(daysAgo(n.note_date) <= days && daysAgo(n.note_date) >= 0 && cowIsActive(n.cow_number)){
             entries.push({ date: n.note_date, num: n.cow_number, type: 'Note', details: n.note||'' });
           }
         });
         D.weights.forEach(w=>{
-          if(daysAgo(w.weigh_date) <= days && daysAgo(w.weigh_date) >= 0 && cowIsActive(w.cow_number) && !hidFor('weights', w)){
+          if(daysAgo(w.weigh_date) <= days && daysAgo(w.weigh_date) >= 0 && cowIsActive(w.cow_number)){
             entries.push({ date: w.weigh_date, num: w.cow_number, type: 'Weight', details: w.weight!=null ? w.weight+' lbs' : '' });
           }
         });
         D.breeding_records.forEach(b=>{
-          if(daysAgo(b.breed_date) <= days && daysAgo(b.breed_date) >= 0 && cowIsActive(b.cow_number) && !breedingHiddenFor(b.cow_number) && !hidFor('breeding_records', b)){
+          if(daysAgo(b.breed_date) <= days && daysAgo(b.breed_date) >= 0 && cowIsActive(b.cow_number) && !breedingHiddenFor(b.cow_number)){
             entries.push({ date: b.breed_date, num: b.cow_number, type: 'Breeding', details: b.bred_to ? 'Bred to: '+b.bred_to : '' });
           }
         });
         D.calf_treatments.forEach(t=>{
           if(daysAgo(t.date) <= days && daysAgo(t.date) >= 0){
             const cv = D.calvings.find(c=>c.id===t.calving_id);
-            if(!cv || !cowIsActive(cv.cow_number) || hidFor('calf_treatments', t)) return;
+            if(!cv || !cowIsActive(cv.cow_number)) return;
             const desc = t.medicine ? `${t.medicine}${t.reason ? ' / '+t.reason : ''}` : (t.notes||'note');
             entries.push({ date: t.date, num: cv.cow_number, type: 'Calf Med', details: desc });
           }
@@ -578,7 +576,7 @@
         D.calf_weights.forEach(w=>{
           if(daysAgo(w.weigh_date) <= days && daysAgo(w.weigh_date) >= 0){
             const cv = D.calvings.find(c=>c.id===w.calving_id);
-            if(!cv || !cowIsActive(cv.cow_number) || hidFor('calf_weights', w)) return;
+            if(!cv || !cowIsActive(cv.cow_number)) return;
             entries.push({ date: w.weigh_date, num: cv.cow_number, type: 'Calf Weight', details: w.weight!=null ? w.weight+' lbs' : '' });
           }
         });

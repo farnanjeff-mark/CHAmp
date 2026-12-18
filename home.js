@@ -32,58 +32,6 @@
     var d = new Date(iso + 'T00:00:00');
     return d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' });
   }
-
-  // ---------- "Hidden from Activity" list (set in Settings, behind the PIN) ----------
-  // An entry is hidden from the Activity report and its count when ANY of its words (cow number, bred to, notes, sire...)
-  // contains a listed number or word (whole words, any capitals). The "Hide" switch in Settings turns this on or off for every device.
-  var HID_KEY = 'hidden_from_activity';
-  var HID_FIELDS = {
-    treatments: ['cow_number', 'medicine', 'reason', 'notes'],
-    calvings: ['cow_number', 'sire', 'birth_mother', 'notes', 'promoted_to_cow_number'],
-    general_notes: ['cow_number', 'note'],
-    weights: ['cow_number', 'notes'],
-    breeding_records: ['cow_number', 'bred_to', 'natural_sire', 'notes'],
-    calf_treatments: ['medicine', 'reason', 'notes'],
-    calf_weights: ['notes']
-  };
-  function hidNorm(s){ return ' ' + String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '; }
-  var hidMemo = { raw: null, terms: [] };
-  function hidTerms(){
-    var raw = '';
-    (Lite.data.app_settings || []).forEach(function(r){ if(r.key === HID_KEY) raw = r.value || ''; });
-    if(raw !== hidMemo.raw){
-      hidMemo.raw = raw;
-      hidMemo.terms = raw.split(',').map(function(t){ return hidNorm(t); }).filter(function(t){ return t.trim() !== ''; });
-    }
-    return hidMemo.terms;
-  }
-  // One switch for every device (saved in the database like the LA switch): on (the default) hides the list, off shows everything.
-  var HIDE_ON_KEY = 'hide_hidden_activity';
-  function hidSwitchOn(){
-    var on = true;
-    (Lite.data.app_settings || []).forEach(function(r){ if(r.key === HIDE_ON_KEY) on = (r.value !== 'false'); });
-    return on;
-  }
-  function hidText(table, rec){
-    var f = HID_FIELDS[table] || [], t = '';
-    f.forEach(function(k){ if(rec[k] != null) t += ' ' + rec[k]; });
-    if((table === 'calf_treatments' || table === 'calf_weights') && rec.calving_id){
-      var cv = (Lite.data.calvings || []).filter(function(c){ return c.id === rec.calving_id; })[0];
-      if(cv) HID_FIELDS.calvings.forEach(function(k){ if(cv[k] != null) t += ' ' + cv[k]; });
-    }
-    return hidNorm(t);
-  }
-  Lite.hiddenActivity = {
-    key: HID_KEY, switchKey: HIDE_ON_KEY, switchOn: hidSwitchOn,
-    isHidden: function(table, rec){
-      var terms = hidTerms();
-      if(!terms.length || !hidSwitchOn()) return false;
-      var text = hidText(table, rec);
-      for(var i = 0; i < terms.length; i++){ if(text.indexOf(terms[i]) !== -1) return true; }
-      return false;
-    }
-  };
-
   function byCow(list, key){
     var m = {};
     list.forEach(function(r){ (m[r[key]] = m[r[key]] || []).push(r); });
@@ -146,15 +94,13 @@
     var laCows = {};
     cows.forEach(function(c){ if(c.owner === 'LA') laCows[c.number] = true; });
     out.activity = 0;
-    var HA = Lite.hiddenActivity;
-    function hid(t, r){ return HA.isHidden(t, r); }
-    rows('treatments').forEach(function(t){ if(daysAgo(t.date) === 0 && !hid('treatments', t)) out.activity++; });
-    rows('calvings').forEach(function(c){ if(daysAgo(c.calving_date) === 0 && !hid('calvings', c)) out.activity++; });
-    rows('general_notes').forEach(function(n){ if(daysAgo(n.note_date) === 0 && !hid('general_notes', n)) out.activity++; });
-    rows('weights').forEach(function(w){ if(daysAgo(w.weigh_date) === 0 && !hid('weights', w)) out.activity++; });
-    rows('breeding_records').forEach(function(b){ if(daysAgo(b.breed_date) === 0 && !(hideLa && laCows[b.cow_number]) && !hid('breeding_records', b)) out.activity++; });
-    rows('calf_treatments').forEach(function(t){ if(daysAgo(t.date) === 0 && !hid('calf_treatments', t)) out.activity++; });
-    rows('calf_weights').forEach(function(w){ if(daysAgo(w.weigh_date) === 0 && !hid('calf_weights', w)) out.activity++; });
+    rows('treatments').forEach(function(t){ if(daysAgo(t.date) === 0) out.activity++; });
+    rows('calvings').forEach(function(c){ if(daysAgo(c.calving_date) === 0) out.activity++; });
+    rows('general_notes').forEach(function(n){ if(daysAgo(n.note_date) === 0) out.activity++; });
+    rows('weights').forEach(function(w){ if(daysAgo(w.weigh_date) === 0) out.activity++; });
+    rows('breeding_records').forEach(function(b){ if(daysAgo(b.breed_date) === 0 && !(hideLa && laCows[b.cow_number])) out.activity++; });
+    rows('calf_treatments').forEach(function(t){ if(daysAgo(t.date) === 0) out.activity++; });
+    rows('calf_weights').forEach(function(w){ if(daysAgo(w.weigh_date) === 0) out.activity++; });
     return out;
   };
 

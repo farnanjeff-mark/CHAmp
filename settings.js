@@ -148,18 +148,15 @@
           <span>Hide LA breeding activity<span class="setting-sub">On hides breedings of cows owned by LA from the Activity report and its count.</span></span>
           <span class="switch"><input type="checkbox" id="showLaBreedingToggle"/><span class="slider"></span></span>
         </label>
-        <div style="font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#0C5A8E;margin:14px 0 4px;">Hidden from Activity</div>
-        <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Any entry that mentions one of these numbers or words is left out of the daily Activity report and its count. Separate them with commas.</div>
-        <textarea id="hiddenListBox" rows="3" style="width:100%;box-sizing:border-box;border:1.5px solid #2E88C4;border-radius:10px;padding:10px 12px;font-family:Arial,sans-serif;font-size:15px;color:#2B2620;background:#fff;resize:vertical;"></textarea>
-        <div style="display:flex;gap:8px;margin:10px 0 12px;">
-          <button type="button" class="btn btn-pasture" id="hiddenSaveBtn" style="flex:1;height:46px;">Save</button>
-          <button type="button" class="btn btn-danger" id="hiddenClearBtn" style="flex:1;height:46px;">Clear all</button>
+        <div style="background:#fff;border:1.5px solid #2E88C4;border-radius:10px;padding:12px 14px;margin:14px 0 12px;font-family:Arial,sans-serif;">
+          <div style="font-weight:700;font-size:15px;color:#0C5A8E;">Code Names</div>
+          <div style="font-size:12px;color:#44627F;line-height:1.4;margin:3px 0 10px;">Your reminder of what each code name means. One per line.</div>
+          <div style="display:flex;gap:8px;align-items:stretch;">
+            <textarea id="codeNamesBox" rows="4" placeholder="angus cow = 9712" style="flex:1;min-width:0;box-sizing:border-box;border:1.5px solid #2E88C4;border-radius:8px;padding:8px 10px;font-family:Arial,sans-serif;font-size:15px;color:#2B2620;background:#fff;resize:vertical;"></textarea>
+            <button type="button" class="btn btn-pasture" id="codeNamesSaveBtn" style="width:92px;height:auto;align-self:stretch;">Save</button>
+          </div>
+          <div id="codeNamesMsg" style="font-size:13px;color:#6F2E24;min-height:16px;margin-top:6px;"></div>
         </div>
-        <div id="hiddenMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;margin-bottom:6px;"></div>
-        <label class="setting-row" for="hideHiddenToggle">
-          <span>Hide these from Activity<span class="setting-sub">On hides them on every phone and computer. Off shows everything, to everyone, until you turn it back on.</span></span>
-          <span class="switch"><input type="checkbox" id="hideHiddenToggle"/><span class="slider"></span></span>
-        </label>
         <div style="font-family:Arial,sans-serif;font-weight:700;font-size:14px;color:#0C5A8E;margin:14px 0 4px;">Home screen buttons</div>
         <div style="font-family:Arial,sans-serif;font-size:13px;color:#44627F;margin-bottom:6px;">Use the arrows to move a button up or down. The switch shows (on) or hides (off) it on Home. Utilities always stays on, since Settings is inside it. Same on every device.</div>
         <div id="menuSetMsg" style="font-family:Arial,sans-serif;font-size:13px;color:#6F2E24;min-height:18px;"></div>
@@ -175,43 +172,25 @@
     t.addEventListener('change', function(e){ saveLaBreedingSetting(e.target.checked, t); });
     modal.querySelector('#settingsCloseBtn').addEventListener('click', Lite.closeModal);
 
-    // Hidden-from-Activity list: saved for every device; the Show hidden switch is for this device only.
-    var HKEY = Lite.hiddenActivity.key, box = modal.querySelector('#hiddenListBox'), hmsg = modal.querySelector('#hiddenMsg');
-    function hiddenNow(){ var v = ''; (D.app_settings || []).forEach(function(r){ if(r.key === HKEY) v = r.value || ''; }); return v; }
-    box.value = hiddenNow();
-    async function saveHidden(text){
-      hmsg.textContent = '';
+    // Code Names: just a note for you (nothing in the app reads it). Saved for every device, seen only inside Settings.
+    var CKEY = 'code_names', cbox = modal.querySelector('#codeNamesBox'), cmsg = modal.querySelector('#codeNamesMsg');
+    function codesNow(){ var v = ''; (D.app_settings || []).forEach(function(r){ if(r.key === CKEY) v = r.value || ''; }); return v; }
+    cbox.value = codesNow();
+    modal.querySelector('#codeNamesSaveBtn').addEventListener('click', async function(){
+      cmsg.textContent = '';
+      var text = cbox.value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean).join('\n');
       try{
         await Lite.api('/app_settings', {
           method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'resolution=merge-duplicates,return=representation'}),
-          body: JSON.stringify({ key: HKEY, value: text, updated_at: new Date().toISOString() })
+          body: JSON.stringify({ key: CKEY, value: text, updated_at: new Date().toISOString() })
         });
-        var rows = (D.app_settings || []).filter(function(r){ return r.key !== HKEY; });
-        rows.push({ key: HKEY, value: text });
+        var rows = (D.app_settings || []).filter(function(r){ return r.key !== CKEY; });
+        rows.push({ key: CKEY, value: text });
         D.app_settings = rows; Lite.saveCopy('app_settings');
-        box.value = text; Lite.toast('Saved');
-      }catch(e){ hmsg.textContent = 'Could not save \u2014 check your signal and try again.'; }
-    }
-    modal.querySelector('#hiddenSaveBtn').addEventListener('click', function(){
-      saveHidden(box.value.split(',').map(function(x){ return x.trim(); }).filter(Boolean).join(', '));
+        cbox.value = text; Lite.toast('Saved');
+      }catch(e){ cmsg.textContent = 'Could not save \u2014 check your signal and try again.'; }
     });
-    modal.querySelector('#hiddenClearBtn').addEventListener('click', function(){ saveHidden(''); });
-    var sh = modal.querySelector('#hideHiddenToggle'), SKEY = Lite.hiddenActivity.switchKey;
-    sh.checked = Lite.hiddenActivity.switchOn();
-    sh.addEventListener('change', async function(){
-      hmsg.textContent = '';
-      var on = sh.checked;
-      try{
-        await Lite.api('/app_settings', {
-          method:'POST', headers: Object.assign({}, HEADERS, {'Prefer':'resolution=merge-duplicates,return=representation'}),
-          body: JSON.stringify({ key: SKEY, value: on ? 'true' : 'false', updated_at: new Date().toISOString() })
-        });
-        var rows = (D.app_settings || []).filter(function(r){ return r.key !== SKEY; });
-        rows.push({ key: SKEY, value: on ? 'true' : 'false' });
-        D.app_settings = rows; Lite.saveCopy('app_settings');
-      }catch(e){ sh.checked = Lite.hiddenActivity.switchOn(); hmsg.textContent = 'Could not save \u2014 check your signal and try again.'; }
-    });
-    Lite.load(['app_settings']).then(function(){ if(box.isConnected && document.activeElement !== box){ box.value = hiddenNow(); sh.checked = Lite.hiddenActivity.switchOn(); } }).catch(function(){});
+    Lite.load(['app_settings']).then(function(){ if(cbox.isConnected && document.activeElement !== cbox) cbox.value = codesNow(); }).catch(function(){});
   }
 
   // ---------- PIN in front of Settings ----------

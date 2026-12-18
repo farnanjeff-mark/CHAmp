@@ -75,14 +75,14 @@
   f('weights', 'wt.notes', 'Weight notes', function(r){ return txt(r.notes); });
   f('heat', 'ht.at', 'Heat date and time', function(r){ return stamp(r.heated_at); });
   f('notes', 'nt.date', 'Note date', function(r){ return dShort(r.note_date); });
-  f('notes', 'nt.note', 'Note', function(r){ return txt(r.note); });
+  f('notes', 'nt.note', 'General notes', function(r){ var d = dShort(r.note_date); return (d ? d + '  ' : '') + txt(r.note); });
   f('cow', 'sl.date', 'Sold date', function(r){ return dShort(r.sold_date); });
   f('cow', 'sl.to', 'Sold to', function(r){ return txt(r.sold_to); });
   f('cow', 'sl.price', 'Sold price', function(r){ return money(r.sold_price); });
 
   // the columns on screen: [label, [field ids]]
   var CATS = [
-    ['Cow', ['cow.number','cow.lot','cow.owner','cow.cow_group','cow.status','cow.flag_note']],
+    ['Cow', ['cow.number','cow.lot','cow.owner','cow.cow_group','cow.status','cow.flag_note','nt.note']],
     ['Breeding', ['br.breed_date','br.bred_to','br.method','br.due','br.status','br.open','br.vet','br.notes']],
     ['Calving', ['cv.date','cv.notes']],
     ['Calf', ['cf.sex','cf.bw','cf.sire','cf.assist','cf.twin','cf.graft','cf.outcome','cf.wdate','cf.wwt','ct.date','ct.med','ct.reason','cw.date','cw.wt','cf.sdate','cf.sto','cf.sprice','cf.ddate','cf.dwhy']],

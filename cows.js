@@ -346,7 +346,9 @@
     function daysBredText(r){
       if(!r || !r.breed_date || r.pregnancy_status === 'Open') return '';
       if(calvingsFor(r.cow_number).some(c=>c.calving_date && c.calving_date >= r.breed_date)) return '';
-      const d = Math.round((new Date(todayLocal()+'T00:00:00') - new Date(r.breed_date+'T00:00:00')) / 86400000);
+      let d = Math.round((new Date(todayLocal()+'T00:00:00') - new Date(r.breed_date+'T00:00:00')) / 86400000);
+      // ET is dated from the transfer day, when the embryo is already 7 days old (same 7 days the ET due date of 276 allows for)
+      if(d >= 0 && r.pregnancy_method === 'ET') d += 7;
       return d >= 0 ? `<div class="record-med">Bred ${d} day${d===1?'':'s'}</div>` : '';
     }
     function cardDaysBetween(aIso, bIso){

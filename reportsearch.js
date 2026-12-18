@@ -36,6 +36,15 @@
   f('cow', 'cow.cow_group', 'Group', function(r){ return txt(r.cow_group); });
   f('cow', 'cow.status', 'Status', function(r){ return txt(r.status || 'Active'); });
   f('cow', 'cow.flag_note', 'Flag note', function(r){ return txt(r.flag_note); });
+  f('cow', 'cow.herd_season', 'Herd season', function(r){ return txt(r.herd_season); });
+  f('cow', 'cow.reg', 'Reg #', function(r){ return txt(r.reg_number); });
+  f('cow', 'cow.added', 'Date added', function(r){ return dShort(r.added_at); });
+  f('cow', 'cow.calved', 'Calved only', function(r){ return yn(r.calved); });
+  f('cow', 'cow.calved_at', 'Calved marked date', function(r){ return stamp(r.calved_marked_at); });
+  f('cow', 'cow.preg_bt', 'Preg BT only', function(r){ return yn(r.preg_bt); });
+  f('cow', 'cow.tag_needed', 'Tag needed only', function(r){ return yn(r.tag_needed); });
+  f('cow', 'cow.sell', 'Sell only', function(r){ return yn(r.sell); });
+  f('cow', 'cow.in_heat', 'In heat only', function(r){ return yn(r.in_heat); });
   f('breeding', 'br.breed_date', 'Bred date', function(r){ return dShort(r.breed_date); });
   f('breeding', 'br.bred_to', 'Bred to', function(r){ return txt(r.bred_to || r.natural_sire); });
   f('breeding', 'br.method', 'Method', function(r){ return txt(r.pregnancy_method); });
@@ -43,6 +52,8 @@
   f('breeding', 'br.status', 'Preg status', function(r){ return txt(r.pregnancy_status); });
   f('breeding', 'br.open', 'Open date', function(r){ return dShort(r.open_date); });
   f('breeding', 'br.vet', 'Vet call date', function(r){ return dShort(r.vet_call_date); });
+  f('breeding', 'br.natural', 'Natural sire', function(r){ return txt(r.natural_sire); });
+  f('breeding', 'br.vetcalls', 'Vet calls', function(r){ return txt(r.vet_calls); });
   f('breeding', 'br.notes', 'Breeding notes', function(r){ return txt(r.notes); });
   f('calving', 'cv.date', 'Calving date', function(r){ return dShort(r.calving_date); });
   f('calving', 'cv.notes', 'Calving notes', function(r){ return txt(r.notes); });
@@ -60,11 +71,18 @@
   f('calving', 'cf.sprice', 'Calf sold price', function(r){ return money(r.sold_price); });
   f('calving', 'cf.ddate', 'Died date', function(r){ return dShort(r.died_date); });
   f('calving', 'cf.dwhy', 'Died reason', function(r){ return txt(r.died_reason); });
+  f('calving', 'cf.mother', 'Birth mother', function(r){ return txt(r.birth_mother); });
+  f('calving', 'cf.newtag', 'Kept as tag #', function(r){ return txt(r.promoted_to_cow_number); });
+  f('calving', 'cf.held', 'Held over only', function(r){ return yn(r.held_over); });
+  f('calving', 'cf.tosell', 'Calf to sell only', function(r){ return yn(r.to_sell); });
+  f('calving', 'cf.snotes', 'Calf sold notes', function(r){ return txt(r.sold_notes); });
   f('calf_treatments', 'ct.date', 'Calf treatment date', function(r){ return dShort(r.date); });
   f('calf_treatments', 'ct.med', 'Calf medicine', function(r){ return txt(r.medicine); });
   f('calf_treatments', 'ct.reason', 'Calf reason', function(r){ return txt(r.reason); });
+  f('calf_treatments', 'ct.notes', 'Calf treatment notes', function(r){ return txt(r.notes); });
   f('calf_weights', 'cw.date', 'Calf weigh date', function(r){ return dShort(r.weigh_date); });
   f('calf_weights', 'cw.wt', 'Calf weight', function(r){ return txt(r.weight); });
+  f('calf_weights', 'cw.notes', 'Calf weight notes', function(r){ return txt(r.notes); });
   f('treatments', 'tr.date', 'Date', function(r){ return dShort(r.date); });
   f('treatments', 'tr.med', 'Medicine', function(r){ return txt(r.medicine); });
   f('treatments', 'tr.reason', 'Reason', function(r){ return txt(r.reason); });
@@ -79,20 +97,21 @@
   f('cow', 'sl.date', 'Sold date', function(r){ return dShort(r.sold_date); });
   f('cow', 'sl.to', 'Sold to', function(r){ return txt(r.sold_to); });
   f('cow', 'sl.price', 'Sold price', function(r){ return money(r.sold_price); });
+  f('cow', 'sl.notes', 'Sold notes', function(r){ return txt(r.sold_notes); });
 
   // the columns on screen: [label, [field ids]]
   var CATS = [
-    ['Cow', ['cow.number','cow.lot','cow.owner','cow.cow_group','cow.status','cow.flag_note','nt.note']],
-    ['Breeding', ['br.breed_date','br.bred_to','br.method','br.due','br.status','br.open','br.vet','br.notes']],
+    ['Cow', ['cow.number','cow.lot','cow.owner','cow.cow_group','cow.herd_season','cow.status','cow.flag_note','nt.note','cow.reg','cow.added','cow.calved','cow.calved_at','cow.preg_bt','cow.tag_needed','cow.sell','cow.in_heat','sl.date','sl.to','sl.price','sl.notes']],
+    ['Breeding', ['br.breed_date','br.bred_to','br.method','br.due','br.status','br.open','br.vet','br.natural','br.vetcalls','br.notes','ht.at']],
     ['Calving', ['cv.date','cv.notes']],
-    ['Calf', ['cf.sex','cf.bw','cf.sire','cf.assist','cf.twin','cf.graft','cf.outcome','cf.wdate','cf.wwt','ct.date','ct.med','ct.reason','cw.date','cw.wt','cf.sdate','cf.sto','cf.sprice','cf.ddate','cf.dwhy']],
+    ['Calf', ['cf.sex','cf.bw','cf.sire','cf.assist','cf.twin','cf.graft','cf.outcome','cf.wdate','cf.wwt','ct.date','ct.med','ct.reason','ct.notes','cw.date','cw.wt','cw.notes','cf.sdate','cf.sto','cf.sprice','cf.snotes','cf.ddate','cf.dwhy','cf.mother','cf.newtag','cf.held','cf.tosell']],
     ['Meds', ['tr.date','tr.med','tr.reason','tr.wd','tr.notes']],
     ['Weights', ['wt.date','wt.wt','wt.notes']]
   ];
   var BYID = {}; FIELDS.forEach(function(x){ BYID[x.id] = x; });
   // kind 'pick' = a dropdown of choices appears when checked; 'yes' = checked means "only these"; 'flag' = only flagged cows
   function cfg(id, o){ var x = BYID[id]; for(var k in o) x[k] = o[k]; }
-  [['cow.lot','All locations'],['cow.owner','All owners'],['cow.cow_group','All groups'],['br.bred_to','All bulls'],['br.method','All methods'],['br.status','All'],
+  [['cow.lot','All locations'],['cow.herd_season','All seasons'],['cow.owner','All owners'],['cow.cow_group','All groups'],['br.bred_to','All bulls'],['br.method','All methods'],['br.status','All'],
    ['cf.sex','All'],['cf.sire','All sires'],['cf.outcome','All outcomes'],['tr.med','All medicines'],['tr.reason','All reasons'],['ct.med','All medicines'],['ct.reason','All reasons'],['sl.to','All buyers']]
     .forEach(function(a){ cfg(a[0], { kind: 'pick', allText: a[1] }); });
   cfg('cow.status', { kind: 'status' });
@@ -100,6 +119,8 @@
   cfg('cf.twin', { kind: 'yes', label: 'Twins only', head: 'Twin' });
   cfg('cf.graft', { kind: 'yes', label: 'Grafted only', head: 'Grafted' });
   cfg('cf.assist', { kind: 'yes', label: 'Assisted births only', head: 'Assisted birth' });
+  [['cow.calved','Calved'],['cow.preg_bt','Preg BT'],['cow.tag_needed','Tag needed'],['cow.sell','Sell'],['cow.in_heat','In heat'],['cf.held','Held over'],['cf.tosell','Calf to sell']]
+    .forEach(function(a){ cfg(a[0], { kind: 'yes', head: a[1] }); });
   function headOf(x){ return x.head || x.label; }
   function choicesFor(x){
     var rows = list(x.sec === 'cow' ? 'cows' : SECS[x.sec].table), seen = {}, out = [];
@@ -189,11 +210,13 @@
 
     function on(id){ return !!ST.checked[id]; }
     var statusPick = on('cow.status') ? (ST.pick['cow.status'] || '__active__') : '__active__';
-    var cowPicks = ['cow.lot','cow.owner','cow.cow_group','sl.to'].filter(function(id){ return on(id) && ST.pick[id]; });
+    var cowYes = FIELDS.filter(function(x){ return x.sec === 'cow' && x.kind === 'yes' && on(x.id); });
+    var cowPicks = ['cow.lot','cow.owner','cow.cow_group','cow.herd_season','sl.to'].filter(function(id){ return on(id) && ST.pick[id]; });
     var cows = list('cows').filter(function(c){
       if(statusPick === '__active__'){ if(c.status && c.status !== 'Active') return false; }
       else if(statusPick !== '__all__' && txt(c.status || 'Active') !== statusPick) return false;
       if(on('cow.flag_note') && !c.needs_entry) return false;
+      for(var y = 0; y < cowYes.length; y++){ if(cowYes[y].get(c) === '') return false; }
       for(var i = 0; i < cowPicks.length; i++){ if(BYID[cowPicks[i]].get(c) !== ST.pick[cowPicks[i]]) return false; }
       return true;
     }).sort(function(a, b){ return Lite.cowNumCmp(a.number, b.number); });

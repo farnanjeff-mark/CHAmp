@@ -256,7 +256,11 @@ body.lite-white #profileView #profileTiles .profile-tile-btn button,body.lite-wi
   /* a computer (wide, with a mouse): home on the left, every other screen on the right, like CHAmp */
   html:has(body.lite-wide){background:#F1F3F5;}
   body.lite-wide{background:#F1F3F5;--paper:#FFFFFF;--paper-raised:#EAF3FB;--line:#C5D9EC;--muted:#44627F;}
-  body.lite-wide #liteHeader{max-width:none;margin:0 0 0 388px;padding:22px 16px 0 16px;}
+  body.lite-wide #liteHeader{position:fixed;top:0;left:0;width:383px;max-width:none;margin:0;padding:14px 14px 0;box-sizing:border-box;z-index:6;background:#fff;}
+  body.lite-wide #liteHeader > div{background:#E2E6EA !important;border:0 !important;border-top:4px solid #0274BA !important;border-bottom:5px solid #2E8B3E !important;border-radius:0 !important;box-shadow:none !important;padding:10px 18px !important;}
+  body.lite-wide #liteHeader p{color:#0C447C !important;}
+  body.lite-wide #liteLeft{padding-top:76px !important;}
+  body.lite-wide:has(#liteSubtitle[style*="block"]) #liteLeft{padding-top:96px !important;}
   /* the More / Back arrows are white; on the computer the title box is white, so make them blue there */
   body.lite-wide #liteToMore path,body.lite-wide #liteToMain path{fill:#0274BA !important;stroke:#0274BA !important;}
   body.lite-wide #app{max-width:none;margin:0;padding:0;}

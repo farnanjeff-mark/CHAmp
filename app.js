@@ -60,7 +60,7 @@
     if(top.className.indexOf('btn-profile-nav') < 0){ navStyle(top); }
     // the old square Home tile at the bottom of Utilities is replaced by the standard bottom button
     btns.forEach(function(b){ if(b.querySelector('.sq-ic') && navLabel(b) === 'home') b.style.setProperty('display', 'none', 'important'); });
-    var parent = top.parentNode;
+    var parent = top.closest('.view') || top.parentNode;
     if(!old){
       old = document.createElement('button');
       old.type = 'button'; old.className = NAVCLS; old.setAttribute('data-navbottom', '1');

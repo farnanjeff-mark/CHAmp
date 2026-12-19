@@ -334,14 +334,9 @@
       const txt = weaningLineText(c);
       return txt ? `<div style="margin-top:6px;font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:#3C9142;">${escapeHtml(txt)}</div>` : '';
     }
-    function confirmedBadgeHtml(r){
-      if(!r || !r.vet_call_date || r.pregnancy_status === 'Open') return '';
-      const m = r.pregnancy_method ? ' ' + escapeHtml(r.pregnancy_method) : '';
-      return `<div style="display:inline-block;background:#3C9142;color:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin:2px 0 4px;">&#10003; CONFIRMED${m} &middot; ${fmtDate(r.vet_call_date)}</div>`;
-    }
-    function openBadgeHtml(r){
-      if(!r || r.pregnancy_status !== 'Open') return '';
-      return `<div style="display:inline-block;background:#6F2E24;color:#fff;font-family:Arial,sans-serif;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin:2px 0 4px;">OPEN${r.open_date ? ' &middot; ' + fmtDate(r.open_date) : ''}</div>`;
+    // A vet check on the cow profile: its own box (colored bar on top), date with the label to the right of it
+    function vetCheckBoxHtml(dateIso, color, label){
+      return `<div class="record" style="border-left-color:${color};border-top-color:${color} !important;"><div class="record-date" style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">${dateIso ? fmtDate(dateIso) : ''}<span style="font-size:16px;font-weight:700;color:${color};">${label}</span></div></div>`;
     }
     function daysBredText(r){
       if(!r || !r.breed_date || r.pregnancy_status === 'Open') return '';
@@ -1048,21 +1043,34 @@
       const breedingEl = document.getElementById('profileBreedingList');
       breedingEl.innerHTML = breedingRecs.length === 0
         ? '<p class="empty" style="padding:10px 0;">No entries yet.</p>'
-        : breedingRecs.map(r=>{
-            const details = [];
-            if(r.bred_to) details.push(`Bred to: ${escapeHtml(r.bred_to)}`);
-            if(r.pregnancy_method) details.push(escapeHtml(r.pregnancy_method));
-            if(r.natural_sire) details.push(`Natural sire: ${escapeHtml(r.natural_sire)}`);
-            return `<div class="record has-tools"${r.pregnancy_status==='Open' ? ' style="border-left-color:#6F2E24;"' : ''}>
+        : (()=>{
+            // Each breeding is a box. A vet check (Open or Confirmed) is its own box with its own date,
+            // so every box holds one date and the whole list runs newest to oldest.
+            const items = [];
+            breedingRecs.forEach(r=>{
+              const details = [];
+              if(r.bred_to) details.push(`Bred to: ${escapeHtml(r.bred_to)}`);
+              if(r.pregnancy_method) details.push(escapeHtml(r.pregnancy_method));
+              if(r.natural_sire) details.push(`Natural sire: ${escapeHtml(r.natural_sire)}`);
+              items.push({ date: r.breed_date || '', rank: 0, html: `<div class="record has-tools">
               ${profileRecordTools(r, 'breeding')}
               <div class="record-date">${fmtDate(r.breed_date)}</div>
-              ${confirmedBadgeHtml(r)}
-              ${openBadgeHtml(r)}
               ${details.length ? `<div class="record-reason">${details.join(' · ')}</div>` : ''}
               ${r.expected_due_date ? `<div class="record-med">Due: ${fmtDate(r.expected_due_date)}</div>${daysBredText(r)}` : ''}
               ${r.notes ? `<div class="record-notes">${escapeHtml(r.notes)}</div>` : ''}
-            </div>`;
-          }).join('');
+            </div>` });
+              if(r.pregnancy_status === 'Open'){
+                const d = r.open_date || r.vet_call_date || r.breed_date;
+                items.push({ date: d || '', rank: 1, html: vetCheckBoxHtml(d, '#A32D2D', 'Open (vet check)') });
+              } else if(r.vet_call_date){
+                const m = r.pregnancy_method ? ' ' + escapeHtml(r.pregnancy_method) : '';
+                items.push({ date: r.vet_call_date, rank: 1, html: vetCheckBoxHtml(r.vet_call_date, '#3C9142', '&#10003; Confirmed' + m + ' (vet check)') });
+              }
+            });
+            // newest first; on the same day the vet check sits above the breeding
+            items.sort((a,b)=> b.date.localeCompare(a.date) || b.rank - a.rank);
+            return items.map(x=>x.html).join('');
+          })();
   
       // a category with no entries is hidden (its "+" button beside the tile above still adds the first one)
       [['profileSecMeds', meds.length], ['profileSecCalving', calvingRecs.length], ['profileSecNotes', notesRecs.length],

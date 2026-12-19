@@ -35,12 +35,54 @@
     var h = left && left.querySelector('#liteHome'); if(h) h.style.display = '';
     document.body.classList.remove('lite-menu-open');
   }
+
+  // ---------- Home / Close buttons at the top AND bottom of every screen and pop-up, all the same blue button as the one in Settings ----------
+  var NAVCLS = 'btn btn-profile-nav btn-full';
+  function navLabel(b){ return (b.textContent || '').replace(/[^A-Za-z]/g, '').toLowerCase(); }
+  function navStyle(b){ b.className = NAVCLS; ['background','color','border-color'].forEach(function(p){ b.style.removeProperty(p); }); }
+  function navModal(m){
+    var closes = Array.prototype.filter.call(m.querySelectorAll('button'), function(b){ return navLabel(b) === 'close' && !b.getAttribute('data-navtop'); });
+    if(!closes.length) return;
+    closes.forEach(navStyle);
+    var bottom = closes[closes.length - 1];
+    var top = document.createElement('button');
+    top.type = 'button'; top.className = NAVCLS; top.setAttribute('data-navtop', '1');
+    top.style.marginBottom = '12px'; top.textContent = 'Close';
+    top.addEventListener('click', function(){ bottom.click(); });
+    m.insertBefore(top, m.firstChild);
+  }
+  function navScreen(into){
+    var btns = Array.prototype.slice.call(into.querySelectorAll('button'));
+    var old = into.querySelector('[data-navbottom]');
+    var homes = btns.filter(function(b){ return navLabel(b) === 'home' && !b.getAttribute('data-navbottom') && !b.querySelector('.sq-ic'); });
+    var top = homes[0];
+    if(!top || !top.offsetParent){ if(old) old.remove(); return; }
+    if(top.className.indexOf('btn-profile-nav') < 0){ navStyle(top); }
+    // the old square Home tile at the bottom of Utilities is replaced by the standard bottom button
+    btns.forEach(function(b){ if(b.querySelector('.sq-ic') && navLabel(b) === 'home') b.style.setProperty('display', 'none', 'important'); });
+    var parent = top.parentNode;
+    if(!old){
+      old = document.createElement('button');
+      old.type = 'button'; old.className = NAVCLS; old.setAttribute('data-navbottom', '1');
+      old.style.marginTop = '16px'; old.textContent = top.textContent;
+      old.addEventListener('click', function(){ top.click(); });
+    }
+    if(old.parentNode !== parent || parent.lastElementChild !== old) parent.appendChild(old);
+  }
+  function watchNav(into){
+    if(into._navObs) return;
+    var busy = false, pending = false;
+    function run(){ pending = false; busy = true; try{ navScreen(into); }catch(e){} setTimeout(function(){ busy = false; }, 0); }
+    into._navObs = new MutationObserver(function(){ if(busy || pending) return; pending = true; (window.requestAnimationFrame || setTimeout)(run); });
+    into._navObs.observe(into, { childList: true, subtree: true });
+  }
   function renderInto(name, args, into){
     var fn = Lite.screens[name];
     var extra = fn ? null : extraFor(name);
     if(!fn && !extra){ Lite.toast('That screen is not built yet'); return; }
     var mine = ++showCount;
     into.innerHTML = '';
+    watchNav(into);
     Lite.setSubtitle('');
     window.scrollTo(0, 0);
     if(fn){ fn(into, args || {}); return; }
@@ -199,6 +241,7 @@
     backdrop.addEventListener('click', function(e){ if(e.target === backdrop && modalStack[modalStack.length - 1] === backdrop) Lite.closeModal(); });
     document.body.appendChild(backdrop);
     modalStack.push(backdrop);
+    navModal(backdrop.querySelector('.modal'));
     return backdrop.querySelector('.modal');
   };
 

@@ -387,6 +387,7 @@
     modal.style.color = '#2B2620';
     var root = modal.querySelector('#rsRoot');
     var result = null;
+    var openCat = 'Cow';
 
     function counts(){
       var n = 0, cats = 0;
@@ -404,10 +405,13 @@
       var SMALL = 'width:100%;box-sizing:border-box;background:#fff;border:2px solid ' + LINE + ';border-radius:8px;padding:4px 8px;font-family:Arial,sans-serif;font-size:13px;min-height:30px;color:#2B2620;';
       var SMLBL = 'font-family:Arial,sans-serif;font-size:10px;color:#6b6350;display:block;margin:0 0 1px;';
       var SBTN = 'border-radius:8px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;padding:0 14px;height:32px;border:2px solid ' + BLUE + ';';
-      var CATCOLS = { Cow: 1, Breeding: 1, Calving: 1, Calf: 1, Meds: 1, Weights: 1 };
+      var CATCOLS = { Cow: 2, Breeding: 2, Calving: 2, Calf: 2, Meds: 2, Weights: 2 };
       var catBox = {};
       CATS.forEach(function(c){
-        var cols = CATCOLS[c[0]] || 1, cells = c[1].map(function(id, n){
+        var cols = CATCOLS[c[0]] || 1, isOpen = openCat === c[0];
+        var tot = c[1].filter(function(id){ return !BYID[id].always; }).length;
+        var on = c[1].filter(function(id){ return ST.checked[id] && !BYID[id].always; }).length;
+        var cells = c[1].map(function(id, n){
           var x = BYID[id], isOn = ST.checked[id] || x.always, dd = '', r = Math.floor(n / cols);
           if(isOn && (x.kind === 'pick' || x.kind === 'status')){
             var first = x.kind === 'status' ? [['__active__', 'Active cows'], ['__all__', 'All cows']] : [['', x.allText]];
@@ -419,9 +423,10 @@
         });
         var rows = Math.ceil(cells.length / cols);
         for(var k = cells.length; k < rows * cols; k++) cells.push('<div style="border-top:1px solid #cfe0ee;' + (Math.floor(k / cols) % 2 ? 'background:#E6F1FB;' : '') + '"></div>');
-        catBox[c[0]] = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;display:flex;flex-direction:column;">' +
-          '<div style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;"><span>' + esc(c[0]) + '</span><span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;cursor:pointer;">all</span></div>' +
-          '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);grid-auto-rows:auto;align-content:stretch;flex:1;">' + cells.join('') + '</div></div>';
+        var chev = '<svg width="14" height="14" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 14px;"><path d="' + (isOpen ? 'M4 15L11 7L18 15Z' : 'M4 7L11 15L18 7Z') + '" fill="#fff"/></svg>';
+        catBox[c[0]] = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
+          '<div data-rs-fold="' + esc(c[0]) + '" style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;"><span style="flex:1;">' + esc(c[0]) + '</span><span style="font-weight:400;font-size:11px;">' + on + ' of ' + tot + '</span>' + (isOpen ? '<span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;">all</span>' : '') + chev + '</div>' +
+          (isOpen ? '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);grid-auto-rows:auto;">' + cells.join('') + '</div>' : '') + '</div>';
       });
       function sortBtn(col){
         var cur = ST.sort && ST.sort.col === col ? ST.sort.dir : 0;
@@ -454,8 +459,8 @@
         '<div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;"><span>Report Search</span>' +
           '<button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button></div>' +
         '<div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Check the data you want, pick your filters and dates, then run. It only reads your records.</div>' +
-        '<div style="display:grid;grid-template-columns:minmax(0,1.6fr) repeat(6,minmax(0,1fr)) minmax(0,1.7fr);gap:6px;align-items:start;">' +
-          datesBox + catBox.Cow + catBox.Breeding + catBox.Calving + catBox.Calf + catBox.Meds + catBox.Weights + orderHtml + '</div>' +
+        '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,1.5fr);gap:6px;align-items:start;">' +
+          datesBox + '<div style="display:flex;flex-direction:column;gap:6px;">' + catBox.Cow + catBox.Breeding + catBox.Calving + catBox.Calf + catBox.Meds + catBox.Weights + '</div>' + orderHtml + '</div>' +
         '<div style="display:flex;align-items:center;gap:6px;margin-top:10px;">' +
           '<div id="rsSummary" style="flex:1;font-family:Arial,sans-serif;font-size:12px;color:' + INK + ';">' + esc(counts()) + '</div>' +
           '<button type="button" id="rsRun" style="' + SBTN + 'background:' + BLUE + ';color:#fff;">Run Report</button>' +
@@ -525,8 +530,11 @@
       root.querySelectorAll('[data-rs-pick]').forEach(function(sel){
         sel.addEventListener('change', function(){ ST.pick[sel.getAttribute('data-rs-pick')] = sel.value; });
       });
+      root.querySelectorAll('[data-rs-fold]').forEach(function(h){
+        h.addEventListener('click', function(){ var n = h.getAttribute('data-rs-fold'); openCat = openCat === n ? '' : n; draw(); });
+      });
       root.querySelectorAll('[data-rs-all]').forEach(function(a){
-        a.addEventListener('click', function(){
+        a.addEventListener('click', function(ev){ ev.stopPropagation();
           var cat = CATS.filter(function(c){ return c[0] === a.getAttribute('data-rs-all'); })[0];
           var ids = cat[1].filter(function(id){ return !BYID[id].always && BYID[id].kind !== 'yes' && BYID[id].kind !== 'flag'; });
           var on = !ids.every(function(id){ return ST.checked[id]; });

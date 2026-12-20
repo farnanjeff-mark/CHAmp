@@ -274,29 +274,33 @@
         rows: cows.map(function(c){ return { tag: c.number, cells: [txt(c.number)].concat(cowCols.map(function(x){ return x.get(c); })) }; })
       }, ['tag'].concat(cowCols.map(function(x){ return x.id; }))));
     }else{
-      secs.forEach(function(sec){
-        var cols = bySec[sec];
-        var isCalfSub = sec === 'calf_treatments' || sec === 'calf_weights';
-        var headers = ['Tag #'].concat(isCalfSub ? ['Calving date'] : [], cowCols.map(headOf), cols.map(headOf));
-        var rf = recFilters(sec);
-        var rows = [];
-        cows.forEach(function(c){
-          var items = recordsFor(sec, c);
-          if(filtersThis(sec)) items = items.filter(function(it){ return inRange(dateOf(sec, it)); });
-          if(rf.length) items = items.filter(function(it){ return rf.every(function(x){ var v = x.get(it.rec, c); return x.kind === 'yes' ? v !== '' : v === ST.pick[x.id]; }); });
-          items.sort(function(a, b){ return dateOf(sec, a) < dateOf(sec, b) ? -1 : dateOf(sec, a) > dateOf(sec, b) ? 1 : 0; });
-          var cowCells = cowCols.map(function(x){ return x.get(c); });
-          if(!items.length){
-            if(filtersThis(sec) || rf.length) return;
-            rows.push({ tag: c.number, cells: [txt(c.number)].concat(isCalfSub ? [''] : [], cowCells, cols.map(function(){ return ''; })) });
-            return;
-          }
-          items.forEach(function(it){
-            rows.push({ tag: c.number, cells: [txt(c.number)].concat(isCalfSub ? [dShort(it.cv.calving_date)] : [], cowCells, cols.map(function(x){ return x.get(it.rec, c); })) });
-          });
+      // one table: one row per cow, every checked column side by side (in Column order)
+      var allCols = picked.filter(function(x){ return !x.always; });
+      var rfBy = {}; secs.forEach(function(sec){ rfBy[sec] = recFilters(sec); });
+      var rows = [];
+      cows.forEach(function(c){
+        var items = {}, skip = false;
+        secs.forEach(function(sec){
+          var its = recordsFor(sec, c);
+          if(filtersThis(sec)) its = its.filter(function(it){ return inRange(dateOf(sec, it)); });
+          if(rfBy[sec].length) its = its.filter(function(it){ return rfBy[sec].every(function(x){ var v = x.get(it.rec, c); return x.kind === 'yes' ? v !== '' : v === ST.pick[x.id]; }); });
+          its.sort(function(a, b){ return dateOf(sec, a) < dateOf(sec, b) ? -1 : dateOf(sec, a) > dateOf(sec, b) ? 1 : 0; });
+          if(!its.length && (filtersThis(sec) || rfBy[sec].length)) skip = true;
+          items[sec] = its;
         });
-        tables.push(finishTable({ title: SECS[sec].title, headers: headers, rows: rows }, ['tag'].concat(isCalfSub ? ['calvdate'] : [], cowCols.map(function(x){ return x.id; }), cols.map(function(x){ return x.id; }))));
+        if(skip) return;
+        // newest record of each category; with "All breedings" a cow gets one row per breeding
+        var lines = (ST.allBreed && items.breeding && items.breeding.length > 1) ? items.breeding : [null];
+        lines.forEach(function(brItem){
+          var cells = [txt(c.number)].concat(allCols.map(function(x){
+            if(x.sec === 'cow') return x.get(c);
+            var its = items[x.sec] || [], it = (x.sec === 'breeding' && brItem) ? brItem : its[its.length - 1];
+            return it ? x.get(it.rec, c) : '';
+          }));
+          rows.push({ tag: c.number, cells: cells });
+        });
       });
+      tables.push(finishTable({ title: 'Cows', headers: ['Tag #'].concat(allCols.map(headOf)), rows: rows }, ['tag'].concat(allCols.map(function(x){ return x.id; }))));
     }
     return { tables: tables };
   }

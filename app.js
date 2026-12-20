@@ -37,7 +37,7 @@
   }
 
   // ---------- Home / Close buttons at the top AND bottom of every screen and pop-up, all the same blue button as the one in Settings ----------
-  var NAVCLS = 'btn btn-profile-nav btn-full';
+  var NAVCLS = 'btn btn-profile-nav btn-full btn-navbar';
   function navLabel(b){ return (b.textContent || '').replace(/[^A-Za-z]/g, '').toLowerCase(); }
   function navStyle(b){ b.className = NAVCLS; ['background','color','border-color'].forEach(function(p){ b.style.removeProperty(p); }); }
   function navModal(m){
@@ -65,7 +65,7 @@
     var homes = btns.filter(function(b){ return navLabel(b) === 'home' && !b.getAttribute('data-navbottom') && !b.querySelector('.sq-ic'); });
     var top = homes[0];
     if(!top || !top.offsetParent){ if(old) old.remove(); return; }
-    if(top.className.indexOf('btn-profile-nav') < 0){ navStyle(top); }
+    if(top.className.indexOf('btn-navbar') < 0){ navStyle(top); }
     // the old square Home tile at the bottom of Utilities is replaced by the standard bottom button
     btns.forEach(function(b){ if(b.querySelector('.sq-ic') && navLabel(b) === 'home') b.style.setProperty('display', 'none', 'important'); });
     var parent = top.closest('.view') || top.parentNode;

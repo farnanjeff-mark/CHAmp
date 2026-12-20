@@ -159,7 +159,7 @@
   var ST = fresh();
   function fresh(){
     var c = {}; c['cow.number'] = true;
-    return { checked: c, order: [], hide: {}, sort: null, pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false };
+    return { checked: c, order: [], hide: {}, sort: null, pick: {}, from: '', to: '', quick: 'all', dateField: '', ran: false, allBreed: false };
   }
 
   // ---------- build the result ----------
@@ -247,7 +247,14 @@
         (calvByCow[num] || []).forEach(function(cv){ (src[String(cv.id)] || []).forEach(function(r){ out.push({ rec: r, cv: cv }); }); });
         return out;
       }
-      return (recs[sec][num] || []).map(function(r){ return { rec: r }; });
+      var mine = recs[sec][num] || [];
+      if(sec === 'breeding' && !ST.allBreed && mine.length > 1){
+        // newest breeding only (a redone ET replaces the earlier try)
+        var best = mine[0];
+        mine.forEach(function(r){ var a = r.breed_date || '', b = best.breed_date || ''; if(a > b || (a === b && (r.created_at || '') > (best.created_at || ''))) best = r; });
+        mine = [best];
+      }
+      return mine.map(function(r){ return { rec: r }; });
     }
     function dateOf(sec, item){
       if(dc && dc[2] === sec) return dc[3](item.rec);
@@ -360,7 +367,7 @@
     var names = ST.order.map(function(id){ return headOf(BYID[id]); });
     return { checked: Object.keys(ST.checked).filter(function(k){ return ST.checked[k]; }), order: ST.order.slice(), pick: JSON.parse(JSON.stringify(ST.pick)),
       hide: JSON.parse(JSON.stringify(ST.hide)), sort: ST.sort ? { col: ST.sort.col, dir: ST.sort.dir } : null,
-      quick: ST.quick, from: ST.from, to: ST.to, dateField: ST.dateField, saved_on: Lite.records.shared.todayLocal(),
+      quick: ST.quick, from: ST.from, to: ST.to, dateField: ST.dateField, allBreed: !!ST.allBreed, saved_on: Lite.records.shared.todayLocal(),
       summary: names.slice(0, 5).join(', ') + (names.length > 5 ? ' +' + (names.length - 5) + ' more' : '') };
   }
   function openSaved(row){
@@ -368,7 +375,7 @@
     (st.checked || []).forEach(function(id){ if(BYID[id]) ST.checked[id] = true; });
     ST.order = (st.order || []).filter(function(id){ return BYID[id] && ST.checked[id]; });
     Object.keys(ST.checked).forEach(function(id){ if(!BYID[id].always && ST.order.indexOf(id) < 0) ST.order.push(id); });
-    ST.pick = st.pick || {}; ST.dateField = st.dateField || '';
+    ST.pick = st.pick || {}; ST.dateField = st.dateField || ''; ST.allBreed = st.allBreed === true;
     Object.keys(st.hide || {}).forEach(function(id){ if(ST.checked[id]) ST.hide[id] = true; });
     if(st.sort && (st.sort.col === 'tag' || ST.checked[st.sort.col])) ST.sort = { col: st.sort.col, dir: st.sort.dir === -1 ? -1 : 1 };
     ST.quick = st.quick || 'all'; ST.from = st.from || ''; ST.to = st.to || '';
@@ -426,6 +433,8 @@
         var chev = '<svg width="14" height="14" viewBox="0 0 22 22" aria-hidden="true" style="flex:0 0 14px;"><path d="' + (isOpen ? 'M4 15L11 7L18 15Z' : 'M4 7L11 15L18 7Z') + '" fill="#fff"/></svg>';
         catBox[c[0]] = '<div style="background:#fff;border:2px solid ' + LINE + ';border-radius:8px;overflow:hidden;">' +
           '<div data-rs-fold="' + esc(c[0]) + '" style="background:' + BLUE + ';color:#fff;font-family:Arial,sans-serif;font-weight:700;font-size:12px;padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer;"><span style="flex:1;">' + esc(c[0]) + '</span><span style="font-weight:400;font-size:11px;">' + on + ' of ' + tot + '</span>' + (isOpen ? '<span data-rs-all="' + esc(c[0]) + '" style="font-weight:400;font-size:11px;text-decoration:underline;">all</span>' : '') + chev + '</div>' +
+          (isOpen && c[0] === 'Breeding' ? '<div style="display:flex;gap:6px;padding:8px;border-bottom:1px solid #cfe0ee;">' + [[0, 'Latest only'], [1, 'All breedings']].map(function(o){ var on2 = (!!ST.allBreed) === !!o[0]; return '<div data-rs-allbreed="' + o[0] + '" style="flex:1;text-align:center;padding:7px 4px;border-radius:8px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;border:2px solid ' + (on2 ? '#2E8B3D' : BLUE) + ';background:' + (on2 ? '#2E8B3D' : '#fff') + ';color:' + (on2 ? '#fff' : INK) + ';">' + o[1] + '</div>'; }).join('') + '</div>' +
+            '<div style="font-family:Arial,sans-serif;font-size:10px;color:#6b6350;padding:5px 8px;border-bottom:1px solid #cfe0ee;">' + (ST.allBreed ? 'Every breeding record shows, so a cow can have more than one row.' : 'One row per cow: her newest breeding only.') + '</div>' : '') +
           (isOpen ? '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);grid-auto-rows:auto;">' + cells.join('') + '</div>' : '') + '</div>';
       });
       function sortBtn(col){
@@ -529,6 +538,9 @@
       });
       root.querySelectorAll('[data-rs-pick]').forEach(function(sel){
         sel.addEventListener('change', function(){ ST.pick[sel.getAttribute('data-rs-pick')] = sel.value; });
+      });
+      root.querySelectorAll('[data-rs-allbreed]').forEach(function(b){
+        b.addEventListener('click', function(){ ST.allBreed = b.getAttribute('data-rs-allbreed') === '1'; draw(); });
       });
       root.querySelectorAll('[data-rs-fold]').forEach(function(h){
         h.addEventListener('click', function(){ var n = h.getAttribute('data-rs-fold'); openCat = openCat === n ? '' : n; draw(); });

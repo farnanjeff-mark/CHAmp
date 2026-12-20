@@ -774,12 +774,16 @@
     }
     function calvedReportModal(){
       const list = D.cows.filter(c=> isActiveStatus(c) && c.calved).sort((a,b)=>Lite.cowNumCmp(a.number, b.number));
+      const TD = 'padding:9px 8px;font-size:14px;';
       const rows = list.map((c,i)=>{
+        const cv = [...calvingsFor(c.number)].sort((a,b)=> String(b.calving_date||'').localeCompare(String(a.calving_date||'')) || String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
         const latest = [...breedingFor(c.number)].sort((a,b)=> b.breed_date.localeCompare(a.breed_date))[0];
-        const bredTo = latest ? bredToText(latest) : '';
-        return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(c.number)}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(c.owner||'')}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(bredTo)}</td></tr>`;
+        const sire = (cv && cv.sire) || (latest ? bredToText(latest) : '');
+        const date = cv && cv.calving_date ? fmtDateShort(cv.calving_date) : '';
+        const wt = cv && cv.birth_weight != null && cv.birth_weight !== '' ? cv.birth_weight + ' lbs' : '';
+        return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(c.number)}</td><td style="${TD}">${escapeHtml(date)}</td><td style="${TD}">${escapeHtml(cv && cv.calf_sex ? calfSexLabel(cv.calf_sex) : '')}</td><td style="${TD}">${escapeHtml(wt)}</td><td style="${TD}">${escapeHtml(sire)}</td></tr>`;
       }).join('');
-      reportCardModal('Calved Cows', list, ['Cow #','Owner','Bred To'], rows, calvedReportModal, 'Active cows currently marked Calved, with the sire from their most recent breeding record.', ownerTiles(list));
+      reportCardModal('Calved Cows', list, ['Cow #','Date','Sex','Weight','Sire'], rows, calvedReportModal, 'Active cows currently marked Calved, with the date, calf sex, birth weight and sire from their newest calving.', []);
     }
     function openCowsReportModal(){
       const entries = [];

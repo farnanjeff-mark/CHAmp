@@ -50,6 +50,14 @@
     top.style.marginBottom = '12px'; top.textContent = 'Close';
     top.addEventListener('click', function(){ bottom.click(); });
     m.insertBefore(top, m.firstChild);
+    // a window whose title is a solid banner (wide Mac layout): the top Close goes just under the banner, not on top of it.
+    // Checked a moment later, once the window is on the page and its colors can be read.
+    setTimeout(function(){
+      var tt = m.querySelector('.modal-title');
+      if(!tt || tt.parentNode !== m || !m.contains(top) || !document.body.contains(m)) return;
+      var bg = getComputedStyle(tt).backgroundColor;
+      if(bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)'){ top.style.margin = '12px 0'; m.insertBefore(top, tt.nextSibling); }
+    }, 0);
   }
   function navScreen(into){
     var btns = Array.prototype.slice.call(into.querySelectorAll('button'));

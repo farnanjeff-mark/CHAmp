@@ -494,7 +494,7 @@
         html += (result.tables.length > 1 || t.title !== 'Cows' ? '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + esc(t.title) + ' (' + t.rows.length + ')</div>' : '<div style="font-family:Arial,sans-serif;font-weight:700;font-size:15px;color:' + INK + ';margin:6px 0 4px;">' + t.rows.length + ' cow' + (t.rows.length !== 1 ? 's' : '') + '</div>') + tableHtml(t, i);
       });
       var RB = 'border-radius:8px;font-family:Arial,sans-serif;font-weight:700;font-size:12px;cursor:pointer;padding:0 14px;height:32px;border:2px solid ' + BLUE + ';background:#fff;color:' + INK + ';';
-      html += '<div style="display:flex;gap:6px;margin:8px 0 6px;"><button type="button" id="rsPrint" style="' + RB + '">🖨️ Print</button><button type="button" id="rsText" style="' + RB + '">✉️ Text</button>' +
+      html += '<div style="display:flex;gap:6px;margin:8px 0 6px;"><button type="button" id="rsPrint" style="' + RB + '">🖨️ Print</button><button type="button" id="rsText" style="' + RB + '">✉️ Text</button><button type="button" id="rsXls" style="' + RB + '">📊 Export to Excel</button>' +
         (phone ? '' : '<button type="button" id="rsSave" style="' + RB + 'background:#2E8B3D;color:#fff;border-color:#2E8B3D;">⭐ Save this report</button>') + '</div>';
       box.innerHTML = html;
       box.querySelectorAll('[data-rs-tag]').forEach(function(tr){
@@ -502,6 +502,13 @@
       });
       box.querySelector('#rsPrint').addEventListener('click', function(){ if(!total){ Lite.toast('Nothing in this report yet'); return; } printResult(result, 'Report Search'); });
       box.querySelector('#rsText').addEventListener('click', function(){ textResult(result, 'Report Search'); });
+      box.querySelector('#rsXls').addEventListener('click', function(){
+        var t = result.tables[0];
+        if(!t || !t.rows.length){ Lite.toast('Nothing in this report yet'); return; }
+        Lite.loadExtra('tools').then(function(){
+          Lite.tools.exportTable('Report Search', t.headers, t.rows.map(function(r){ return r.cells; }));
+        }).catch(function(){ Lite.toast('Export could not be loaded. Check your signal and try again.'); });
+      });
       if(box.querySelector('#rsSave')) box.querySelector('#rsSave').addEventListener('click', function(){
         Lite.loadExtra('askclaude').then(function(){
           Lite.savedReports.saveModal({ name: '', type: 'report_search', settings: settingsNow() });

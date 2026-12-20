@@ -835,7 +835,45 @@
     el('importConfirmBtn').addEventListener('click', confirmImport);
     setImportType('meds');
   });
+  // Export just one table that is on the screen (Ask Claude and Report Search): same columns and rows as shown
+  var exportingTable = false;
+  async function exportTable(title, headers, rows){
+    if(exportingTable) return;
+    if(!rows || !rows.length){ showToast('Nothing to export yet'); return; }
+    exportingTable = true;
+    showToast('Building your Excel file\u2026');
+    try{
+      try{ await loadScript('https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', function(){ return !!window.ExcelJS; }); }
+      catch(e){ showToast('Could not load spreadsheet library \u2014 check your connection and try again'); return; }
+      const wb = new window.ExcelJS.Workbook();
+      const ws = wb.addWorksheet('Report');
+      ws.addRow(headers);
+      rows.forEach(function(r){ ws.addRow(r.map(function(v){ return v == null ? '' : v; })); });
+      const head = ws.getRow(1);
+      head.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      head.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0274BA' } };
+      ws.columns.forEach(function(col, i){
+        let w = String(headers[i] == null ? '' : headers[i]).length;
+        rows.forEach(function(r){ w = Math.max(w, String(r[i] == null ? '' : r[i]).length); });
+        col.width = Math.min(Math.max(w + 2, 8), 50);
+      });
+      ws.views = [{ state: 'frozen', ySplit: 1 }];
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (String(title || 'Report').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '-') || 'Report') + '-' + S.todayLocal() + '.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Excel file made');
+    }catch(e){ showToast('Could not make the Excel file. Try again.'); }
+    finally { exportingTable = false; }
+  }
   Lite.tools = {
+    exportTable: exportTable,
     exportAll: function(){ return exportEverything(); },
     epd: function(){ ready(); openEpdUpdateModal(); },
     textList: function(){ ready(); textCategoryPickerModal(); },

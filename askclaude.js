@@ -415,6 +415,7 @@
         '<div class="modal-actions" id="acSaveRow"><button class="btn btn-nav-tool btn-full" id="acSaveBtn" style="justify-content:center;">\u2b50 Save Report</button><button class="btn btn-nav-tool btn-full hidden" id="acSaveNewBtn" style="justify-content:center;">Save As New</button></div>' +
         '<div class="modal-actions"><button class="btn btn-barn" id="acPrintBtn">🖨️ Print</button></div>' +
         '<div class="modal-actions"><button class="btn btn-nav-tool btn-full" id="acTextBtn" style="justify-content:center;">📱 Text</button></div>' +
+        '<div class="modal-actions"><button class="btn btn-nav-tool btn-full hidden" id="acXlsBtn" style="justify-content:center;">📊 Export to Excel</button></div>' +
         '<div class="modal-actions"><button class="btn btn-nav-tool btn-full hidden" id="acColsBtn" style="justify-content:center;">☰ Columns</button></div>' +
         '<div id="acColsPanel" class="hidden" style="background:#E6F1FB;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-family:Arial,sans-serif;font-size:14px;color:#2B2620;"></div>' +
       '</div>' +
@@ -450,6 +451,7 @@
         current = { question: st.question || '', answer: st.answer || '', looked: st.looked || [], report: st.report || null, hidden: st.hidden || [] };
         colsPanel.classList.add('hidden'); drawAnswer();
         colsBtn.classList.toggle('hidden', !current.report);
+        var xb = modal.querySelector('#acXlsBtn'); if(xb) xb.classList.toggle('hidden', !current.report);
         lookedEl.innerHTML = current.looked.length ? current.looked.map(function(x){ return '<li>' + escapeHtml(x) + '</li>'; }).join('') : '<li>No lookups were needed.</li>';
         ansWrap.classList.remove('hidden'); status.textContent = '';
       } else {  // a saved question only (from CHAmp): ask it now
@@ -507,6 +509,7 @@
           colsPanel.classList.add('hidden');
           drawAnswer();
           colsBtn.classList.toggle('hidden', !current.report);
+          var xb = modal.querySelector('#acXlsBtn'); if(xb) xb.classList.toggle('hidden', !current.report);
           lookedEl.innerHTML = current.looked.length ? current.looked.map(function(x){ return '<li>' + escapeHtml(x) + '</li>'; }).join('') : '<li>No lookups were needed.</li>';
           ansWrap.classList.remove('hidden');
           status.textContent = '';
@@ -531,6 +534,13 @@
       if(!entries.length){ showToast('Nothing to text'); return; }
       var title = ((current.report && current.report.title) || 'Ask Claude').replace(/[<>&]/g, '');
       sendText(title, entries);
+    });
+    modal.querySelector('#acXlsBtn').addEventListener('click', function(){
+      var rep = claudeVisibleReport(current.report, current.hidden);
+      if(!rep || !rep.rows || !rep.rows.length){ showToast('Nothing to export yet'); return; }
+      Lite.loadExtra('tools').then(function(){
+        Lite.tools.exportTable(rep.title || 'Ask Claude', rep.columns, rep.rows.map(function(r){ return r.map(claudeCellText); }));
+      }).catch(function(){ showToast('Export could not be loaded. Check your signal and try again.'); });
     });
     modal.querySelector('#acUpdateBtn').addEventListener('click', ask);
     modal.querySelector('#acSavedBtn').addEventListener('click', function(){ savedListModal(openSavedRow); });

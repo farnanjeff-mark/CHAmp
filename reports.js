@@ -751,10 +751,17 @@
           tableEl.innerHTML = '';
           resultsEl.innerHTML = '<p class="empty">No calvings recorded since that date.</p>';
         } else {
-          const rows = entries.map((e,i)=> `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${fmtDateShort(e.calving.calving_date)}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.cow.number)}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(e.cow.owner||'')}</td></tr>`).join('');
+          const TD = 'padding:9px 8px;font-size:14px;';
+          const rows = entries.map((e,i)=>{
+            const cv = e.calving;
+            const lb = [...breedingFor(e.cow.number)].sort((x,y)=> y.breed_date.localeCompare(x.breed_date))[0];
+            const sire = cv.sire || (lb ? bredToText(lb) : '');
+            const wt = cv.birth_weight != null && cv.birth_weight !== '' ? cv.birth_weight + ' lbs' : '';
+            return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(e.cow.number)}</td><td style="${TD}">${fmtDateShort(cv.calving_date)}</td><td style="${TD}">${escapeHtml(cv.calf_sex ? calfSexLabel(cv.calf_sex) : '')}</td><td style="${TD}">${escapeHtml(wt)}</td><td style="${TD}">${escapeHtml(sire)}</td></tr>`;
+          }).join('');
           tableEl.innerHTML = `
             <table style="width:auto;min-width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;white-space:nowrap;">
-              <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Date</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Cow #</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th></tr></thead>
+              <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Cow #</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Date</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Sex</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Weight</th><th style="text-align:left;padding:9px 8px;font-size:12px;">Sire</th></tr></thead>
               <tbody>${rows}</tbody>
             </table>
           `;
@@ -774,16 +781,12 @@
     }
     function calvedReportModal(){
       const list = D.cows.filter(c=> isActiveStatus(c) && c.calved).sort((a,b)=>Lite.cowNumCmp(a.number, b.number));
-      const TD = 'padding:9px 8px;font-size:14px;';
       const rows = list.map((c,i)=>{
-        const cv = [...calvingsFor(c.number)].sort((a,b)=> String(b.calving_date||'').localeCompare(String(a.calving_date||'')) || String(b.created_at||'').localeCompare(String(a.created_at||'')))[0];
         const latest = [...breedingFor(c.number)].sort((a,b)=> b.breed_date.localeCompare(a.breed_date))[0];
-        const sire = (cv && cv.sire) || (latest ? bredToText(latest) : '');
-        const date = cv && cv.calving_date ? fmtDateShort(cv.calving_date) : '';
-        const wt = cv && cv.birth_weight != null && cv.birth_weight !== '' ? cv.birth_weight + ' lbs' : '';
-        return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(c.number)}</td><td style="${TD}">${escapeHtml(date)}</td><td style="${TD}">${escapeHtml(cv && cv.calf_sex ? calfSexLabel(cv.calf_sex) : '')}</td><td style="${TD}">${escapeHtml(wt)}</td><td style="${TD}">${escapeHtml(sire)}</td></tr>`;
+        const bredTo = latest ? bredToText(latest) : '';
+        return `<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;">#${escapeHtml(c.number)}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(c.owner||'')}</td><td style="padding:9px 8px;font-size:14px;">${escapeHtml(bredTo)}</td></tr>`;
       }).join('');
-      reportCardModal('Calved Cows', list, ['Cow #','Date','Sex','Weight','Sire'], rows, calvedReportModal, 'Active cows currently marked Calved, with the date, calf sex, birth weight and sire from their newest calving.', []);
+      reportCardModal('Calved Cows', list, ['Cow #','Owner','Bred To'], rows, calvedReportModal, 'Active cows currently marked Calved, with the sire from their most recent breeding record.', ownerTiles(list));
     }
     function openCowsReportModal(){
       const entries = [];

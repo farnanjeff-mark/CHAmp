@@ -407,6 +407,11 @@
       '<div id="acStatus" style="font-family:Arial,sans-serif;font-size:13px;color:#6b6350;margin:10px 0;"></div>' +
       '<div id="acAnswerWrap" class="hidden">' +
         '<div id="acAnswer" style="background:#fff;border:2px solid #2E88C4;border-radius:10px;padding:12px;font-family:Arial,sans-serif;font-size:14px;line-height:1.45;color:#2B2620;margin-bottom:10px;"></div>' +
+        '<div id="acFollow" class="hidden" style="background:#E2E6EA;border-top:4px solid #2E8B3D;padding:10px 12px;margin-bottom:14px;">' +
+          '<label style="' + fieldLbl + '">Change this report</label>' +
+          '<textarea id="acFollowText" rows="2" placeholder="Type a change, like: only bulls" style="' + inputCss + 'resize:vertical;"></textarea>' +
+          '<button class="btn btn-barn btn-full" id="acFollowBtn" style="margin-top:10px;justify-content:center;">Update Report</button>' +
+        '</div>' +
         '<details style="font-family:Arial,sans-serif;font-size:12px;color:#0C447C;margin-bottom:14px;">' +
           '<summary style="cursor:pointer;font-weight:700;">Here\'s what I looked at</summary>' +
           '<ul id="acLooked" style="margin:6px 0 0 18px;padding:0;color:#6b6350;"></ul>' +
@@ -424,9 +429,10 @@
     var status = modal.querySelector('#acStatus'), askBtn = modal.querySelector('#acAskBtn'), ansWrap = modal.querySelector('#acAnswerWrap');
     var ansEl = modal.querySelector('#acAnswer'), lookedEl = modal.querySelector('#acLooked');
     var colsBtn = modal.querySelector('#acColsBtn'), colsPanel = modal.querySelector('#acColsPanel'), fmtSel = modal.querySelector('#acFormat');
+    var followBox = modal.querySelector('#acFollow'), followText = modal.querySelector('#acFollowText'), followBtn = modal.querySelector('#acFollowBtn');
     try{ var sf = localStorage.getItem(FMT_KEY); if(sf === 'table' || sf === 'paragraph') fmtSel.value = sf; }catch(e){}
     fmtSel.addEventListener('change', function(){ try{ localStorage.setItem(FMT_KEY, fmtSel.value); }catch(e){} });
-    var current = { question: '', answer: '', looked: [], report: null, hidden: [] };
+    var current = { question: '', answer: '', looked: [], report: null, hidden: [], sql: '' };
     var savedRow = null;  // savedRow = the saved report opened from Saved Reports
     var banner = modal.querySelector('#acSavedBanner'), saveBtn = modal.querySelector('#acSaveBtn'), saveNewBtn = modal.querySelector('#acSaveNewBtn');
     function drawSaveButtons(){
@@ -440,7 +446,7 @@
       } else banner.classList.add('hidden');
     }
     function settingsNow(){
-      return { question: current.question, answer: current.answer, looked: current.looked, report: current.report, hidden: current.hidden, format: fmtSel.value, saved_on: todayLocal() };
+      return { question: current.question, answer: current.answer, looked: current.looked, report: current.report, hidden: current.hidden, sql: current.sql || '', format: fmtSel.value, saved_on: todayLocal() };
     }
     function openSavedRow(row){
       var st = row.settings || {};
@@ -448,9 +454,10 @@
       q.value = st.question || '';
       if(st.format === 'table' || st.format === 'paragraph') fmtSel.value = st.format;
       if(row.report_type === 'claude_answer' && (st.answer || st.report)){
-        current = { question: st.question || '', answer: st.answer || '', looked: st.looked || [], report: st.report || null, hidden: st.hidden || [] };
+        current = { question: st.question || '', answer: st.answer || '', looked: st.looked || [], report: st.report || null, hidden: st.hidden || [], sql: st.sql || '' };
         colsPanel.classList.add('hidden'); drawAnswer();
         colsBtn.classList.toggle('hidden', !current.report);
+        followBox.classList.toggle('hidden', !current.report); followText.value = '';
         var xb = modal.querySelector('#acXlsBtn'); if(xb) xb.classList.toggle('hidden', !current.report);
         lookedEl.innerHTML = current.looked.length ? current.looked.map(function(x){ return '<li>' + escapeHtml(x) + '</li>'; }).join('') : '<li>No lookups were needed.</li>';
         ansWrap.classList.remove('hidden'); status.textContent = '';
@@ -482,33 +489,40 @@
       current.hidden = cb.checked ? current.hidden.filter(function(x){ return x !== i; }) : current.hidden.concat(i);
       drawAnswer();
     });
-    async function ask(){
-      var question = q.value.trim();
+    async function ask(change){
+      var follow = (typeof change === 'string' && current.report) ? change.trim() : '';
+      var question = follow || q.value.trim();
       if(!question){ status.textContent = 'Type your question first.'; return; }
       var pass = getPass();
       if(!pass){
         pass = passIn.value.trim();
         if(!pass){ status.textContent = 'Enter your passcode first.'; passWrap.classList.remove('hidden'); return; }
       }
-      askBtn.disabled = true;
+      askBtn.disabled = true; followBtn.disabled = true;
       ansWrap.classList.add('hidden');
-      status.textContent = 'Looking through your records… this can take up to a minute.';
+      status.textContent = follow ? 'Changing your report… this can take up to a minute.' : 'Looking through your records… this can take up to a minute.';
       var ctrl = new AbortController(), timer = setTimeout(function(){ ctrl.abort(); }, 90000);
       try{
         var r = await fetch(URL_ASK, {
           method: 'POST', signal: ctrl.signal,
           headers: { 'Content-Type': 'application/json', 'apikey': Lite.HEADERS.apikey, 'x-passcode': pass },
-          body: JSON.stringify({ question: question, format: fmtSel.value })
+          body: JSON.stringify(follow
+            ? { question: follow, format: 'table', previous: { question: current.question, title: current.report.title || '', columns: current.report.columns || [], sql: current.sql || '' } }
+            : { question: question, format: fmtSel.value })
         });
         var data = null;
         try{ data = await r.json(); }catch(e){}
         if(r.ok && data && data.ok){
           setPass(pass);
           passWrap.classList.add('hidden');
-          current = { question: question, answer: data.answer || '', looked: data.looked_at || [], report: data.report || null, hidden: [] };
+          // after a change, the question box shows the whole chain so Update and Save repeat the changed report
+          var fullQ = follow ? (current.question + ' Then: ' + follow).slice(0, 780) : question;
+          current = { question: fullQ, answer: data.answer || '', looked: data.looked_at || [], report: data.report || null, hidden: [], sql: data.sql || '' };
+          if(follow){ q.value = fullQ; fmtSel.value = 'table'; }
           colsPanel.classList.add('hidden');
           drawAnswer();
           colsBtn.classList.toggle('hidden', !current.report);
+          followBox.classList.toggle('hidden', !current.report); followText.value = '';
           var xb = modal.querySelector('#acXlsBtn'); if(xb) xb.classList.toggle('hidden', !current.report);
           lookedEl.innerHTML = current.looked.length ? current.looked.map(function(x){ return '<li>' + escapeHtml(x) + '</li>'; }).join('') : '<li>No lookups were needed.</li>';
           ansWrap.classList.remove('hidden');
@@ -522,10 +536,15 @@
         status.textContent = (e && e.name === 'AbortError') ? 'That took too long. Try a simpler question.' : 'Could not reach Claude. Check your signal and try again.';
       }finally{
         clearTimeout(timer);
-        askBtn.disabled = false;
+        askBtn.disabled = false; followBtn.disabled = false;
       }
     }
-    askBtn.addEventListener('click', ask);
+    askBtn.addEventListener('click', function(){ ask(); });
+    followBtn.addEventListener('click', function(){
+      var ch = followText.value.trim();
+      if(!ch){ status.textContent = 'Type the change you want first.'; return; }
+      ask(ch);
+    });
     modal.querySelector('#acCloseBtn').addEventListener('click', closeModal);
     modal.querySelector('.modal-top-close-btn').addEventListener('click', closeModal);
     modal.querySelector('#acPrintBtn').addEventListener('click', function(){ claudePrintAnswer(Object.assign({}, current, { report: claudeVisibleReport(current.report, current.hidden) })); });
@@ -542,7 +561,7 @@
         Lite.tools.exportTable(rep.title || 'Ask Claude', rep.columns, rep.rows.map(function(r){ return r.map(claudeCellText); }));
       }).catch(function(){ showToast('Export could not be loaded. Check your signal and try again.'); });
     });
-    modal.querySelector('#acUpdateBtn').addEventListener('click', ask);
+    modal.querySelector('#acUpdateBtn').addEventListener('click', function(){ ask(); });
     modal.querySelector('#acSavedBtn').addEventListener('click', function(){ savedListModal(openSavedRow); });
     saveBtn.addEventListener('click', async function(){
       if(!current.answer && !current.report){ showToast('Ask a question first'); return; }

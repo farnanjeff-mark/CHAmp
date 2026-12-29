@@ -36,6 +36,7 @@
           head.style.background = RP_BLUE; head.style.color = '#fff';
           head.querySelectorAll('th').forEach(function(th){ th.style.background = RP_BLUE; th.style.color = '#fff'; th.style.border = '0'; });
           t.querySelectorAll('tbody tr').forEach(function(tr, n){
+            if(tr.hasAttribute('data-rp-keep')) return;
             tr.style.background = (n % 2 === 0) ? '#fff' : RP_GREY;
             for(var i = 0; i < tr.children.length; i++){ var td = tr.children[i]; td.style.border = '0'; td.style.background = 'transparent'; }
           });
@@ -508,6 +509,7 @@
             <tbody>
               ${entries.map(([owner,count],i)=>`<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${escapeHtml(owner)}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${count}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${calfCounts[owner]||0}</td></tr>`).join('')}
               <tr style="background:#BFDDF3;"><td style="padding:9px 8px;font-size:14px;font-weight:700;">Total</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${D.cows.filter(isActiveStatus).length}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${calfTotal}</td></tr>
+              <tr data-rp-keep="1" style="background:#0274BA;color:#fff;"><td style="padding:10px 8px;font-size:14px;font-weight:700;">Grand Total</td><td colspan="2" style="padding:10px 8px;font-size:17px;font-weight:700;text-align:center;">${D.cows.filter(isActiveStatus).length + calfTotal}</td></tr>
             </tbody>
           </table>
         </div>

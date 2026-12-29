@@ -483,19 +483,31 @@
         const owner = c.owner || 'Unassigned';
         counts[owner] = (counts[owner]||0) + 1;
       });
-      const entries = Object.entries(counts).sort((a,b)=> b[1]-a[1]);
+      // Calves in the herd now: not made a cow, not sold, not died. Counted under the mother's owner.
+      const calfCounts = {};
+      const ownerOf = {};
+      D.cows.forEach(c=>{ ownerOf[c.number] = c.owner || 'Unassigned'; });
+      D.calvings.forEach(cv=>{
+        if(cv.promoted_to_cow_number) return;
+        if(cv.calf_outcome && cv.calf_outcome !== 'active') return;
+        const owner = ownerOf[cv.cow_number] || 'Unassigned';
+        calfCounts[owner] = (calfCounts[owner]||0) + 1;
+      });
+      Object.keys(calfCounts).forEach(o=>{ if(!(o in counts)) counts[o] = 0; });
+      const entries = Object.entries(counts).sort((a,b)=> (b[1]-a[1]) || ((calfCounts[b[0]]||0)-(calfCounts[a[0]]||0)));
+      const calfTotal = Object.values(calfCounts).reduce((x,y)=>x+y,0);
       const modal = openModal(`
         <div class="modal-title" style="display:flex;justify-content:space-between;align-items:center;">
           <span>Headcount by Owner</span>
           <button class="modal-top-close-btn" style="background:none;border:none;font-size:26px;color:#a08f6b;cursor:pointer;line-height:1;padding:0 2px;">&times;</button>
         </div>
-        <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Every active cow, grouped and counted by owner.</div>
+        <div style="font-family:Arial,sans-serif;font-size:12px;color:#8a8163;margin-bottom:10px;">Every active cow and every calf still in the herd, counted by owner.</div>
         <div style="overflow-x:auto;margin-bottom:16px;">
           <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;">
-            <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th><th style="text-align:right;padding:9px 8px;font-size:12px;">Head</th></tr></thead>
+            <thead><tr style="background:#0274BA;color:#fff;"><th style="text-align:left;padding:9px 8px;font-size:12px;">Owner</th><th style="text-align:right;padding:9px 8px;font-size:12px;">Cows</th><th style="text-align:right;padding:9px 8px;font-size:12px;">Calves</th></tr></thead>
             <tbody>
-              ${entries.map(([owner,count],i)=>`<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${escapeHtml(owner)}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${count}</td></tr>`).join('')}
-              <tr style="background:#BFDDF3;"><td style="padding:9px 8px;font-size:14px;font-weight:700;">Total</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${D.cows.filter(isActiveStatus).length}</td></tr>
+              ${entries.map(([owner,count],i)=>`<tr style="background:${i%2===0?'#fff':'#E6F1FB'};"><td style="padding:9px 8px;font-size:14px;">${escapeHtml(owner)}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${count}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${calfCounts[owner]||0}</td></tr>`).join('')}
+              <tr style="background:#BFDDF3;"><td style="padding:9px 8px;font-size:14px;font-weight:700;">Total</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${D.cows.filter(isActiveStatus).length}</td><td style="padding:9px 8px;font-size:16px;color:#0C447C;font-weight:700;text-align:right;">${calfTotal}</td></tr>
             </tbody>
           </table>
         </div>

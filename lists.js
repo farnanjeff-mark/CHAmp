@@ -232,11 +232,17 @@
     listEl.innerHTML = sorted.map(l=>`
       <div class="cow-card" style="cursor:default;">
         <div><div class="cow-num" style="font-size:17px;">${escapeHtml(l.name)}</div></div>
+        <div style="display:flex;align-items:center;">
+        <button class="edit-location-btn" data-id="${escapeHtml(l.id)}" data-name="${escapeHtml(l.name)}" title="Edit location name" style="background:none;border:none;color:#0274BA;font-size:19px;cursor:pointer;padding:4px 8px;">&#9998;</button>
         <button class="remove-location-btn" data-id="${escapeHtml(l.id)}" data-name="${escapeHtml(l.name)}" title="Remove location" style="background:none;border:none;color:#a08f6b;font-size:22px;cursor:pointer;padding:4px 8px;">&times;</button>
+        </div>
       </div>
     `).join('');
     listEl.querySelectorAll('.remove-location-btn').forEach(btn=>{
       btn.addEventListener('click', ()=> removeLocation(btn.dataset.id, btn.dataset.name));
+    });
+    listEl.querySelectorAll('.edit-location-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=> editLocationModal(btn.dataset.id, btn.dataset.name));
     });
   }
   function addLocationModal(){
@@ -271,6 +277,48 @@
       }catch(e){
         btn.disabled = false;
         showToast('Could not add — try again');
+      }
+    });
+  }
+  function editLocationModal(id, oldName){
+    const n = (D.cows||[]).filter(c=>c.lot === oldName).length;
+    const modal = openModal(`
+      <div class="modal-title">Edit Location</div>
+      <div class="field">
+        <label>Location Name</label>
+        <input type="text" id="editLocationName" value="${escapeHtml(oldName)}"/>
+      </div>
+      <div style="font-size:13px;color:#44627F;margin:4px 0 10px;">Changing the name also changes the location on the ${n} cow${n===1?'':'s'} now set to "${escapeHtml(oldName)}".</div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="cancelEditLocation">Cancel</button>
+        <button class="btn btn-barn" id="confirmEditLocation">Save</button>
+      </div>
+    `);
+    modal.querySelector('#cancelEditLocation').addEventListener('click', closeModal);
+    modal.querySelector('#confirmEditLocation').addEventListener('click', async ()=>{
+      const name = modal.querySelector('#editLocationName').value.trim();
+      if(!name){ showToast('Enter a location name'); return; }
+      if(name === oldName){ closeModal(); return; }
+      if(D.locations.some(l=>l.id!==id && l.name.toLowerCase()===name.toLowerCase())){ showToast('That location is already in the list'); return; }
+      const btn = modal.querySelector('#confirmEditLocation');
+      btn.disabled = true;
+      let renamed = false;
+      try{
+        await api('/locations?id=eq.' + encodeURIComponent(id), { method:'PATCH', body: JSON.stringify({ name }) });
+        renamed = true;
+        await api('/cows?lot=eq.' + encodeURIComponent(oldName), { method:'PATCH', body: JSON.stringify({ lot: name }) });
+        try{ await api('/herd_tally?location=eq.' + encodeURIComponent(oldName), { method:'PATCH', body: JSON.stringify({ location: name }) }); }catch(e2){}
+        const loc = D.locations.find(l=>l.id===id); if(loc) loc.name = name;
+        (D.cows||[]).forEach(c=>{ if(c.lot === oldName) c.lot = name; });
+        (D.herd_tally||[]).forEach(t=>{ if(t.location === oldName) t.location = name; });
+        keep(['locations','cows']);
+        closeModal();
+        renderLocationsList();
+        showToast('Saved');
+      }catch(e){
+        if(renamed){ try{ await api('/locations?id=eq.' + encodeURIComponent(id), { method:'PATCH', body: JSON.stringify({ name: oldName }) }); }catch(e3){} }
+        btn.disabled = false;
+        showToast('Could not save — try again');
       }
     });
   }

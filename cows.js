@@ -914,6 +914,15 @@
   
       emptyEl.classList.toggle('hidden', cows.length !== 0);
       lastFilteredProfileCows = filtered;
+      // Count line above the list: how many cows are showing with the current search / filter
+      let countEl = document.getElementById('profileCowCount');
+      if(!countEl){
+        countEl = document.createElement('div');
+        countEl.id = 'profileCowCount';
+        countEl.style.cssText = 'font-size:16px;font-weight:700;color:#0274BA;margin:2px 0 8px;letter-spacing:.2px;';
+        listEl.parentNode.insertBefore(countEl, listEl);
+      }
+      countEl.textContent = filtered.length + (filtered.length === 1 ? ' cow' : ' cows');
       listEl.innerHTML = filtered.map(cow=> quickAddCardHtml(cow)).join('');
       wireQuickAddCardOpen(listEl);
       wireProfileQuickAddButtons(listEl);

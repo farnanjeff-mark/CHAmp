@@ -209,8 +209,9 @@
   function topRowCols(){ return 'repeat(' + (1 + layout().top.length) + ',minmax(0,1fr))'; }
   // The More / Back arrows live inside the white "Farnan Cattle Company" box, like CHAmp on a phone (right end = More, left end = back to Main).
   function tabSvg(dir){
-    return '<svg viewBox="0 0 22 44" width="30" height="44" aria-hidden="true"><path d="' + (dir === 'r' ? 'M2 3 L19 22 L2 41 Z' : 'M20 3 L3 22 L20 41 Z') +
-      '" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+    return '<svg viewBox="0 0 26 30" width="28" height="32" aria-hidden="true"><path d="' +
+      (dir === 'r' ? 'M3 5 L12 15 L3 25 M13 5 L22 15 L13 25' : 'M23 5 L14 15 L23 25 M13 5 L4 15 L13 25') +
+      '" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="square" stroke-linejoin="miter"/></svg>';
   }
   var nav = { more: null, back: null };
   function hdrArrow(id, dir, label){
